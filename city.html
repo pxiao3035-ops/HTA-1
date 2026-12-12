@@ -182,8 +182,13 @@ function tube(out, cx, y0, y1, cz, r0, r1, seg, col, mat, cap) { for (let k = 0;
 
 /* 招牌图集：竖招牌 16 块、横招牌 16 块、一个钟面。字是常见的街铺行当，不是真实商号 */
 const SIGN_V = ['茶餐廳', '珠寶金行', '鐘錶', '藥房', '海鮮酒家', '押', '找換店', '燒臘飯店', '粥麵專家', '涼茶', '電器行', '洋服', '眼鏡', '冰室', '參茸海味', '麻雀耍樂'], SIGN_H = ['大排檔', '士多', '影音器材', '時裝', '皮具', '書局', '琴行', '餅家', '足浴', '酒樓', '手機配件', '相機', '玩具', '花店', '鮮果', '旅館'];
+const GRAND = { i: 7, j: 9, f: 0, Wr: 56, Dr: 50, CH: 9.2 };
+const TRK = { area: { x0: 590, x1: 1080, z0: -560, z1: -110 }, cz: -290, cw: 7, hw: 7,
+  ctrl: [[645, -480], [645, -380], [645, -290], [645, -190], [672, -140], [740, -128], [820, -150], [870, -200], [880, -270], [850, -320], [880, -372], [960, -362], [1030, -400], [1042, -480], [990, -535], [880, -522], [800, -470], [720, -528], [662, -528]] };
+const inTrackArea = (x, z) => x > TRK.area.x0 - 1 && x < TRK.area.x1 && z > TRK.area.z0 && z < TRK.area.z1;
+const onPaddock = (x, z) => (x > 598 && x < 638 && z > -345 && z < -235) || (x < 600 && Math.abs(z - TRK.cz) < TRK.cw);
 // 可以走进去的铺头：[类型, 街区 i, 街区 j, 朝哪边开门（0 西 1 东 2 北 3 南）, 名字, 招牌字]（全是虚构的店名）
-const IN_PLAN = [['cafe', 3, 11, 3, '华记茶餐厅', '華 記 茶 餐 廳'], ['fashion', 6, 10, 1, '型格时装', '型 格 時 裝'], ['cafe', 7, 7, 0, '好时冰室', '好 時 冰 室'], ['fashion', 3, 9, 1, '潮人服饰', '潮 人 服 飾'], ['cafe', 7, 4, 0, '新港茶餐厅', '新 港 茶 餐 廳']];
+const IN_PLAN = [['cafe', 3, 11, 3, '华记茶餐厅', '華 記 茶 餐 廳'], ['fashion', 6, 10, 1, '型格时装', '型 格 時 裝'], ['cafe', 7, 7, 0, '好时冰室', '好 時 冰 室'], ['fashion', 3, 9, 1, '潮人服饰', '潮 人 服 飾'], ['cafe', 7, 4, 0, '新港茶餐厅', '新 港 茶 餐 廳'], ['casino', 7, 9, 0, '金龙娱乐场', '金 龍 娛 樂 場']];
 function makeAtlas() {
   const c = document.createElement('canvas'); c.width = c.height = 2048; const g = c.getContext('2d'), R = rng(99), font = '"PingFang HK", "PingFang SC", "Noto Sans CJK HK", "Noto Sans CJK SC", "Microsoft JhengHei", "Heiti SC", sans-serif';
   const pal = [['#7a0c12', '#ffe9a8', '#ff5a4d'], ['#0c2a66', '#e6f4ff', '#57c8ff'], ['#0d4a2c', '#f4ffd8', '#58ffa0'], ['#141414', '#ffd34d', '#ff5ad2'], ['#5a0d4a', '#fff0fb', '#ff8ad8'], ['#f2efe6', '#b01218', '#b01218'], ['#082c3a', '#fff', '#3ad6c4'], ['#3a2206', '#ffe0a0', '#ffa030']];
@@ -200,9 +205,9 @@ function makeAtlas() {
   big(0, 1792, 1024, 256, '#1c1606', '#ffd21a', '#ffcf3d', '環 球 找 換', 'MONEY CHANGER · 兌換'); big(1024, 1792, 512, 256, '#0a2a66', '#ffffff', '#57c8ff', 'ATM', '自 動 櫃 員 機');
   { g.fillStyle = '#050505'; g.fillRect(1536, 1792, 512, 256); g.font = '700 40px ui-monospace, Menlo, monospace'; g.textBaseline = 'middle'; g.textAlign = 'left'; const rows = [['USD', '7.78', '7.82'], ['RMB', '1.07', '1.10'], ['JPY', '.051', '.053'], ['EUR', '8.41', '8.55']]; rows.forEach((r, i) => { const y = 1792 + 34 + i * 60; g.fillStyle = '#ffb43a'; g.fillText(r[0], 1556, y); g.fillStyle = '#ff4a3a'; g.fillText(r[1], 1700, y); g.fillStyle = '#3aff6a'; g.fillText(r[2], 1856, y); }); }
   // 走得进去的铺头的招牌、茶餐厅价目表
-  { const PAL = { cafe: [['#0a3420', '#cfe8b4', '#3fbf78'], ['#4e0707', '#e8cf88', '#d8a830']], fashion: [['#121212', '#e6e6e6', '#d84ab0'], ['#17172a', '#e8c548', '#4aa8d8']] };
-    IN_PLAN.forEach((P_, i) => { const pl = PAL[P_[0]][i % 2 ? 1 : 0], x = 1280, y = 1024 + i * 100, w = 768, h = 100; g.fillStyle = pl[0]; g.fillRect(x, y, w, h); g.strokeStyle = pl[2]; g.lineWidth = 5; g.shadowColor = pl[2]; g.shadowBlur = 12; g.strokeRect(x + 8, y + 8, w - 16, h - 16);
-      g.fillStyle = pl[1]; g.shadowColor = pl[1]; g.shadowBlur = 8; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 62px ' + font; g.fillText(P_[5], x + w / 2, y + h / 2 + 2); g.shadowBlur = 0; });
+  { const PAL = { cafe: [['#0a3420', '#cfe8b4', '#3fbf78'], ['#4e0707', '#e8cf88', '#d8a830']], fashion: [['#121212', '#e6e6e6', '#d84ab0'], ['#17172a', '#e8c548', '#4aa8d8']], casino: [['#240305', '#d49a2a', '#a8306c'], ['#240305', '#d49a2a', '#a8306c']] };
+    IN_PLAN.forEach((P_, i) => { const pl = PAL[P_[0]][i % 2 ? 1 : 0], x = 1280, y = 1024 + i * 85, w = 768, h = 85; g.fillStyle = pl[0]; g.fillRect(x, y, w, h); g.strokeStyle = pl[2]; g.lineWidth = 5; g.shadowColor = pl[2]; g.shadowBlur = 12; g.strokeRect(x + 8, y + 8, w - 16, h - 16);
+      g.fillStyle = pl[1]; g.shadowColor = pl[1]; g.shadowBlur = 8; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 56px ' + font; g.fillText(P_[5], x + w / 2, y + h / 2 + 2); g.shadowBlur = 0; });
     const x = 0, y = 1280; g.fillStyle = '#123524'; g.fillRect(x, y, 256, 256); g.strokeStyle = '#c9a54a'; g.lineWidth = 8; g.strokeRect(x + 4, y + 4, 248, 248); g.fillStyle = '#fff'; g.textBaseline = 'middle';
     [['奶茶', '18'], ['凍檸茶', '20'], ['菠蘿油', '16'], ['西多士', '28'], ['餐蛋麵', '38'], ['常餐', '52']].forEach((r, k) => { const yy = y + 30 + k * 38; g.font = '700 28px ' + font; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText(r[0], x + 18, yy); g.textAlign = 'right'; g.fillStyle = '#ffd34d'; g.fillText('$' + r[1], x + 238, yy); }); }
   return c;
@@ -244,7 +249,7 @@ const signUV = (vert, k) => vert ? [k * 128 / 2048, 0, (k + 1) * 128 / 2048, 512
   // ---------- 可以走进去的铺头：楼的地面一层挖空成一间房，门口两边是玻璃橱窗 ----------
   City.ints = []; const inPlan = IN_PLAN.map(p => ({ p, used: false }));
   const inPick = (g, ax, az, bxx, bz, h) => { if (!/^(mid|down)$/.test(g.kind) || h < 14) return null;
-    for (let n = 0; n < inPlan.length; n++) { const Q = inPlan[n], q = Q.p; if (Q.used || g.i0 !== q[1] || g.j0 !== q[2]) continue; const f = q[3], onX = f < 2, edge = [ax, bxx, az, bz][f], lim = [g.x0, g.x1, g.z0, g.z1][f]; if (!g.open[f] || Math.abs(edge - lim) > 4) continue;
+    for (let n = 0; n < inPlan.length; n++) { const Q = inPlan[n], q = Q.p; if (Q.used || q[0] === 'casino' || g.i0 !== q[1] || g.j0 !== q[2]) continue; const f = q[3], onX = f < 2, edge = [ax, bxx, az, bz][f], lim = [g.x0, g.x1, g.z0, g.z1][f]; if (!g.open[f] || Math.abs(edge - lim) > 4) continue;
       const lo = onX ? az : ax, hi = onX ? bz : bxx, D = onX ? bxx - ax : bz - az, c = (lo + hi) / 2, mid = onX ? (g.z0 + g.z1) / 2 : (g.x0 + g.x1) / 2; if (hi - lo < 11 || D < 9 || Math.abs(c - mid) > 26) continue;
       if ([[ax, az], [bxx, az], [ax, bz], [bxx, bz]].some(([x, z]) => hillAt(x, z) > 0.01)) continue; Q.used = true; return { kind: q[0], name: q[4], sign: n, f, lo, hi, D, c, Wr: Math.min(hi - lo - 2, 13), Dr: Math.min(D - 1, 11) }; }
     return null; };
@@ -371,7 +376,9 @@ const signUV = (vert, k) => vert ? [k * 128 / 2048, 0, (k + 1) * 128 / 2048, 512
       bx(cx - b, yb, cz - b, cx + b, yb + 1.2, cz + b, c, 9, [0.5, 0.5, 0.5], 9); addBox({ x0: cx - a, z0: cz - a, x1: cx + a, z1: cz + a, h: 42 }); mark('红磡体育馆', x0 - 1.6, cz, cx, cz); }
     else if (kind === 'hhst') { put(g, x0 + 3, z0 + 3, x1 - 3, z1 - 3, 14, [0.7, 0.72, 0.74], 10); bx(x0 + 1, 5.4, z0 + 20, x0 + 3, 5.8, z1 - 20, GLASS[0], 9); mark('红磡站', x0 - 1.6, cz, cx, cz); }
   };
-  for (const g of G) gen(g);
+  for (const g of G) { if (g.kind === 'down' && g.i0 === GRAND.i && g.j0 === GRAND.j) {      // 金龙娱乐场：照常生成一次（保持随机数顺序，城市其他地方不变），然后丢掉，换成赌场
+      const v0 = V.length, snap = []; for (let j = g.j0 - 1; j <= g.j1 + 1; j++) for (let i = g.i0 - 1; i <= g.i1 + 1; i++) { const c = City.blocks[j * GRID + i]; if (c) snap.push([c, c.boxes.length]); } gen(g); V.length = v0; for (const [c, n] of snap) c.boxes.length = n; grandBuild(g, bx, addBox, mark, V); }
+    else gen(g); }
   // 每个格子的人行道底板，以及沿着马路的路灯、栏杆、红绿灯
   for (const B of City.blocks) { const { x0, x1, z0, z1, kind, i } = B, o = B.open, g = B.g;
     bx(B.sx0, 0, B.sz0, B.sx1, CURB, B.sz1, [0.56, 0.55, 0.53], 3);
@@ -396,9 +403,9 @@ const signUV = (vert, k) => vert ? [k * 128 / 2048, 0, (k + 1) * 128 / 2048, 512
   }
   // 四周的海堤和栏杆
   for (const [x0, z0, x1, z1] of [[-A, -A, A, -E], [-A, E, A, A], [-A, -E, -E, E], [E, -E, A, E]]) bx(x0, -3, z0, x1, CURB, z1, [0.55, 0.54, 0.52], 3);
-  const EX = City.ext = { x0: -905, x1: -A, z0: -A, z1: -214 };
-  for (const [x0, z0, x1, z1] of [[-A, A, A, A + 0.3], [-A - 0.3, EX.z1, -A, A], [A, -A, A + 0.3, A], [EX.x0 - 0.3, EX.z0, EX.x0, EX.z1], [EX.x0, EX.z1, EX.x1, EX.z1 + 0.3]]) bx(x0, CURB + 0.95, z0, x1, CURB + 1.05, z1, [0.5, 0.52, 0.54], 13);
-  for (let k = -A; k <= A; k += 3) for (const [x, z] of [[k, A + 0.15], [-A - 0.15, k], [A + 0.15, k]]) if (!(x < -A && z < EX.z1)) bx(x - 0.05, CURB, z - 0.05, x + 0.05, CURB + 1, z + 0.05, [0.4, 0.42, 0.44], 9);
+  const EX = City.ext = { x0: -905, x1: -A, z0: -A, z1: -214 }; buildTrack(V, addBox, mark);      // 东边填海的赛车场
+  for (const [x0, z0, x1, z1] of [[-A, A, A, A + 0.3], [-A - 0.3, EX.z1, -A, A], [A, -A, A + 0.3, TRK.cz - 9], [A, TRK.cz + 9, A + 0.3, A], [EX.x0 - 0.3, EX.z0, EX.x0, EX.z1], [EX.x0, EX.z1, EX.x1, EX.z1 + 0.3]]) bx(x0, CURB + 0.95, z0, x1, CURB + 1.05, z1, [0.5, 0.52, 0.54], 13);
+  for (let k = -A; k <= A; k += 3) for (const [x, z] of [[k, A + 0.15], [-A - 0.15, k], [A + 0.15, k]]) if (!(x < -A && z < EX.z1) && !(x > A && Math.abs(z - TRK.cz) < 9.5)) bx(x - 0.05, CURB, z - 0.05, x + 0.05, CURB + 1, z + 0.05, [0.4, 0.42, 0.44], 9);
   for (let k = EX.z0; k <= EX.z1; k += 3) bx(EX.x0 - 0.2, CURB, k - 0.05, EX.x0 - 0.1, CURB + 1, k + 0.05, [0.4, 0.42, 0.44], 9); for (let k = EX.x0; k <= EX.x1; k += 3) bx(k - 0.05, CURB, EX.z1 + 0.1, k + 0.05, CURB + 1, EX.z1 + 0.2, [0.4, 0.42, 0.44], 9);
   // 西九文化区：填海出来的一片地。大草坪和弯弯的步道，黑色横板一样的美术馆，金色的博物馆，海边的演出场地
   { bx(EX.x0, -3, EX.z0, EX.x1, CURB, EX.z1, [0.56, 0.55, 0.53], 3); const L = { x0: EX.x0 + 14, x1: EX.x1 - 14, z0: -440, z1: EX.z1 - 14 }; City.hills.push({ x0: L.x0, x1: L.x1, z0: L.z0, z1: L.z1, h: 4, m: 34, s: 1.7 }); lawn(L, 0);
@@ -449,8 +456,10 @@ function pushOut(o, r, tall) {
   let hit = false; const B = blockAt(o.x, o.z);
   if (B) for (const b of B.boxes) { if (b.down || (tall && b.h < tall)) continue; const nx = clamp(o.x, b.x0, b.x1), nz = clamp(o.z, b.z0, b.z1); let dx = o.x - nx, dz = o.z - nz; const d2 = dx * dx + dz * dz; if (d2 >= r * r) continue; hit = true; if (d2 > 1e-6) { const d = Math.sqrt(d2), k = (r - d) / d; o.x += dx * k; o.z += dz * k; o.nx = dx / d; o.nz = dz / d; } else { const l = o.x - b.x0, rr = b.x1 - o.x, t = o.z - b.z0, bb = b.z1 - o.z, m = Math.min(l, rr, t, bb); if (m === l) { o.x = b.x0 - r; o.nx = -1; o.nz = 0; } else if (m === rr) { o.x = b.x1 + r; o.nx = 1; o.nz = 0; } else if (m === t) { o.z = b.z0 - r; o.nx = 0; o.nz = -1; } else { o.z = b.z1 + r; o.nx = 0; o.nz = 1; } } }
   for (const t of City.trees) { const dx = o.x - t.x, dz = o.z - t.z; if (dx > 4 || dx < -4 || dz > 4 || dz < -4) continue; const d = Math.hypot(dx, dz), m = r + t.r; if (d < m && d > 1e-4) { o.x += dx / d * (m - d); o.z += dz / d * (m - d); o.nx = dx / d; o.nz = dz / d; hit = true; } }
-  const lim = HALF + 17.4 - r, EX = City.ext; if (o.x > lim) { o.x = lim; hit = true; o.nx = -1; o.nz = 0; }
-  if (o.x < -lim) { const zl = EX.z1 - 0.6 - r; if (o.z <= zl + 0.3) { if (o.z > zl) { o.z = zl; hit = true; o.nx = 0; o.nz = -1; } if (o.x < EX.x0 + 0.6 + r) { o.x = EX.x0 + 0.6 + r; hit = true; o.nx = 1; o.nz = 0; } } else { o.x = -lim; hit = true; o.nx = 1; o.nz = 0; } } if (o.z > lim) { o.z = lim; hit = true; o.nx = 0; o.nz = -1; } if (o.z < -lim) { o.z = -lim; hit = true; o.nx = 0; o.nz = 1; }
+  const lim = HALF + 17.4 - r, EX = City.ext, TA = TRK.area; if (o.x > lim) { const band = Math.abs(o.z - TRK.cz) < TRK.cw + 2 - r, inA = o.z > TA.z0 + r && o.z < TA.z1 - r;      /* 东边：海堤路和赛车场可以去 */
+    if (band || (inA && o.x > TA.x0 + r)) { if (o.x > TA.x1 - r) { o.x = TA.x1 - r; hit = true; o.nx = -1; o.nz = 0; } if (o.x > TA.x0 + r) { if (o.z < TA.z0 + r) { o.z = TA.z0 + r; hit = true; o.nx = 0; o.nz = 1; } if (o.z > TA.z1 - r) { o.z = TA.z1 - r; hit = true; o.nx = 0; o.nz = -1; } } }
+    else if (inA && o.x > (lim + TA.x0) / 2) { o.x = TA.x0 + r; hit = true; o.nx = 1; o.nz = 0; } else { if (o.x < TA.x0 && band === false && Math.abs(o.z - TRK.cz) < TRK.cw + 3) { o.z = TRK.cz + Math.sign(o.z - TRK.cz) * (TRK.cw + 2 - r); hit = true; } else { o.x = lim; hit = true; o.nx = -1; o.nz = 0; } } }
+  if (o.x < -lim) { const zl = EX.z1 - 0.6 - r; if (o.z <= zl + 0.3) { if (o.z > zl) { o.z = zl; hit = true; o.nx = 0; o.nz = -1; } if (o.x < EX.x0 + 0.6 + r) { o.x = EX.x0 + 0.6 + r; hit = true; o.nx = 1; o.nz = 0; } } else { o.x = -lim; hit = true; o.nx = 1; o.nz = 0; } } if (o.x <= lim) { if (o.z > lim) { o.z = lim; hit = true; o.nx = 0; o.nz = -1; } if (o.z < -lim) { o.z = -lim; hit = true; o.nx = 0; o.nz = 1; } }
   return hit;
 }
 
@@ -557,13 +566,14 @@ void main(){
   // 光照：太阳直射（带阴影）+ 天空和地面的环境光 + 夜里的路灯和车灯
   float wetK = 0.; if (uWet > .01 && (mat == 2 || mat == 3) && n.y > .5) { float pud = smoothstep(.42, .7, noise(vPos.xz * .3) * .7 + noise(vPos.xz * 1.6) * .3); wetK = uWet * (.5 + .5 * pud);      // 湿路面：颜色深、像镜一样反光，积水的地方有雨点涟漪
     col *= 1. - .5 * wetK; spec = mix(spec, 2.4, wetK); rough = mix(rough, 300., wetK); refl = max(refl, wetK * (.3 + .45 * pud)); vec2 rp = vPos.xz * 2.6; float rr = noise(rp + uTime * 3.7) - noise(rp * 1.9 - uTime * 2.9); n = normalize(n + vec3(rr, 0., noise(rp.yx + uTime * 3.1) - .5) * .05 * wetK * pud); }
-  float inR = 0.; for (int i = 0; i < 4; i++) { vec4 r = uRoom[i]; if (vPos.x > r.x && vPos.x < r.z && vPos.z > r.y && vPos.z < r.w && vPos.y < ${CURB + 3.42}) inR = 1.; }      // 在铺头里面：照不到太阳，有自己的灯
+  float inR = 0.; for (int i = 0; i < 4; i++) { vec4 r = uRoom[i]; if (vPos.x > r.x && vPos.x < r.z && vPos.z > r.y && vPos.z < r.w && vPos.y < ${CURB + 9.6}) inR = 1.; }      // 在铺头里面：照不到太阳，有自己的灯
   float sunUp = smoothstep(-.04, .12, uSun.y), nl = max(dot(n, uSun), 0.), sh = nl > 0. && inR < .5 ? shadow() : 1.; sh *= 1. - inR;
   if (mat == 5) nl = nl * .6 + .4 * max(dot(n, uSun) * .5 + .5, 0.);
   vec3 skyA = skyCol(vec3(0., 1., 0.)); skyA = mix(skyA, vec3(dot(skyA, vec3(.33))), .45) * 1.25 + uSunCol * .1 * uDay;      // 天光去掉一半蓝色，不然背阴面发紫
   vec3 amb = mix(uSunCol * vec3(.2, .18, .15) * (.4 + uDay), skyA, n.y * .5 + .5) + vec3(.012, .015, .026);
   float ao = mat == 0 || mat == 9 || mat == 12 || mat == 13 ? .55 + .45 * smoothstep(0., .9, vPos.y - uCarY) : 1.;      // 车底和轮拱压暗
   amb *= 1. - .45 * inR; vec3 lit = col * (uSunCol * nl * sh * sunUp * 2.0 + amb * ao); lit += col * vec3(1., .93, .82) * inR * (.55 + .3 * (n.y * .5 + .5)) * (1. - .62 * uNight);
+  if (uNight > .01 && vPos.x > 589.) lit += col * vec3(1., .96, .88) * .55 * uNight * (1. - inR);      // 赛车场的照明灯塔
   if (uNight > .01) { float lg = lampGlow(vPos) * uNight; float up = mat == 2 || mat == 3 || mat == 4 ? 1. : .35 * smoothstep(9., 1., vPos.y); lit += col * vec3(1., .72, .42) * lg * 1.5 * up; if (mat == 2) em += vec3(1., .72, .42) * lg * .012; em += vec3(1., .72, .42) * lg * .07 * wetK; }      /* 路灯照在湿地上更亮 */
   for (int i = 0; i < 5; i++) { vec4 H = uHLs[i]; if (H.w < .5) continue; vec3 L = H.xyz - vPos; float d = length(L); if (d > 70.) continue; L /= d; float cone = smoothstep(.82, .97, dot(-L, uHLds[i])), att = 26. / (1. + d * d * .02) * (i == 0 ? 1. : .6);      // 车头灯：自己的车 + 附近四辆车；湿路面上会拉出一条反光
     lit += col * vec3(1., .95, .82) * cone * max(dot(n, L), 0.) * att; lit += vec3(1., .93, .8) * cone * pow(max(dot(reflect(-L, n), v), 0.), 24.) * att * .25 * wetK; }
@@ -898,7 +908,7 @@ function hud() {
 function drawMini() {
   const g = $('mini').getContext('2d'), S = 336, R = 230, k = S / (R * 2), px = P.car ? P.car.x : P.x, pz = P.car ? P.car.z : P.z; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 4, 0, 7); g.clip(); g.fillStyle = '#0e2a3a'; g.fillRect(0, 0, S, S);
   g.translate(S / 2, S / 2); g.rotate(Cam.yaw); g.scale(k, k); g.translate(-px, -pz); g.fillStyle = '#3a3f46'; g.fillRect(-HALF - 6, -HALF - 6, HALF * 2 + 12, HALF * 2 + 12);
-  { const e = City.ext; g.fillStyle = '#2f6b34'; g.fillRect(e.x0, e.z0, e.x1 - e.x0, e.z1 - e.z0); }
+  { const e = City.ext; g.fillStyle = '#2f6b34'; g.fillRect(e.x0, e.z0, e.x1 - e.x0, e.z1 - e.z0); } trackMap(g);
   for (const B of City.blocks) { if (B.sx1 < px - R * 1.5 || B.sx0 > px + R * 1.5 || B.sz1 < pz - R * 1.5 || B.sz0 > pz + R * 1.5) continue; g.fillStyle = /^(park|obs|signal|garden)$/.test(B.kind) ? '#2f6b34' : /^(prom|ferry|aos|culture|space|regent|dock)$/.test(B.kind) ? '#2b3540' : B.kind === 'down' ? '#1b2530' : B.kind === 'ind' ? '#2a2a26' : B.kind === 'res' ? '#24301f' : '#202830'; g.fillRect(B.sx0, B.sz0, B.sx1 - B.sx0, B.sz1 - B.sz0); }
   const dot = (x, z, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); };
   for (const c of W.cars) if (c.T.cop) dot(c.x, c.z, 7, (W.t * 4 | 0) & 1 ? '#ff4b4b' : '#4b7bff');
@@ -1225,7 +1235,7 @@ function render() {
 let last = 0, acc = 0, hudN = 0, slow = 0;
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
-  if (BM.open) mapDraw(); if (W.started && !W.paused && !W.mapOpen) { update(dt); if ((hudN++ & 3) === 0) { hud(); drawMini(); } if (dt > 0.03) { if (++slow > 90 && (Rn.auto || 1) > 0.55) { Rn.auto = (Rn.auto || 1) * 0.8; slow = 0; } } else slow = Math.max(0, slow - 2); }
+  if (BM.open) mapDraw(); if (W.started && !W.paused && !W.mapOpen && !W.casOpen) { update(dt); if ((hudN++ & 3) === 0) { hud(); drawMini(); } if (dt > 0.03) { if (++slow > 90 && (Rn.auto || 1) > 0.55) { Rn.auto = (Rn.auto || 1) * 0.8; slow = 0; } } else slow = Math.max(0, slow - 2); }
   else { W.t += dt; Cam.yaw += dt * 0.05; const cp = Math.cos(0.32); Cam.tx = P.x; Cam.ty = 30; Cam.tz = P.z; if (!W.started) { Cam.tx = -120; Cam.tz = 260; Cam.x = Cam.tx + Math.sin(Cam.yaw) * cp * 330; Cam.y = 120; Cam.z = Cam.tz + Math.cos(Cam.yaw) * cp * 330; } }
   render();
 }
@@ -1266,11 +1276,11 @@ function econInit() {
   for (let k = 0; k < 5; k++) pick('atm' + k, 'atm', '提款机', null, 80);
   for (let k = 0; k < 3; k++) pick('store' + k, 'store', '便利店', null, 90);
   pick('dealer', 'dealer', '车行', null, 100); pick('garage', 'garage', '修车房', null, 100); pick('race', 'race', '赛车起点', null, 100);
-  E.venues = E.venues.filter(v => v.kind !== 'atm' && v.kind !== 'store'); crimeInit(used); inInit(); modInit(); wxInit();      // 提款机、便利店换成有模型的（加上金铺、找换店），老的随机点只是为了让其他地点的位置不变
+  E.venues = E.venues.filter(v => v.kind !== 'atm' && v.kind !== 'store'); crimeInit(used); inInit(); modInit(); wxInit(); raceVenuesInit();      // 提款机、便利店换成有模型的（加上金铺、找换店），老的随机点只是为了让其他地点的位置不变
   W.cash = Math.max(W.cash, 300);
 }
-function econSave() { return { bank: E.bank, day: E.day, props: E.props, cars: E.cars, rep: E.rep, log: E.log, earn: E.earn }; }
-function econLoad(d) { if (!d || !d.econ) return; const e = d.econ; E.bank = e.bank | 0; E.day = e.day || 1; E.props = e.props || {}; E.cars = e.cars || []; Object.assign(E.rep, e.rep || {}); E.log = e.log || []; E.earn = e.earn | 0; }
+function econSave() { return { bank: E.bank, day: E.day, props: E.props, cars: E.cars, rep: E.rep, log: E.log, earn: E.earn, rec: E.rec, cas: E.cas }; }
+function econLoad(d) { if (!d || !d.econ) return; const e = d.econ; E.bank = e.bank | 0; E.day = e.day || 1; E.props = e.props || {}; E.cars = e.cars || []; Object.assign(E.rep, e.rep || {}); E.log = e.log || []; E.earn = e.earn | 0; E.rec = e.rec || {}; if (e.cas) Object.assign(E.cas, e.cas); }
 function homeSpot() { const v = venue('home'); return homeOwned() && v ? [v.x, v.z] : City.spawn; }
 function netWorth() { let n = W.cash + E.bank; for (const p of PROPS) { const l = E.props[p.id] | 0; if (l) n += p.price * (1 + 0.6 * (l - 1)) * 0.7; } for (const c of E.cars) { const d = DEALS.find(q => q[0] === c.type); if (d) n += d[1] * 0.5; } return Math.round(n); }
 function dailyIn() { let n = 0; for (const p of PROPS) { const l = E.props[p.id] | 0; if (l) n += p.inc * LVMUL[l]; } return Math.round(n); }
@@ -1299,7 +1309,7 @@ function econStep(dt) {
   for (const v of E.venues) if (v.cd > 0) v.cd -= dt;
   if (E.wp && Math.hypot(E.wp.x - P.x, E.wp.z - P.z) < 15) { toast('到了：' + E.wp.name); E.wp = null; }
   if (E.panel && E.panel.v && (dist(E.panel.v, P.car ? P.car.x : P.x, P.car ? P.car.z : P.z) > (E.panel.car ? 14 : 6))) closePanel();
-  taxiStep(dt); raceStep(dt); srStep(dt); bountyStep(dt); protStep(dt); srobStep(dt);
+  taxiStep(dt); raceStep(dt); srStep(dt); trackStep(dt); bountyStep(dt); protStep(dt); srobStep(dt);
 }
 const carSpeed = () => P.car ? Math.hypot(P.car.vx, P.car.vz) : 0;
 
@@ -1396,7 +1406,7 @@ function econUse() {
   const x = P.car ? P.car.x : P.x, z = P.car ? P.car.z : P.z;
   if (P.car) { if (carSpeed() > 3) return false;
     const g = venue('garage'); if (dist({ x: g.rx, z: g.rz }, x, z) < 10) { openGarage(g); return true; }
-    const r = venue('race'); if (!E.race && !E.sr && dist({ x: r.rx, z: r.rz }, x, z) < 12) { openRace(r); return true; }
+    if (!E.race && !E.sr) for (const r of E.venues) if ((r.kind === 'race' || r.kind === 'track') && dist({ x: r.rx, z: r.rz }, x, z) < (r.kind === 'track' ? 18 : 12)) { openRaceV(r); return true; }
     return false; }
   for (const v of E.venues) { if (v.ox !== undefined || dist(v, x, z) > 3.2) continue;
     if (v.kind === 'atm') { openATM(v); return true; }
@@ -1491,7 +1501,7 @@ function openPhone() {
     const lv = k => '等级 ' + lvOf(k) + ' · 已完成 ' + E.rep[k] + ' · 酬劳 ×' + jobMul(k).toFixed(2);
     it.push({ t: '快递', d: lv('deliv') + (W.job ? ' · 送货中' : ''), r: W.job ? '' : '导航', on: W.job ? null : () => { if (W.jobPick) setWp(W.jobPick, '快递接单点'); } });
     it.push({ t: '的士', d: lv('taxi') + ' · 开一辆红色的士就会有客人', r: P.car && P.car.T.taxi ? '开工中' : '' });
-    it.push({ t: '计时赛 / 街头赛车', d: lv('race') + ' · 开车到起点按“使用”', r: '导航', on: () => setWp(venue('race')) });
+    it.push({ t: '计时赛 / 街头赛车', d: lv('race') + ' · 开车到起点按“使用”', r: '导航', on: () => setWp(venue('race')) }); for (const id of ['race2', 'race3', 'track']) { const q = venue(id); if (q) it.push({ t: id === 'track' ? '海滨赛车场（绕圈赛 / 计时单圈）' : q.name + '（' + TRACKS[id][0] + (id === 'race3' ? ' / 直路加速赛' : '') + '）', d: id === 'track' ? '东边海堤路过去 · ' + recLine('lap') : recLine(id), r: '导航', on: () => setWp(q) }); } { const ci = City.ints.find(I => I.kind === 'casino'); if (ci) it.push({ t: '金龙娱乐场（老虎机 / 21 点 / 骰宝 / 轮盘）', d: '弥敦道上 · 走进去按“使用”', r: '导航', on: () => setWp({ x: ci.ox + ci.nx * 3, z: ci.oz + ci.nz * 3 }, ci.name) }); }
     it.push({ t: E.bounty ? '放弃悬赏 ' + E.bounty.name : '接悬赏', d: lv('bounty') + (E.bounty ? ' · 赏金 ' + money(E.bounty.reward) + ' · 还剩 ' + Math.ceil(E.bounty.t) + ' 秒' : ' · 打倒通缉犯不会惹警察'), r: E.bounty ? '放弃' : '接单', on: startBounty });
     crimeWork(it);
   } else if (tab === 'car') {
@@ -1516,7 +1526,7 @@ function togglePhone() { if (E.panel && E.panel.phone) closePanel(); else openPh
 // ---------------- 界面：提示、任务栏、小地图、光柱 ----------------
 function econTip(s) {
   if (s) return s; const F = In.touch ? '点“使用”' : '按 F', x = P.car ? P.car.x : P.x, z = P.car ? P.car.z : P.z;
-  if (P.car) { const g = venue('garage'), r = venue('race'); if (dist({ x: g.rx, z: g.rz }, x, z) < 10) return F + ' 进修车房'; if (!E.race && !E.sr && dist({ x: r.rx, z: r.rz }, x, z) < 12) return F + ' 报名赛车（计时赛 / 街头赛车）'; if (E.taxi && E.taxi.ped && Math.hypot(E.taxi.ped.x - x, E.taxi.ped.z - z) < 16) return '停在客人旁边让他上车'; return ''; }
+  if (P.car) { const g = venue('garage'), r = venue('race'); if (dist({ x: g.rx, z: g.rz }, x, z) < 10) return F + ' 进修车房'; if (!E.race && !E.sr) for (const q of E.venues) if ((q.kind === 'race' || q.kind === 'track') && dist({ x: q.rx, z: q.rz }, x, z) < (q.kind === 'track' ? 18 : 12)) return F + ' 报名赛车 · ' + q.name; if (E.taxi && E.taxi.ped && Math.hypot(E.taxi.ped.x - x, E.taxi.ped.z - z) < 16) return '停在客人旁边让他上车'; return ''; }
   for (const v of E.venues) if (v.ox === undefined && dist(v, x, z) < 3.2) { if (v.kind === 'atm') return F + ' 用提款机'; if (v.kind === 'store') return W.wep > 0 ? F + ' 打劫收银台' : F + ' 进便利店'; if (v.kind === 'prop') return F + ' 看看' + v.name + (owned(v.id) ? '（你的）' : ''); if (v.kind === 'dealer') return F + ' 进车行'; }
   return '';
 }
@@ -1858,7 +1868,7 @@ function truckStep(dt) {
   const c = T.car, d = pDist(c); if (!W.cars.includes(c) || d > 650 || (T.done && d > 150)) { c.keep = false; if (T.guards) for (const p of T.guards) p.keep = false; CR.truck = null; CR.truckT = 200 + R2() * 120; return; }
   if (T.stopped) return; const sp = Math.hypot(c.vx, c.vz);
   if (sp < 1.2 && d < 25 && c.ai && c.ai.mode === 'drive') T.slowT += dt; else T.slowT = Math.max(0, T.slowT - dt);
-  if (c.wreck || c.hp < 45 || T.slowT > 3) { T.stopped = true; c.ai = { mode: 'parked' }; T.guards = []; for (const s of [-1, 1]) { const x = c.x - Math.cos(c.h) * s * (c.T.w / 2 + 0.9), z = c.z + Math.sin(c.h) * s * (c.T.w / 2 + 0.9); T.guards.push(mkCiv(x, z, { role: 'guard', hp: 110, fx: x, fz: z, hostile: 90, keep: true, shirt: [0.2, 0.24, 0.3], pants: [0.1, 0.1, 0.12], hat: [0.12, 0.14, 0.2], bag: 0, phone: false })); }
+  if (c.wreck || c.hp < 45 || T.slowT > 3) { T.stopped = true; c.ai = { mode: 'parked' }; c.vx *= 0.25; c.vz *= 0.25;      /* 司机踩死刹车，不会再溜走 */ T.guards = []; for (const s of [-1, 1]) { const x = c.x - Math.cos(c.h) * s * (c.T.w / 2 + 0.9), z = c.z + Math.sin(c.h) * s * (c.T.w / 2 + 0.9); T.guards.push(mkCiv(x, z, { role: 'guard', hp: 110, fx: x, fz: z, hostile: 90, keep: true, shirt: [0.2, 0.24, 0.3], pants: [0.1, 0.1, 0.12], hat: [0.12, 0.14, 0.2], bag: 0, phone: false })); }
     report(c.x, c.z, 3, 4, '运钞车遇劫'); toast('运钞车停下了！押运员下车——去车尾按“使用”撬开后门'); }
 }
 const truckRear = c => ({ x: c.x - Math.sin(c.h) * (c.T.len / 2 + 0.9), z: c.z - Math.cos(c.h) * (c.T.len / 2 + 0.9) });
@@ -2177,7 +2187,7 @@ function inShell(o, g, I, C) {
     box(o, lo, 0, -0.3, hi, 0.55, 0, C.frame, 9); box(o, lo, 0.55, -0.3, hi, 0.6, 0.02, C.frame, 13);
     box(o, s > 0 ? a : a - 0.09, 0, -0.3, s > 0 ? a + 0.09 : a, 3.05, 0.02, C.frame, 13); box(o, s > 0 ? b - 0.12 : b, 0, -0.3, s > 0 ? b : b + 0.12, 3.05, 0.02, C.frame, 13);
     box(o, m - 0.04, 0.6, -0.26, m + 0.04, 3.0, -0.02, C.frame, 13); box(g, lo, 0.6, -0.17, hi, 3.0, -0.13, [1, 1, 1], 9); }
-  box(o, -hw, 3.0, -0.32, hw, YT, 0.06, C.fascia, 9); quadZ(o, -hw + 0.25, 3.12, hw - 0.25, 4.5, 0.065, UVR(1280, 1024 + I.sign * 100, 768, 100));
+  box(o, -hw, 3.0, -0.32, hw, YT, 0.06, C.fascia, 9); quadZ(o, -hw + 0.25, 3.12, hw - 0.25, 4.5, 0.065, UVR(1280, 1024 + I.sign * 85, 768, 85));
   box(o, -dw, 0, -0.3, dw, 0.03, 0, [0.4, 0.4, 0.42], 13);
   for (const x of C.tubes) for (let z = -1.6; z > -D + 0.8; z -= 2.6) box(o, x - 0.07, CH - 0.07, z - 0.65, x + 0.07, CH - 0.02, z + 0.65, [1, 0.98, 0.94], 7);
 }
@@ -2259,8 +2269,8 @@ function fashionMesh(I, seed) {
 }
 
 function inInit() { lookSync();
-  for (const I of City.ints) { I.M = M4.trs(I.ox, CURB, I.oz, I.ry, 0, 0, 1, 1, 1); const m = I.kind === 'cafe' ? cafeMesh(I, 900 + I.sign) : fashionMesh(I, 900 + I.sign);
-    I.mesh = Rn.mesh(m.o); I.glass = Rn.mesh(m.g); Object.assign(I, { seats: m.seats, staff: m.staff, way: m.way, fans: m.fans, use: m.use }); I.peds = null; }
+  for (const I of City.ints) { I.M = M4.trs(I.ox, CURB, I.oz, I.ry, 0, 0, 1, 1, 1); const m = I.kind === 'cafe' ? cafeMesh(I, 900 + I.sign) : I.grand ? grandMesh(I, 900 + I.sign) : I.kind === 'casino' ? casinoMesh(I, 900 + I.sign) : fashionMesh(I, 900 + I.sign);
+    I.mesh = Rn.mesh(m.o); I.glass = Rn.mesh(m.g); Object.assign(I, { seats: m.seats, staff: m.staff, way: m.way, fans: m.fans, use: m.use, st: m.st, stand: m.stand, dealers: m.dealers, dancers: m.dancers || [], guards: m.guards || [], wheel: m.wheel }); if (m.wheelMesh) I.wmesh = Rn.mesh(m.wheelMesh); I.peds = null; }
   { const o = [], C = [0.88, 0.88, 0.85]; tube(o, 0, -0.4, 0, 0, 0.018, 0.018, 6, C, 13); tube(o, 0, -0.5, -0.36, 0, 0.13, 0.1, 10, C, 9, true); box(o, -0.78, -0.47, -0.07, 0.78, -0.45, 0.07, C, 9); box(o, -0.07, -0.47, -0.78, 0.07, -0.45, 0.78, C, 9); Rn.fan = Rn.mesh(o); }      // 吊扇
 }
 function inSpawn(I) {
@@ -2268,6 +2278,10 @@ function inSpawn(I) {
   const st = I.staff; mk(st[0], st[1], st[2], I.kind === 'cafe' ? { inRole: 'staff', shirt: [0.92, 0.92, 0.9], pants: [0.1, 0.1, 0.12], bag: 0 } : { inRole: 'staff', shirt: [0.08, 0.08, 0.09], pants: [0.08, 0.08, 0.09], bag: 0, gl: 1 });
   if (I.kind === 'cafe') { const w = I.way[0]; mk(w[0], w[1], 0, { inRole: 'walker', shirt: [0.92, 0.92, 0.9], pants: [0.06, 0.06, 0.07], vest: null, k: 1, wsp: 1.3, bag: 0 });
     const free = I.seats.slice(); for (let n = 0, N = 5 + ((R2() * 5) | 0); n < N && free.length; n++) { const s = free.splice((R2() * free.length) | 0, 1)[0]; const p = mk(s[0], s[1], s[2], { inRole: 'diner', sit: true, eat: R2() < 0.7, bag: 0 }); p.hat = p.hk === 3 ? null : p.hat; } }
+  else if (I.kind === 'casino') { for (const d of I.dealers) mk(d[0], d[1], d[2], { inRole: 'staff', shirt: [0.92, 0.92, 0.9], pants: [0.06, 0.06, 0.07], tie: [0.5, 0.05, 0.08], bag: 0 });      // 荷官、赌客
+    const pick = (a, n) => a.slice().sort(() => R2() - 0.5).slice(0, n); for (const s of pick(I.seats, I.grand ? 10 : 99)) mk(s[0], s[1], s[2], { inRole: 'diner', sit: true, eat: false, bag: 0 }); for (const s of pick(I.stand, I.grand ? 8 : 99)) if (R2() < 0.8) mk(s[0], s[1], s[2], { inRole: 'diner', bag: 0 });
+    for (const d of I.dancers) mk(d[0], d[1], d[2], { inRole: 'dancer', base: [d[0], d[1]], k: 0, wsp: 0.9, shirt: [0.85, 0.1, 0.2], pants: [0.85, 0.1, 0.2], skirt: true, fem: true, hs: 1, hair: [0.05, 0.04, 0.04], bag: 0 });
+    for (const d of I.guards) mk(d[0], d[1], d[2], { inRole: 'staff', face: d[2], shirt: [0.06, 0.06, 0.07], pants: [0.06, 0.06, 0.07], jk: [0.06, 0.06, 0.07], gl: 2, tie: [0.1, 0.1, 0.12], bag: 0 }); const w = I.way[0]; mk(w[0], w[1], 0, { inRole: 'walker', shirt: [0.06, 0.06, 0.07], pants: [0.06, 0.06, 0.07], gl: 2, k: 1, wsp: 1.0, bag: 0 }); }
   else for (let n = 0; n < 3; n++) { const k = (R2() * I.way.length) | 0, w = I.way[k]; mk(w[0], w[1], R2() * 6, { inRole: 'walker', k, wsp: 1.0, wait: 1 + R2() * 4, bag: R2() < 0.5 ? 3 : 0 }); }
 }
 function inDespawn(I) { for (const p of I.peds) { const k = W.peds.indexOf(p); if (k >= 0) W.peds.splice(k, 1); } I.peds = null; }
@@ -2275,7 +2289,8 @@ function inDespawn(I) { for (const p of I.peds) { const k = W.peds.indexOf(p); i
 function inPed(p, d, dt) {
   if (p.panic > 0 || p.hands > 0 || p.cower > 0 || p.mad > 0 || p.call > 0 || p.flee > 0) { p.sit = false; p.inr = null; p.keep = false; p.fixed = false; return false; }
   const I = p.inr; p.y = CURB;
-  if (p.inRole === 'staff') { const th = d < 7 && !P.car ? Math.atan2(P.x - p.x, P.z - p.z) : I.ry + I.staff[2]; p.h += angDiff(th, p.h) * (1 - Math.exp(-dt * 3)); return true; }
+  if (p.inRole === 'dancer') { p.y = CURB + 0.8; const t = W.t * 1.6 + p.phase * 5; p.x = I2W(I, p.base[0], p.base[1] + Math.sin(t * 0.5) * 1.6).x; p.z = I2W(I, p.base[0], p.base[1] + Math.sin(t * 0.5) * 1.6).z; p.h = I.ry - Math.PI / 2 + Math.sin(t) * 0.7; p.phase += dt * 2.2; p.sp = 1.2; return true; }      /* 舞台上的歌手：左右走、扭来扭去 */
+  if (p.inRole === 'staff') { const th = d < 7 && !P.car ? Math.atan2(P.x - p.x, P.z - p.z) : I.ry + (p.face !== undefined ? p.face : I.staff[2]); p.h += angDiff(th, p.h) * (1 - Math.exp(-dt * 3)); return true; }
   if (p.inRole === 'diner') return true;
   if (p.wait > 0) { p.wait -= dt; return true; }
   const w = I.way[p.k % I.way.length], T = I2W(I, w[0], w[1]), dx = T.x - p.x, dz = T.z - p.z;
@@ -2301,14 +2316,15 @@ function inCam(dt) {
 function inDraw(dyn, cam) {
   for (const I of City.ints) { const d = Math.hypot(I.ox - cam[0], I.oz - cam[2]); if (d > 700) continue;
     dyn.push([I.mesh, I.M, [1, 1, 1], 0.15, [W.time > 18.6 || W.time < 5.6 ? 0.16 : 0.4, 0.3, 0], 0, -100]); dyn.push([I.glass, I.M, [0.1, 0.12, 0.14], 0, [0, 0, 0], 7, -100]);
+    if (I.wmesh && d < 140) dyn.push([I.wmesh, M4.mul(I.M, M4.trs(I.wheel.x, I.wheel.y, I.wheel.z, 0, 0, -W.t * 0.4, 1, 1, 1)), [1, 1, 1], 0.2, [0.6, 0.3, 0], 0, -100]);
     if (d < 70) for (const f of I.fans) dyn.push([Rn.fan, M4.mul(I.M, M4.trs(f[0], 3.4, f[1], W.t * 6, 0, 0, 1, 1, 1)), [1, 1, 1], 0.1, [0, 0, 0], 0, -100]); }
 }
 // 离镜头最近的几间铺：室内灯光的范围交给着色器
 function inLights() { const a = new Float32Array(16); City.ints.map(I => [Math.hypot(I.ox - Cam.x, I.oz - Cam.z), I]).sort((p, q) => p[0] - q[0]).slice(0, 4).forEach(([d, I], k) => { if (d < 260) a.set(I.rect, k * 4); }); return a; }
-function inMini(dot, px, pz) { for (const I of City.ints) if (Math.hypot(I.ox - px, I.oz - pz) < 260) dot(I.ox + I.nx * 2, I.oz + I.nz * 2, 7, I.kind === 'cafe' ? '#ffe2a8' : '#ff8ad8'); }
-const inLab = () => INS.at ? (INS.at.kind === 'cafe' ? '点餐' : '试衫') : null;
-function inTip(s) { if (s || !INS.at) return s; const F = In.touch ? '点“' + inLab() + '”按钮' : '按 F'; return F + (INS.at.kind === 'cafe' ? ' 点餐（回血）' : ' 试衫 · 换发型'); }
-function inUse() { const I = INS.at; if (!I || P.car) return false; if (I.kind === 'cafe') openCafe(I); else openWard(I); return true; }
+function inMini(dot, px, pz) { for (const I of City.ints) if (Math.hypot(I.ox - px, I.oz - pz) < 260) dot(I.ox + I.nx * 2, I.oz + I.nz * 2, 7, I.kind === 'cafe' ? '#ffe2a8' : I.kind === 'casino' ? '#ffd34d' : '#ff8ad8'); }
+const inLab = () => { const I = INS.at; if (!I) return null; if (I.kind === 'casino') { const s = casStation(I); return s ? CAS_NAME[s.k] : '赌场'; } return I.kind === 'cafe' ? '点餐' : '试衫'; };
+function inTip(s) { if (s || !INS.at) return s; const F = In.touch ? '点“' + inLab() + '”按钮' : '按 F'; if (INS.at.kind === 'casino') { const st = casStation(INS.at); return F + (st ? ' ' + (st.k === 'cage' ? '去收银台（换筹码、领返水）' : '玩' + CAS_NAME[st.k]) : ' 进赌场（走近机器 / 赌枱更方便）'); } return F + (INS.at.kind === 'cafe' ? ' 点餐（回血）' : ' 试衫 · 换发型'); }
+function inUse() { const I = INS.at; if (!I || P.car) return false; if (I.kind === 'cafe') openCafe(I); else if (I.kind === 'casino') { const st = casStation(I); casOpen(st ? st.k : 'slots'); } else openWard(I); return true; }
 
 // 茶餐厅的餐牌
 const MENU = [['港式奶茶', 18, 12], ['冻柠茶', 20, 12], ['菠萝油', 16, 18], ['西多士', 28, 30], ['餐蛋面', 38, 45], ['常餐（餐蛋面 + 牛油多士 + 热饮）', 52, 100]];
@@ -2383,15 +2399,15 @@ function openMods(v, tab) {
 
 // 街头赛车：报名费放进奖池，跟 3 架对手车沿马路抢检查点。第一名拿 4 倍、第二名拿回报名费
 const SR_TIER = [['入门', 500, [1, 12, 1], 0], ['高手', 2000, [1, 13, 12], 1], ['传奇', 6000, [13, 13, 13], 2]];
-function startSR(tier) {
-  const c = P.car, Tr = SR_TIER[tier]; if (!c) return; if (!pay(Tr[1])) return toast('报名费要 ' + money(Tr[1])); const rt = raceRoute(); if (rt.pts.length < 5) { W.cash += Tr[1]; return toast('今晚封路，改天再飙'); }
-  const v = venue('race'), ox = v.road.cx, oz = v.road.cz, h0 = Math.atan2(rt.pts[0].x - ox, rt.pts[0].z - oz), fx = Math.sin(h0), fz = Math.cos(h0), rx = fz, rz = -fx, hw = Math.min(2.3, (v.road.h ? HZ[v.road.j] : HX[v.road.i]) - 1.3), slot = (s, b) => ({ x: ox + rx * s * hw / 2.3 + fx * b, z: oz + rz * s * hw / 2.3 + fz * b });      /* 起跑格在马路中线两边 */
+function startSR(tier, v, kind) {
+  v = v || venue('race'); kind = kind || 'rand'; const c = P.car, Tr = SR_TIER[tier]; if (!c) return; if (!pay(Tr[1])) return toast('报名费要 ' + money(Tr[1])); const rt = kind === 'rand' ? raceRoute() : raceRouteV(v, kind === 'fixed' ? rng(v.id === 'race2' ? 2201 : 3301) : R2, kind === 'drag'); if (rt.pts.length < (kind === 'drag' ? 2 : 5) || rt.len < 250) { W.cash += Tr[1]; return toast('今晚封路，改天再飙'); }
+  const ox = v.road.cx, oz = v.road.cz, h0 = Math.atan2(rt.pts[0].x - ox, rt.pts[0].z - oz), fx = Math.sin(h0), fz = Math.cos(h0), rx = fz, rz = -fx, hw = Math.min(2.3, (v.road.h ? HZ[v.road.j] : HX[v.road.i]) - 1.3), slot = (s, b) => ({ x: ox + rx * s * hw / 2.3 + fx * b, z: oz + rz * s * hw / 2.3 + fz * b });      /* 起跑格在马路中线两边 */
   W.cars = W.cars.filter(q => q === P.car || q.owned || q.T.cop && q.ai && q.ai.mode === 'chase' || Math.hypot(q.x - v.rx, q.z - v.rz) > 30);      // 清走起跑线附近的车
   const ps = slot(2.3, -8); Object.assign(c, { x: ps.x, z: ps.z, h: h0, vx: 0, vz: 0 }); const racers = [];
   [[-2.3, 0], [2.3, 0], [-2.3, -8]].forEach((s, i) => { const p = slot(s[0], s[1]), q = spawnCar(Tr[2][i], p.x, p.z, h0, { mode: 'race' }); q.keep = true; q.racer = true; q.col = CARCOL[(R2() * CARCOL.length) | 0][1].slice(); const L = Tr[3];
     applyMods(q, { eng: L + (i === 0 ? 1 : 0), turbo: L + (R2() < 0.5 ? 1 : 0), tire: L + 1, susp: L, armor: 2, wing: R2() < 0.7 ? 1 : 0, glow: (R2() * GLOWS.length) | 0 }); q.hp = 140;
     q.sr = { best: 1e9, k: 0, lane: s[0] > 0 ? 1.6 : -1.6, skill: 0.88 + R2() * 0.08 + L * 0.02, jam: 0, rev: 0, fin: 0, name: ['“车神”阿杰', '“漂移”Ken', '“夜猫”May', '“鬼火”强', '“快手”Leo'][(R2() * 5) | 0] }; racers.push(q); });
-  E.sr = { pts: rt.pts, k: 0, t: -3.5, racers, tier, pot: Tr[1], fin: [], heat: false, car: c, len: rt.len }; E.race = null; closePanel(); srWp(); toast('3'); Snd.tone(520, 0.2);
+  E.sr = { pts: rt.pts, k: 0, t: -3.5, racers, tier, pot: Tr[1], fin: [], heat: false, car: c, len: rt.len, key: kind === 'rand' ? null : kind === 'drag' ? 'drag' : v.id }; E.race = null; closePanel(); srWp(); toast('3'); Snd.tone(520, 0.2);
 }
 function srWp() { const S = E.sr, p = S && S.pts[S.k]; E.wp = p ? { x: p.x, z: p.z, name: '检查点 ' + (S.k + 1) } : null; }
 const srProg = (k, x, z, S) => k * 1e4 - (S.pts[k] ? Math.hypot(S.pts[k].x - x, S.pts[k].z - z) : 0);
@@ -2402,14 +2418,14 @@ function raceAI(c, dt) {
   const pts = S.pts, p = pts[A.k], prev = A.k ? pts[A.k - 1] : { x: c.x, z: c.z }, nxt = pts[A.k + 1], fx = Math.sin(c.h), fz = Math.cos(c.h), vf = c.vx * fx + c.vz * fz;
   let sx = p.x - prev.x, sz = p.z - prev.z; const sl = Math.hypot(sx, sz) || 1; sx /= sl; sz /= sl; const d = Math.hypot(p.x - c.x, p.z - c.z);
   if (d < A.best - 1) { A.best = d; A.since = 0; } else A.since = (A.since || 0) + dt;      /* 绕着检查点打圈、或者越开越远：几秒后放回上一个检查点 */
-  if (A.since > 7) { const b = A.k ? pts[A.k - 1] : p; c.x = b.x; c.z = b.z; c.h = Math.atan2(p.x - b.x, p.z - b.z); c.vx = c.vz = 0; A.since = 0; A.best = 1e9; return; }
+  if (A.since > 7 && !S.line || A.since > 12) { const b = A.k ? pts[A.k - 1] : p; c.x = b.x; c.z = b.z; c.h = Math.atan2(p.x - b.x, p.z - b.z); c.vx = c.vz = 0; A.since = 0; A.best = 1e9; return; }
   if (d < 13 || (d < 30 && (c.x - p.x) * sx + (c.z - p.z) * sz > 0)) { A.k++; A.best = 1e9; A.since = 0; if (A.k >= pts.length) { A.fin = S.t; S.fin.push(c); if (pDist(c) < 200) toast(A.name + ' 冲线了！'); } return; }
   let vc = c.T.top / 3.6; if (nxt) { let ox = nxt.x - p.x, oz = nxt.z - p.z; const ol = Math.hypot(ox, oz) || 1; ox /= ol; oz /= ol; const a = Math.acos(clamp(sx * ox + sz * oz, -1, 1)); vc = a < 0.3 ? vc : a < 1.2 ? 27 : 17 + c.T.grip * 0.4; }
   const me = srProg(S.k, S.car.x, S.car.z, S), gap = srProg(A.k, c.x, c.z, S) - me, rb = gap > 150 ? 0.86 : gap < -150 ? 1.1 : 1;
   let want = Math.min(c.T.top / 3.6, Math.sqrt(vc * vc + 2 * 12 * Math.max(0, d - 10))) * A.skill * rb;
   // 前面有车就换条线避开
   for (const o of W.cars) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z; if (dx > 50 || dx < -50 || dz > 50 || dz < -50) continue; const f = dx * fx + dz * fz, l = dx * fz - dz * fx; if (f > 0 && f < 10 + vf * 0.7 && Math.abs(l - A.lane * 0.6) < 2) { A.lane = l > 0 ? -2.4 : 2.4; if (f < 6) want = Math.min(want, Math.hypot(o.vx, o.vz)); } }
-  const tx = p.x - sz * A.lane * (d > 25 ? 1 : d / 25), tz = p.z + sx * A.lane * (d > 25 ? 1 : d / 25), dh = angDiff(Math.atan2(tx - c.x, tz - c.z), c.h);
+  let tx = p.x - sz * A.lane * (d > 25 ? 1 : d / 25), tz = p.z + sx * A.lane * (d > 25 ? 1 : d / 25); if (S.line) { const q = lineAI(c, A, S, vf); tx = q.tx; tz = q.tz; want = Math.min(want / (A.skill * rb), q.want) * A.skill * rb; } const dh = angDiff(Math.atan2(tx - c.x, tz - c.z), c.h);
   let steer = clamp(dh * 2.6, -1, 1), thr = vf < want ? 1 : vf > want + 2 ? -1 : 0.25; if (Math.abs(dh) > 1.1 && vf > 12) thr = -1;
   if (A.rev > 0) { A.rev -= dt; thr = -0.8; steer = -steer; } const r = carStep(c, thr, steer, false, dt);
   if (Math.abs(r.vf) < 2 && A.rev <= 0) { A.jam += dt; if (A.jam > 1.8) { A.rev = 1.1; A.jam = 0; A.stuck = (A.stuck || 0) + 1; } } else if (Math.abs(r.vf) > 6) { A.jam = 0; A.stuck = 0; }
@@ -2420,14 +2436,17 @@ function srStep(dt) {
   const S = E.sr; if (!S) return; const c = P.car; if (c !== S.car || c.wreck) return srEnd('你下了车或者车毁了，比赛输了（报名费没了）');
   const t0 = S.t; S.t += dt; if (S.t < 0) { c.vx = c.vz = 0; for (const q of S.racers) q.vx = q.vz = 0; if (Math.ceil(t0) !== Math.ceil(S.t)) { toast(String(Math.ceil(-S.t) || '飙！')); Snd.tone(Math.ceil(S.t) ? 520 : 880, 0.25); } return; }
   if (t0 < 0) { toast('飙！'); Snd.tone(880, 0.35); }
-  if (!S.heat && Math.hypot(c.vx, c.vz) > 25 && W.cars.some(q => q.T.cop && q !== c && Math.hypot(q.x - c.x, q.z - c.z) < 35)) { S.heat = true; addHeat(1, '街头飙车'); toast('被警察看见飙车！'); }      // 飙车犯法：在警察面前飞过会被通缉
+  if (!S.heat && !inTrackArea(c.x, c.z) && Math.hypot(c.vx, c.vz) > 25 && W.cars.some(q => q.T.cop && q !== c && Math.hypot(q.x - c.x, q.z - c.z) < 35)) { S.heat = true; addHeat(1, '街头飙车'); toast('被警察看见飙车！'); }      // 飙车犯法：在警察面前飞过会被通缉
   const p = S.pts[S.k]; if (Math.hypot(p.x - c.x, p.z - c.z) < 13) { S.k++; Snd.tone(990, 0.12, 0.15); srWp();
-    if (S.k >= S.pts.length) { const r = 1 + S.fin.length, n = r === 1 ? S.pot * 4 : r === 2 ? S.pot : 0; E.rep.race++; return srEnd((r === 1 ? '第一名！奖池 ' + money(n) : r === 2 ? '第二名，拿回报名费 ' + money(n) : '第 ' + r + ' 名，输了报名费') + ' · 用时 ' + S.t.toFixed(1) + ' 秒', n); } }
-  if (S.fin.length >= S.racers.length && S.t - S.racers.reduce((m, q) => Math.max(m, q.sr.fin), 0) > 45) return srEnd('对手全部冲线很久了，你输了');
+    if (S.k >= S.pts.length) { const nr = S.key && (!E.rec[S.key] || S.t < E.rec[S.key]), old = S.key && E.rec[S.key]; if (nr) E.rec[S.key] = +S.t.toFixed(2); const recT = nr ? ' · 新纪录！' + (old ? '（旧纪录 ' + fmtT(old) + '）' : '') : '';
+      if (S.ta) { E.rep.race++; return srEnd('单圈 ' + fmtT(S.t) + recT, nr ? 300 : 0); }
+      const r = 1 + S.fin.length, n = r === 1 ? S.pot * 4 : r === 2 ? S.pot : 0; E.rep.race++; return srEnd((r === 1 ? '第一名！奖池 ' + money(n) : r === 2 ? '第二名，拿回报名费 ' + money(n) : '第 ' + r + ' 名，输了报名费') + ' · 用时 ' + fmtT(S.t) + recT, n); } }
+  if (S.racers.length && S.fin.length >= S.racers.length && S.t - S.racers.reduce((m, q) => Math.max(m, q.sr.fin), 0) > 45) return srEnd('对手全部冲线很久了，你输了');
   if (S.t > 400) srEnd('太久了，比赛作废');
 }
 function srJob(j) { const S = E.sr; if (!S || !j.hidden) return; j.hidden = false; const m = Math.floor(Math.max(0, S.t) / 60), s = Math.max(0, S.t) % 60;
-  j.innerHTML = S.t < 0 ? '街头赛车 · 准备……' : '街头赛车 · 第 <b>' + srRank() + ' / ' + (S.racers.length + 1) + '</b> 名 · 检查点 <b>' + S.k + ' / ' + S.pts.length + '</b> · ' + m + ':' + s.toFixed(1).padStart(4, '0'); }
+  const nm = S.line ? (S.ta ? '计时单圈' : '绕圈赛') : '街头赛车', lap = S.line ? ' · 第 <b>' + Math.min(S.laps, Math.floor(S.k / S.per) + 1) + ' / ' + S.laps + '</b> 圈' : ' · 检查点 <b>' + S.k + ' / ' + S.pts.length + '</b>';
+  j.innerHTML = S.t < 0 ? nm + ' · 准备……' : nm + (S.racers.length ? ' · 第 <b>' + srRank() + ' / ' + (S.racers.length + 1) + '</b> 名' : '') + lap + ' · ' + m + ':' + s.toFixed(1).padStart(4, '0'); }
 function srDraw(dyn, beam) { const S = E.sr; if (!S) return; const p = S.pts[S.k], q = S.pts[S.k + 1]; if (p) beam(p.x, p.z, [1, 0.3, 0.9], 70, 2.4); if (q) beam(q.x, q.z, [0.45, 0.14, 0.4], 30, 1.6); }
 function srMini(dot) { const S = E.sr; if (!S) return; for (const q of S.racers) if (!q.wreck) dot(q.x, q.z, 7, '#ff5ad2'); }
 // 改装的外观：尾翼、底盘霓虹灯
@@ -2464,6 +2483,464 @@ function hlList(cam, night) { const a = new Float32Array(20), d = new Float32Arr
   for (const c of W.cars) { if (c === P.car || !c.ai || c.ai.mode === 'parked' || c.wreck) continue; const dd = Math.hypot(c.x - cam[0], c.z - cam[2]); if (dd < 90) L.push([dd, c]); }
   const me = P.car ? [P.car] : []; const rest = L.filter(x => Array.isArray(x)).sort((p, q) => p[0] - q[0]).map(x => x[1]); const use = me.concat(rest).slice(0, 5);
   use.forEach((c, i) => { const fx = Math.sin(c.h), fz = Math.cos(c.h), hl = c.T.len / 2; a.set([c.x + fx * hl, c.y + 0.75, c.z + fz * hl, 1], i * 4); const l = Math.hypot(fx, 0.12, fz); d.set([fx / l, -0.12 / l, fz / l], i * 3); }); return [a, d]; }
+
+
+/* ---------- 16 · 海滨赛车场 + 更多赛车点 ---------- */
+// 城市东边填海出来一块地，一条 1.5 公里的赛道（直路、发夹弯、S 弯、大弯），有维修区、看台、照明灯塔；一条海堤路从弥敦道那边的东岸接过去
+// 赛道中线：Catmull-Rom 曲线，每 4 米一个点；每个点记下方向、弯的半径、安全车速（给对手的车用）
+function trackLine() {
+  const C = TRK.ctrl, n = C.length, raw = [], cr = (a, b, c, d, t) => { const t2 = t * t, t3 = t2 * t; return [0, 1].map(k => 0.5 * (2 * b[k] + (-a[k] + c[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (-a[k] + 3 * b[k] - 3 * c[k] + d[k]) * t3)); };
+  for (let i = 0; i < n; i++) for (let k = 0; k < 60; k++) raw.push(cr(C[(i - 1 + n) % n], C[i], C[(i + 1) % n], C[(i + 2) % n], k / 60));
+  const p = [raw[0]]; let acc = 0; for (let i = 1; i <= raw.length; i++) { const a = raw[i - 1], b = raw[i % raw.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]); acc += d; if (acc >= 4) { p.push(b.slice()); acc = 0; } } if (Math.hypot(p[p.length - 1][0] - p[0][0], p[p.length - 1][1] - p[0][1]) < 2) p.pop();
+  const N = p.length, t = [], nr = [], R = [], vs = [];
+  for (let i = 0; i < N; i++) { const a = p[(i - 1 + N) % N], b = p[(i + 1) % N], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); t.push([dx / l, dz / l]); nr.push([dz / l, -dx / l]); }
+  for (let i = 0; i < N; i++) { const a = t[(i - 3 + N) % N], b = t[(i + 3) % N], ang = Math.acos(clamp(a[0] * b[0] + a[1] * b[1], -1, 1)); R.push(ang < 1e-3 ? 1e4 : 24 / ang); vs.push(Math.min(90, Math.sqrt(9.5 * R[i]))); }
+  let st = 0, bd = 1e9; for (let i = 0; i < N; i++) { const d = Math.hypot(p[i][0] - 645, p[i][1] + 300); if (d < bd) { bd = d; st = i; } }
+  const cells = new Map(); p.forEach((q, i) => { const k = Math.floor(q[0] / 24) + ',' + Math.floor(q[1] / 24); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(i); });
+  return { p, t, nr, R, vs, n: N, len: N * 4, start: st, cells, hw: TRK.hw };
+}
+// 离赛道中线最近的点
+function trackNear(x, z) { const T = City.track; if (!T) return null; const cx = Math.floor(x / 24), cz = Math.floor(z / 24); let bi = -1, bd = 1e9;
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = T.cells.get((cx + a) + ',' + (cz + b)); if (L) for (const i of L) { const d = Math.hypot(T.p[i][0] - x, T.p[i][1] - z); if (d < bd) { bd = d; bi = i; } } }
+  return bi < 0 ? { i: -1, d: 1e9 } : { i: bi, d: bd }; }
+
+
+// 在 buildCity 里调用：把赛车场、海堤路加进城市的大网格
+function buildTrack(V, addBox, mark) {
+  const T = City.track = trackLine(), A = TRK.area, hw = TRK.hw, Y = CURB + 0.03, cz = TRK.cz;
+  const tri = (a, b, c, at, m) => { const cy = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]); const L = cy > 0 ? [a, b, c] : [a, c, b]; for (const q of L) V.push(q[0], q[1], q[2], at[0], at[1], at[2], at[3], at[4], at[5], m); };
+  const quadY = (a, b, c, d, at, m) => { tri(a, b, c, at, m); tri(a, c, d, at, m); };
+  const flat = (x0, z0, x1, z1, y, col, m) => quadY([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], [0, 1, 0, col[0], col[1], col[2]], m);
+  // 地：草地 + 四边海堤栏杆
+  box(V, A.x0, -3, A.z0, A.x1, CURB, A.z1, [0.24, 0.42, 0.18], 4); box(V, 566, -3, cz - 9, A.x0, CURB, cz + 9, [0.56, 0.55, 0.53], 3);
+  for (const [x0, z0, x1, z1] of [[A.x0, A.z0, A.x1, A.z0 + 0.3], [A.x0, A.z1 - 0.3, A.x1, A.z1], [A.x1 - 0.3, A.z0, A.x1, A.z1], [A.x0, A.z0, A.x0 + 0.3, cz - 9], [A.x0, cz + 9, A.x0 + 0.3, A.z1]]) box(V, x0, CURB + 0.95, z0, x1, CURB + 1.05, z1, [0.5, 0.52, 0.54], 13);
+  for (const [z0, z1] of [[cz - 9.3, cz - 9], [cz + 9, cz + 9.3]]) box(V, 578, CURB + 0.95, z0, A.x0, CURB + 1.05, z1, [0.5, 0.52, 0.54], 13);
+  // 海堤路：两条行车线，两边行人路
+  { const xa = 560, xb = 600, len = xb - xa, rh = 5;
+    const RQ = (x0, x1) => { const at = (x, z) => [rh, 2, 0, z - cz, x - xa + 30, len + 60]; const ys = x => (x < 566 ? (x - 560) / 6 * CURB : CURB) + 0.02; for (const [x, z] of [[x0, cz + rh], [x1, cz + rh], [x1, cz - rh], [x0, cz + rh], [x1, cz - rh], [x0, cz - rh]]) { const a = at(x, z); V.push(x, ys(x), z, a[0], a[1], a[2], a[3], a[4], a[5], 2); } };
+    for (let x = xa; x < xb; x += 5) RQ(x, Math.min(xb, x + 5));
+    for (const s of [-1, 1]) { box(V, 566, CURB, cz + s * rh + (s < 0 ? -2 : 0), A.x0 + 8, CURB + 0.16, cz + s * rh + (s < 0 ? 0 : 2), [0.6, 0.59, 0.56], 3); }
+  }
+  // 维修区停车坪
+  { const at = [80, 1, 1, 0, 0, 0]; quadY([598, Y - 0.01, -345], [638, Y - 0.01, -345], [638, Y - 0.01, -235], [598, Y - 0.01, -235], at, 2); }
+  // 赛道路面（纯沥青，自己画白边线、红白路肩）
+  const N = T.n, P = i => T.p[(i + N) % N], Nn = i => T.nr[(i + N) % N], at0 = [hw, 1, 1, 0, 0, 0];
+  for (let i = 0; i < N; i++) { const a = P(i), b = P(i + 1), na = Nn(i), nb = Nn(i + 1); quadY([a[0] + na[0] * hw, Y, a[1] + na[1] * hw], [a[0] - na[0] * hw, Y, a[1] - na[1] * hw], [b[0] - nb[0] * hw, Y, b[1] - nb[1] * hw], [b[0] + nb[0] * hw, Y, b[1] + nb[1] * hw], at0, 2); }
+  const strip = (i, o0, o1, y, col, m) => { const a = P(i), b = P(i + 1), na = Nn(i), nb = Nn(i + 1); quadY([a[0] + na[0] * o0, y, a[1] + na[1] * o0], [a[0] + na[0] * o1, y, a[1] + na[1] * o1], [b[0] + nb[0] * o1, y, b[1] + nb[1] * o1], [b[0] + nb[0] * o0, y, b[1] + nb[1] * o0], [0, 1, 0, col[0], col[1], col[2]], m); };
+  T.curb = []; for (let i = 0; i < N; i++) { const curvy = T.R[i] < 70 || T.R[(i + 2) % N] < 70 || T.R[(i - 2 + N) % N] < 70; T.curb.push(curvy);
+    for (const s of [-1, 1]) { if (curvy) { const c = ((i >> 1) & 1) ? [0.85, 0.85, 0.83] : [0.75, 0.08, 0.07]; strip(i, s * (hw - 0.3), s * (hw + 1.1), Y + 0.05, c, 9); } else strip(i, s * (hw - 0.55), s * (hw - 0.3), Y + 0.006, [0.82, 0.82, 0.8], 9); } }
+  // 起点 / 终点：黑白格 + 龙门架
+  { const i = T.start, a = P(i), na = Nn(i), tg = T.t[i]; for (let r = 0; r < 2; r++) for (let k = 0; k < 20; k++) { const o0 = -hw + k * hw / 10, o1 = o0 + hw / 10, s0 = r * 0.7, s1 = s0 + 0.7, c = (k + r) & 1 ? [0.05, 0.05, 0.05] : [0.9, 0.9, 0.9], q = (o, s) => [a[0] + na[0] * o + tg[0] * s, Y + 0.01, a[1] + na[1] * o + tg[1] * s]; quadY(q(o0, s0), q(o1, s0), q(o1, s1), q(o0, s1), [0, 1, 0, c[0], c[1], c[2]], 9); }
+    for (const s of [-1, 1]) { const x = a[0] + na[0] * s * (hw + 1.4), z = a[1] + na[1] * s * (hw + 1.4); box(V, x - 0.3, CURB, z - 0.3, x + 0.3, 7.2, z + 0.3, [0.85, 0.12, 0.1], 9); addBox({ x0: x - 0.3, z0: z - 0.3, x1: x + 0.3, z1: z + 0.3, h: 7.2 }); }
+    const x0 = a[0] - (hw + 1.7), x1 = a[0] + (hw + 1.7); box(V, Math.min(x0, x1), 6.2, a[1] - 0.5, Math.max(x0, x1), 7.6, a[1] + 0.5, [0.1, 0.1, 0.12], 9);
+    for (let k = 0; k < 16; k++) { const xx = Math.min(x0, x1) + 0.4 + k * (Math.abs(x1 - x0) - 0.8) / 16; for (const s of [-1, 1]) box(V, xx, 6.4, a[1] + s * 0.52 - 0.01, xx + (Math.abs(x1 - x0) - 0.8) / 32, 6.9, a[1] + s * 0.52 + 0.01, k & 1 ? [0.9, 0.9, 0.9] : [0.05, 0.05, 0.05], 9); box(V, xx, 6.9, a[1] - 0.53, xx + (Math.abs(x1 - x0) - 0.8) / 32, 7.4, a[1] + 0.53, k & 1 ? [0.05, 0.05, 0.05] : [0.9, 0.9, 0.9], 9); } }
+  // 维修房：一排车房，门口对着赛道
+  { const c = [0.86, 0.86, 0.84]; box(V, 600, CURB, -344, 612, 8, -236, c, 9); box(V, 599, 8, -346, 614.5, 8.6, -234, [0.2, 0.22, 0.25], 9); addBox({ x0: 600, z0: -344, x1: 612, z1: -236, h: 8 });
+    for (let z = -340; z < -240; z += 8) { box(V, 612, CURB, z, 612.06, 4.5, z + 6, [0.12, 0.13, 0.15], 9); box(V, 612, 4.6, z, 612.08, 5.4, z + 6, [[0.85, 0.12, 0.1], [0.1, 0.35, 0.8], [0.95, 0.75, 0.1], [0.1, 0.6, 0.3]][((z + 340) / 8) % 4], 9); }
+    mark('海滨赛车场', 630, -300, 640, -300); }
+  // 看台：主直路东边，六级座位 + 顶棚
+  { const x0 = 663, zA = -440, zB = -340; for (let k = 0; k < 6; k++) { box(V, x0 + k * 1.6, CURB, zA, x0 + k * 1.6 + 1.6, CURB + 0.9 + k * 0.9, zB, [0.6, 0.6, 0.62], 9); box(V, x0 + k * 1.6 + 0.2, CURB + 0.9 + k * 0.9, zA, x0 + k * 1.6 + 0.9, CURB + 1.3 + k * 0.9, zB, k % 2 ? [0.1, 0.3, 0.75] : [0.85, 0.15, 0.12], 9); }
+    for (let z = zA; z <= zB; z += 20) tube(V, x0 + 10, CURB, 10.5, z, 0.18, 0.18, 6, [0.5, 0.5, 0.52], 13); box(V, x0 - 1, 10.5, zA - 1, x0 + 11, 10.9, zB + 1, [0.9, 0.9, 0.9], 9); addBox({ x0, z0: zA, x1: x0 + 10, z1: zB, h: 6 }); }
+  // 广告牌、轮胎墙、照明灯塔
+  const AD = [[0.85, 0.12, 0.1], [0.1, 0.35, 0.8], [0.95, 0.75, 0.1], [0.1, 0.6, 0.3], [0.9, 0.9, 0.9]];
+  for (let i = 0; i < N; i += 3) { if (T.curb[i]) continue; if ((i >> 3) % 3) continue; const a = P(i), na = Nn(i), tg = T.t[i % N], o = hw + 6, x = a[0] - na[0] * o, z = a[1] - na[1] * o, c = AD[(i >> 3) % AD.length]; if (onPaddock(x, z) || (x > 660 && x < 676 && z > -442 && z < -338)) continue;
+    const x0 = x - tg[0] * 3, z0 = z - tg[1] * 3, x1 = x + tg[0] * 3, z1 = z + tg[1] * 3; box(V, Math.min(x0, x1) - 0.06, CURB, Math.min(z0, z1) - 0.06, Math.max(x0, x1) + 0.06, CURB + 1.1, Math.max(z0, z1) + 0.06, c, 9); }
+  for (let i = 0; i < N; i++) { if (!T.curb[i] || T.R[i] > 45) continue; const a = P(i), na = Nn(i), tA = T.t[i]; const cross = (T.t[(i + 3) % N][0] * tA[1] - T.t[(i + 3) % N][1] * tA[0]); const s = cross > 0 ? 1 : -1;
+    for (const ss of [s]) { const x = a[0] + na[0] * ss * (hw + 6), z = a[1] + na[1] * ss * (hw + 6); for (let h = 0; h < 3; h++) tube(V, x, CURB + h * 0.32, CURB + h * 0.32 + 0.3, z, 0.42, 0.42, 8, [0.06, 0.06, 0.065], 9); } }
+  T.flood = []; for (let i = 0; i < N; i += Math.floor(N / 10)) { const a = P(i), na = Nn(i), x = a[0] + na[0] * (hw + 14), z = a[1] + na[1] * (hw + 14); if (onPaddock(x, z)) continue; tube(V, x, CURB, 22, z, 0.35, 0.25, 8, [0.45, 0.46, 0.48], 13); box(V, x - 1.6, 22, z - 1.6, x + 1.6, 23.2, z + 1.6, [0.25, 0.26, 0.28], 9); box(V, x - 1.4, 21.85, z - 1.4, x + 1.4, 22, z + 1.4, [1, 1, 0.95], 7); addBox({ x0: x - 0.4, z0: z - 0.4, x1: x + 0.4, z1: z + 0.4, h: 22 }); T.flood.push([x, z]); }
+}
+// 草地上开很慢：离开赛道（路肩外面）会被拖慢
+function trackStep(dt) {
+  for (const c of W.cars) { if (c.x < TRK.area.x0 - 1 || c.wreck) continue; if (onPaddock(c.x, c.z)) continue; const q = trackNear(c.x, c.z); if (!q || q.d < TRK.hw + 1.1) continue;
+    const k = Math.exp(-dt * 0.6); c.vx *= k; c.vz *= k; if (c === P.car && Math.hypot(c.vx, c.vz) > 6) W.shake = Math.max(W.shake || 0, 0.05); }
+}
+
+// ---- 更多赛车点 + 固定路线 + 纪录 ----
+E.rec = E.rec || {};
+function raceVenuesInit() {
+  const r6 = rng(6060), sp = City.spots, add = (id, name, f) => { for (let k = 0; k < 1500; k++) { const s = sp[(r6() * sp.length) | 0], o = { x: s[0], z: s[1] }; if (Math.abs(o.x) > HALF - 30 || Math.abs(o.z) > HALF - 30 || !f(o)) continue;
+      if (E.venues.some(v => Math.hypot(v.x - o.x, v.z - o.z) < 90)) continue; const rd = roadNear(o.x, o.z); if (!rd) continue; const v = { id, kind: 'race', name, x: o.x, z: o.z, rx: rd.x, rz: rd.z, rh: rd.h, road: rd }; E.venues.push(v); City.marks.push({ name, x: rd.x, z: rd.z, cx: o.x, cz: o.z }); return v; } };
+  add('race2', '油麻地赛车点', o => o.z < ZS[4] && o.x < XS[7] && o.x > XS[2]); add('race3', '红磡赛车点', o => o.x > XS[10] && o.z > ZS[6] && o.z < ZS[11]);
+  E.venues.push({ id: 'track', kind: 'track', name: '海滨赛车场', x: 628, z: -300, rx: 628, rz: -300 });
+}
+const TRACKS = { race: ['尖沙咀街头赛', '每次路线都不同'], race2: ['油麻地夜赛', '固定路线，可以背熟每个弯'], race3: ['红磡环线', '固定路线'] };
+// 赛车路线：从赛车点那条路出发沿着马路走；可以每次随机、用固定种子（固定路线）、或者只走直路（直路加速赛）
+function raceRouteV(v, rnd, straight) {
+  const r = v.road; let i = r.i, j = r.j, di = 0, dj = 0, len = 0; const pts = [], seen = new Set(); if (v.rh === Math.PI / 2) di = 1; else dj = 1; if (!segOpen(i, j, di, dj)) { di = -di; dj = -dj; }
+  for (let n = 0; n < (straight ? 30 : 16) && len < (straight ? 900 : 1500); n++) { const ni = i + di, nj = j + dj, p = nodePos(ni, nj); len += Math.hypot(p[0] - XS[i], p[1] - ZS[j]); i = ni; j = nj; seen.add(i + ',' + j); pts.push({ x: p[0], z: p[1] });
+    if (straight) { if (!segOpen(i, j, di, dj)) break; continue; }
+    const opts = []; for (const [a, b] of [[di, dj], [dj, -di], [-dj, di]]) if (segOpen(i, j, a, b) && !seen.has((i + a) + ',' + (j + b))) opts.push([a, b]); if (!opts.length) break; const st = opts.find(o => o[0] === di && o[1] === dj), o = st && rnd() < 0.45 ? st : opts[(rnd() * opts.length) | 0]; di = o[0]; dj = o[1]; }
+  return { pts, len };
+}
+const fmtT = t => Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0');
+function recLine(key) { const b = E.rec[key]; return b ? '你的纪录 ' + fmtT(b) : '还没有纪录'; }
+function openRaceV(v) {
+  if (v.kind === 'track') return openTrack(v); if (v.id === 'race') return openRace(v); const it = [], nm = TRACKS[v.id];
+  it.push({ head: nm[0] + '（' + nm[1] + '） · ' + recLine(v.id) }); SR_TIER.forEach((T, i) => it.push({ t: T[0] + '局', d: '对手：' + T[2].map(k => CAR_TYPES[k].name).join('、') + ' · 第一名拿 ' + money(T[1] * 4), r: money(T[1]), off: W.cash + E.bank < T[1], on: () => startSR(i, v, 'fixed') }));
+  if (v.id === 'race3') { it.push({ head: '直路加速赛 · ' + recLine('drag') }); SR_TIER.forEach((T, i) => it.push({ t: T[0] + '局', d: '一条直路斗快，起步和换挡最重要', r: money(T[1]), off: W.cash + E.bank < T[1], on: () => startSR(i, v, 'drag') })); }
+  openPanel(v.name, '跟着粉红光柱跑，小地图上有路线。飙车犯法：在警察面前飞过会被通缉。<br>' + cashLine(), it, { v: { x: v.rx, z: v.rz }, car: true });
+}
+const TR_TIER = [['入门', 800, [1, 1, 12], 0], ['高手', 3000, [13, 1, 13], 1], ['传奇', 8000, [13, 13, 13], 2]];
+function openTrack(v) {
+  const it = [{ head: '绕圈赛 · 3 圈，跟 3 架对手车 · ' + recLine('circuit') }];
+  TR_TIER.forEach((T, i) => it.push({ t: T[0] + '局', d: '对手：' + T[2].map(k => CAR_TYPES[k].name).join('、') + ' · 第一名拿 ' + money(T[1] * 4) + '，第二名拿回报名费', r: money(T[1]), off: W.cash + E.bank < T[1], on: () => startCircuit(i, 3) }));
+  it.push({ head: '计时单圈 · ' + recLine('lap') }); it.push({ t: '一个人跑一圈', d: '破自己纪录奖 $300', r: '免费', on: () => startCircuit(-1, 1) });
+  openPanel('海滨赛车场', '1.5 公里赛道：长直路、发夹弯、S 弯。冲出路肩跑上草地会慢很多。<br>' + cashLine(), it, { v: { x: v.x, z: v.z }, car: true });
+}
+// 赛车场开局：起跑格排在起点线后面
+function startCircuit(tier, laps) {
+  const c = P.car, T = City.track; if (!c) return; const Tr = tier >= 0 ? TR_TIER[tier] : null; if (Tr && !pay(Tr[1])) return toast('报名费要 ' + money(Tr[1]));
+  const N = T.n, per = [], step = 20; for (let k = step; k < N; k += step) per.push((T.start + k) % N); per.push(T.start); const pts = []; for (let l = 0; l < laps; l++) for (const i of per) pts.push({ x: T.p[i][0], z: T.p[i][1] });
+  const slot = (row, side) => { const i = (T.start - 3 - row * 2 + N) % N, p = T.p[i], nr = T.nr[i]; return { x: p[0] + nr[0] * side * 3, z: p[1] + nr[1] * side * 3, h: Math.atan2(T.t[i][0], T.t[i][1]) }; };
+  W.cars = W.cars.filter(q => q === c || q.owned || !inTrackArea(q.x, q.z));
+  const me = Tr ? slot(1, 1) : slot(0, 0); Object.assign(c, { x: me.x, z: me.z, h: me.h, vx: 0, vz: 0 }); const racers = [];
+  if (Tr) [[0, -1], [0, 1], [1, -1]].forEach((s, i) => { const p = slot(s[0], s[1]), q = spawnCar(Tr[2][i], p.x, p.z, p.h, { mode: 'race' }); q.keep = true; q.racer = true; q.col = CARCOL[(R2() * CARCOL.length) | 0][1].slice(); const L = Tr[3];
+    applyMods(q, { eng: L + (i === 0 ? 1 : 0), turbo: L + (R2() < 0.5 ? 1 : 0), tire: L + 1, susp: L, armor: 2, wing: 1, glow: (R2() * GLOWS.length) | 0 }); q.hp = 160;
+    q.sr = { best: 1e9, k: 0, li: (T.start - 3 - s[0] * 2 + N) % N, lane: s[1] * 1.2, skill: 0.9 + R2() * 0.06 + L * 0.02, jam: 0, rev: 0, fin: 0, name: ['“车神”阿杰', '“漂移”Ken', '“夜猫”May', '“鬼火”强', '“快手”Leo'][(R2() * 5) | 0] }; racers.push(q); });
+  E.sr = { pts, k: 0, t: -3.5, racers, tier, pot: Tr ? Tr[1] : 0, fin: [], heat: true, car: c, len: laps * T.len, line: T, laps, per: per.length, key: Tr ? 'circuit' : 'lap', ta: !Tr }; E.race = null; closePanel(); srWp(); toast('3'); Snd.tone(520, 0.2);
+}
+// 对手在赛道上：沿着中线开，看前面的弯有多急来决定刹车
+function lineAI(c, A, S, vf) {
+  const L = S.line, N = L.n; for (let s = 0; s < 8; s++) { const a = L.p[A.li % N], b = L.p[(A.li + 1) % N]; if (Math.hypot(b[0] - c.x, b[1] - c.z) < Math.hypot(a[0] - c.x, a[1] - c.z)) A.li = (A.li + 1) % N; else break; }
+  const ahead = Math.ceil((7 + Math.max(0, vf) * 0.42) / 4), ti = (A.li + ahead) % N, nr = L.nr[ti], lane = A.lane * clamp(1 - 60 / L.R[ti], 0, 1), tx = L.p[ti][0] + nr[0] * lane, tz = L.p[ti][1] + nr[1] * lane;
+  const g = c.T.grip / 7; let want = c.T.top / 3.6; for (let j = 0; j < 40; j++) { const v2 = L.vs[(A.li + j) % N] * Math.sqrt(g) * 1.05; want = Math.min(want, Math.sqrt(v2 * v2 + 2 * 10 * j * 4)); }
+  return { tx, tz, want };
+}
+
+function trackMap(g) { const A = TRK.area, T = City.track; g.fillStyle = '#2f6b34'; g.fillRect(A.x0, A.z0, A.x1 - A.x0, A.z1 - A.z0); g.fillStyle = '#3a3f46'; g.fillRect(560, TRK.cz - 5, A.x0 - 560 + 8, 10); g.fillRect(598, -345, 40, 110); if (!T) return; g.strokeStyle = '#3a3f46'; g.lineWidth = 14; g.lineJoin = 'round'; g.beginPath(); T.p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.stroke(); }
+
+/* ---------- 17 · 金龙娱乐场：老虎机、21 点、骰宝、轮盘 ---------- */
+// 弥敦道上一间可以走进去的赌场。用的是游戏里的钱（现金），跟真钱无关。走到机器 / 赌枱前按“使用”就开始玩
+const CAS = { open: null, bet: 100, spin: false, auto: 0, free: 0 };
+E.cas = E.cas || { wag: 0, net: 0, jp: 50000, big: 0, reb: 0 };
+const VIP = [['普通会员', 0, 0], ['银卡', 20000, 0.02], ['金卡', 100000, 0.04], ['钻石卡', 500000, 0.06]];
+const vipLv = () => { let k = 0; VIP.forEach((v, i) => { if (E.cas.wag >= v[1]) k = i; }); return k; };
+function casBet(n) { if (W.cash < n) { toast('现金不够（可以去收银台从存款换筹码）'); return false; } W.cash -= n; E.cas.wag += n; E.cas.net -= n; E.cas.jp += n * 0.02; return true; }
+function casWin(n, bet) { if (n > 0) { W.cash += Math.round(n); E.cas.net += Math.round(n); if (n - bet > E.cas.big) E.cas.big = Math.round(n - bet); } else E.cas.reb += bet * VIP[vipLv()][2]; save(); }
+function casJingle(big) { const seq = big ? [523, 659, 784, 1047, 784, 1047, 1319] : [659, 880, 1175]; seq.forEach((f, i) => setTimeout(() => Snd.tone(f, 0.18, 0.18), i * 90)); }
+// 界面：全屏的赌场面板
+function casUI() {
+  if ($('cas')) return; const st = document.createElement('style'); st.textContent = `
+#cas { position: fixed; inset: 0; z-index: 40; background: radial-gradient(ellipse at 50% 30%, #4a0d12 0%, #1a0306 70%); color: #f7e7c0; font-family: inherit; display: flex; flex-direction: column; padding: max(10px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#cas[hidden] { display: none; } #cas .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } #cas .bar h2 { margin: 0; font-size: 20px; color: #ffd34d; letter-spacing: .08em; text-shadow: 0 0 12px #ff9e3d88; } #cas .bar .sp { flex: 1; }
+#cas .cash { font-size: 18px; font-weight: 700; color: #7dff9a; font-variant-numeric: tabular-nums; } #cas .vip { font-size: 12px; padding: 3px 8px; border-radius: 10px; border: 1px solid #ffd34d88; color: #ffd34d; }
+#cas button { font: inherit; border: 1px solid #ffd34d66; background: linear-gradient(#5a1a1f, #2e080c); color: #f7e7c0; border-radius: 10px; padding: 10px 14px; min-height: 44px; cursor: pointer; } #cas button:active { transform: scale(.96); } #cas button:disabled { opacity: .35; }
+#cas button.gold { background: linear-gradient(#ffd34d, #c8901a); color: #3a1a00; font-weight: 800; border-color: #fff3; } #cas button.on { outline: 2px solid #ffd34d; background: linear-gradient(#8a2a2f, #4e0c12); }
+#cas .main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 0; overflow: auto; } #cas .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+#cas .msg { min-height: 30px; font-size: 20px; font-weight: 800; color: #ffd34d; text-align: center; text-shadow: 0 0 14px #ffb648; } #cas .msg.big { font-size: 34px; animation: casPulse .35s ease-in-out 6 alternate; } @keyframes casPulse { from { transform: scale(1); } to { transform: scale(1.12); } }
+#cas .reels { display: flex; gap: 10px; padding: 14px; border-radius: 18px; background: #0c0204; border: 3px solid #ffd34d; box-shadow: 0 0 30px #ff9e3d66, inset 0 0 20px #000; } #cas .reel { width: 96px; height: 96px; overflow: hidden; border-radius: 10px; background: linear-gradient(#fff, #e9e2d0 50%, #fff); position: relative; }
+#cas .reel div { position: absolute; left: 0; right: 0; text-align: center; font-size: 62px; line-height: 96px; } #cas .reels.win { animation: casGlow .3s linear 8 alternate; } @keyframes casGlow { to { box-shadow: 0 0 60px #ffd34d, inset 0 0 20px #000; } }
+#cas .jp { font-size: 15px; color: #ff8ad8; letter-spacing: .05em; } #cas .jp b { font-size: 22px; color: #ffd34d; font-variant-numeric: tabular-nums; }
+#cas .pay { font-size: 12px; opacity: .75; text-align: center; line-height: 1.6; }
+#cas .cards { display: flex; gap: 6px; min-height: 92px; } #cas .card { width: 60px; height: 86px; border-radius: 8px; background: #fffdf6; color: #111; font-size: 22px; font-weight: 800; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 3px 8px #0008; animation: casDeal .25s ease-out; } #cas .card.r { color: #c41010; } #cas .card.back { background: repeating-linear-gradient(45deg, #8a1018 0 6px, #5a0a10 6px 12px); border: 3px solid #fff; }
+@keyframes casDeal { from { transform: translateY(-30px) rotate(-8deg); opacity: .4; } }
+#cas .felt { background: radial-gradient(#1f6b3a, #0d3a1e); border: 6px solid #5a3410; border-radius: 22px; padding: 14px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: min(560px, 92vw); }
+#cas .dice { font-size: 74px; line-height: 1; letter-spacing: 8px; color: #fff; text-shadow: 0 4px 10px #000; } #cas canvas { max-width: 92vw; }
+#cas .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; width: min(560px, 92vw); } #cas .grid button { padding: 6px 0; min-height: 34px; font-size: 13px; border-radius: 6px; } #cas .grid button.rd { background: #9a1418; } #cas .grid button.bk { background: #151515; }
+#cas .tabs { display: flex; gap: 6px; flex-wrap: wrap; }`;
+  document.head.appendChild(st); const d = document.createElement('div'); d.id = 'cas'; d.hidden = true; document.body.appendChild(d);
+}
+function casFrame(title, body) {
+  const L = vipLv(); $('cas').innerHTML = `<div class="bar"><h2>${title}</h2><span class="cash">现金 ${money(W.cash)}</span><span class="vip">${VIP[L][0]}</span><span class="sp"></span><div class="tabs"><button data-g="slots">老虎机</button><button data-g="bacc">百家乐</button><button data-g="bj">21 点</button><button data-g="sicbo">骰宝</button><button data-g="rou">轮盘</button><button data-g="wheel">大转轮</button><button data-g="vip">VIP</button><button data-g="cage">收银台</button></div><button id="casX">离开</button></div><div class="main">${body}</div>
+    <div class="row" id="chips">${(CAS.vip ? [1000, 5000, 10000, 50000] : [10, 50, 100, 500, 1000, 5000]).map(n => `<button data-b="${n}" class="${n === CAS.bet ? 'on' : ''}">${money(n)}</button>`).join('')}</div>`;
+  $('casX').onclick = casClose; for (const b of $('cas').querySelectorAll('[data-g]')) { if (b.dataset.g === CAS.open) b.classList.add('on'); b.onclick = () => { if (CAS.spin) return; casOpen(b.dataset.g); }; }
+  for (const b of $('cas').querySelectorAll('[data-b]')) b.onclick = () => { if (CAS.spin) return; CAS.bet = +b.dataset.b; for (const o of $('cas').querySelectorAll('[data-b]')) o.classList.toggle('on', o === b); };
+  $('chips').hidden = CAS.open === 'cage';
+}
+const casCash = () => { const e = $('cas').querySelector('.cash'); if (e) e.textContent = '现金 ' + money(W.cash); };
+const casMsg = (t, big) => { const e = $('casM'); if (!e) return; e.textContent = t; e.className = 'msg' + (big ? ' big' : ''); };
+function casOpen(g) { if (g === 'bar') return openBar(); casUI(); CAS.vip = g === 'vip'; if (!CAS.vip && CAS.bet > 5000) CAS.bet = 1000; CAS.open = g; CAS.auto = 0; W.casOpen = true; $('cas').hidden = false; for (const k in In.keys) In.keys[k] = false; In.fire = false; In.sx = In.sy = 0; In.gas = In.rev = false; In.st = 0;
+  ({ slots: casSlots, bj: casBJ, sicbo: casSicbo, rou: casRou, cage: casCage, bacc: () => casBacc(false), vip: () => casBacc(true), wheel: casWheel })[g](); }
+function casClose() { if (CAS.spin) return; CAS.auto = 0; W.casOpen = false; CAS.open = null; $('cas').hidden = true; save(); }
+
+// 老虎机：三个转轮。两个樱桃 2 倍；三个一样：🍒6 🍋10 🔔18 ⭐30（再送 3 次免费转）💎60 7️⃣150 + 头奖彩池
+const SYM = [['🍒', 30, 6], ['🍋', 24, 10], ['🔔', 18, 18], ['⭐', 12, 30], ['💎', 8, 60], ['7️⃣', 4, 150]];
+const symPick = () => { let r = Math.random() * 96; for (let i = 0; i < SYM.length; i++) { r -= SYM[i][1]; if (r < 0) return i; } return 0; };
+function casSlots() {
+  casFrame('老虎机', `<div class="jp">头奖彩池（三个 7️⃣）<b id="casJP">${money(E.cas.jp)}</b></div><div class="reels" id="casR">${[0, 1, 2].map(k => `<div class="reel" id="reel${k}"><div>${SYM[(k * 2) % 6][0]}</div></div>`).join('')}</div><div class="msg" id="casM">${CAS.free ? '免费旋转 ×' + CAS.free : '选好注码，按“转”'}</div>
+    <div class="row"><button class="gold" id="casSpin" style="min-width:140px;font-size:22px">转！</button><button id="casAuto">自动转 10 次</button></div><div class="pay">两个 🍒 = 2 倍 · 三个一样：🍒×6 🍋×10 🔔×18 ⭐×30＋3 次免费 💎×60 7️⃣×150＋头奖</div>`);
+  $('casSpin').onclick = () => slotSpin(); $('casAuto').onclick = () => { CAS.auto = CAS.auto ? 0 : 10; $('casAuto').textContent = CAS.auto ? '停止自动' : '自动转 10 次'; if (CAS.auto && !CAS.spin) slotSpin(); };
+}
+function slotSpin() {
+  if (CAS.spin || CAS.open !== 'slots') return; const bet = CAS.bet, free = CAS.free > 0; if (!free && !casBet(bet)) { CAS.auto = 0; return; } if (free) CAS.free--; casCash(); CAS.spin = true; $('casR').classList.remove('win'); casMsg(free ? '免费旋转！' : '……');
+  const res = [symPick(), symPick(), symPick()], t0 = performance.now(), stop = [700, 1050, 1450];
+  const tick = () => { const t = performance.now() - t0; for (let k = 0; k < 3; k++) { const el = $('reel' + k); if (!el) return; const done = t >= stop[k]; el.firstChild.textContent = done ? SYM[res[k]][0] : SYM[(Math.floor(t / 55) + k * 2) % 6][0]; el.firstChild.style.transform = done ? '' : 'translateY(' + ((t / 55 % 1) * 30 - 15) + 'px)'; }
+    if (((t / 110) | 0) !== (((t - 16) / 110) | 0)) Snd.tone(700 + Math.random() * 200, 0.03, 0.05);
+    if (t < stop[2]) requestAnimationFrame(tick); else slotDone(res, bet, free); };
+  requestAnimationFrame(tick);
+}
+function slotDone(res, bet, free) {
+  CAS.spin = false; const [a, b, c] = res; let mult = 0, jp = 0, txt = '';
+  if (a === b && b === c) { mult = SYM[a][2]; if (a === 3) { CAS.free += 3; txt = ' · 送 3 次免费转！'; } if (a === 5) { jp = Math.round(E.cas.jp * Math.min(1, bet / 1000)); E.cas.jp = Math.max(50000, E.cas.jp - jp); } }
+  else if ([a, b, c].filter(x => x === 0).length === 2) mult = 2;
+  const win = Math.round(bet * mult * (luckOn() ? 1.15 : 1)) + jp; casWin(win, free ? 0 : bet); casCash(); const jpe = $('casJP'); if (jpe) jpe.textContent = money(E.cas.jp);
+  if (jp) { casMsg('头奖！！ +' + money(win), true); casJingle(true); casConfetti(140); W.shake = 0.4; } else if (mult >= 18) { casMsg('大赢！ +' + money(win) + txt, true); casJingle(true); if (mult >= 30) casConfetti(); } else if (mult) { casMsg('赢 ' + money(win) + txt); casJingle(false); } else casMsg(a === b || b === c || a === c ? '差一点点……' : '再来！');
+  if (win) $('casR').classList.add('win');
+  if (CAS.free > 0 && CAS.open === 'slots') setTimeout(slotSpin, 900); else if (CAS.auto > 0 && CAS.open === 'slots') { CAS.auto--; if (CAS.auto > 0) setTimeout(slotSpin, 700); else { const b2 = $('casAuto'); if (b2) b2.textContent = '自动转 10 次'; } }
+}
+
+// 21 点：6 副牌；庄家 17 点停；黑杰克赔 3:2；可以加倍
+const BJ = { shoe: [], p: [], d: [], bet: 0, on: false };
+const bjCard = () => { if (BJ.shoe.length < 30) { BJ.shoe = []; for (let n = 0; n < 6; n++) for (const s of '♠♥♦♣') for (let r = 1; r <= 13; r++) BJ.shoe.push([r, s]); for (let i = BJ.shoe.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [BJ.shoe[i], BJ.shoe[j]] = [BJ.shoe[j], BJ.shoe[i]]; } } return BJ.shoe.pop(); };
+const bjVal = h => { let v = 0, a = 0; for (const [r] of h) { v += r === 1 ? 11 : Math.min(10, r); if (r === 1) a++; } while (v > 21 && a) { v -= 10; a--; } return v; };
+const cardH = (c, hide) => hide ? '<div class="card back"></div>' : `<div class="card ${c[1] === '♥' || c[1] === '♦' ? 'r' : ''}"><span>${['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'][c[0]]}</span><span>${c[1]}</span></div>`;
+function casBJ() {
+  casFrame('21 点', `<div class="felt"><div>庄家 <b id="bjDV"></b></div><div class="cards" id="bjD"></div><div class="msg" id="casM">下注后按“发牌”</div><div class="cards" id="bjP"></div><div>你 <b id="bjPV"></b></div></div>
+    <div class="row"><button class="gold" id="bjDeal">发牌</button><button id="bjHit">要牌</button><button id="bjStand">停牌</button><button id="bjDbl">加倍</button></div><div class="pay">比庄家更接近 21 点就赢（1 赔 1）；头两张是 A + 10 点 = 黑杰克（3 赔 2）；爆了（超过 21）就输</div>`);
+  $('bjDeal').onclick = bjDeal; $('bjHit').onclick = bjHit; $('bjStand').onclick = bjStand; $('bjDbl').onclick = bjDbl; bjDraw();
+}
+function bjDraw(show) { if (!$('bjD')) return; $('bjD').innerHTML = BJ.d.map((c, i) => cardH(c, i === 1 && BJ.on && !show)).join(''); $('bjP').innerHTML = BJ.p.map(c => cardH(c)).join(''); $('bjPV').textContent = BJ.p.length ? bjVal(BJ.p) : ''; $('bjDV').textContent = BJ.d.length ? (BJ.on && !show ? '?' : bjVal(BJ.d)) : '';
+  $('bjDeal').disabled = BJ.on; $('bjHit').disabled = $('bjStand').disabled = !BJ.on; $('bjDbl').disabled = !BJ.on || BJ.p.length !== 2 || W.cash < BJ.bet; }
+function bjDeal() { if (BJ.on || !casBet(CAS.bet)) return; BJ.bet = CAS.bet; BJ.p = [bjCard(), bjCard()]; BJ.d = [bjCard(), bjCard()]; BJ.on = true; CAS.spin = true; casCash(); Snd.tone(500, 0.05, 0.1); casMsg('要牌还是停牌？'); bjDraw();
+  if (bjVal(BJ.p) === 21) bjEnd(); }
+function bjHit() { if (!BJ.on) return; BJ.p.push(bjCard()); Snd.tone(520, 0.05, 0.1); bjDraw(); if (bjVal(BJ.p) > 21) bjEnd(); else if (bjVal(BJ.p) === 21) bjStand(); }
+function bjDbl() { if (!BJ.on || BJ.p.length !== 2 || !casBet(BJ.bet)) return; BJ.bet *= 2; casCash(); BJ.p.push(bjCard()); bjDraw(); bjStand(); }
+function bjStand() { if (!BJ.on) return; const step = () => { if (bjVal(BJ.d) < 17) { BJ.d.push(bjCard()); Snd.tone(480, 0.05, 0.1); bjDraw(true); setTimeout(step, 450); } else bjEnd(); }; bjDraw(true); setTimeout(step, 400); }
+function bjEnd() { const p = bjVal(BJ.p), d = bjVal(BJ.d), bj = p === 21 && BJ.p.length === 2, dbj = d === 21 && BJ.d.length === 2; let win = 0, t;
+  if (p > 21) t = '爆了，输 ' + money(BJ.bet); else if (bj && !dbj) { win = BJ.bet * 2.5; t = '黑杰克！赢 ' + money(win - BJ.bet); } else if (d > 21) { win = BJ.bet * 2; t = '庄家爆了！赢 ' + money(BJ.bet); } else if (p > d) { win = BJ.bet * 2; t = '你赢 ' + money(BJ.bet); } else if (p === d) { win = BJ.bet; t = '和局，退回注码'; } else t = '庄家赢';
+  BJ.on = false; CAS.spin = false; casWin(win, BJ.bet); casCash(); bjDraw(true); casMsg(t, bj && win > 0); if (win > BJ.bet) casJingle(bj); }
+
+// 骰宝：三粒骰。大（11–17）/ 小（4–10）/ 单 / 双 1 赔 1（开围骰庄家通杀）；任何围骰 1 赔 30；押总点数按难度赔
+const SB_SUM = { 4: 60, 5: 30, 6: 17, 7: 12, 8: 8, 9: 6, 10: 6, 11: 6, 12: 6, 13: 8, 14: 12, 15: 17, 16: 30, 17: 60 }, DIE = '⚀⚁⚂⚃⚄⚅';
+function casSicbo() {
+  casFrame('骰宝', `<div class="felt"><div class="dice" id="sbD">⚂⚃⚄</div><div class="msg" id="casM">先选押什么，再按“摇骰”</div>
+    <div class="row">${[['big', '大 1:1'], ['small', '小 1:1'], ['odd', '单 1:1'], ['even', '双 1:1'], ['tri', '任何围骰 1:30']].map(([k, n]) => `<button data-sb="${k}">${n}</button>`).join('')}</div>
+    <div class="row">${Object.keys(SB_SUM).map(s => `<button data-sb="s${s}" style="min-width:52px;padding:8px 6px">${s}<br><small>1:${SB_SUM[s]}</small></button>`).join('')}</div></div>
+    <div class="row"><button class="gold" id="sbGo" style="min-width:140px;font-size:20px">摇骰</button></div>`);
+  CAS.sb = CAS.sb || 'big'; for (const b of $('cas').querySelectorAll('[data-sb]')) { b.classList.toggle('on', b.dataset.sb === CAS.sb); b.onclick = () => { if (CAS.spin) return; CAS.sb = b.dataset.sb; for (const o of $('cas').querySelectorAll('[data-sb]')) o.classList.toggle('on', o === b); }; }
+  $('sbGo').onclick = sbRoll;
+}
+function sbRoll() { if (CAS.spin || !casBet(CAS.bet)) return; const bet = CAS.bet, k = CAS.sb, d = [0, 0, 0].map(() => 1 + ((Math.random() * 6) | 0)), t0 = performance.now(); CAS.spin = true; casCash(); casMsg('摇……');
+  const tick = () => { const t = performance.now() - t0, e = $('sbD'); if (!e) { CAS.spin = false; return; } if (t < 1300) { e.textContent = [0, 1, 2].map(() => DIE[(Math.random() * 6) | 0]).join(''); e.style.transform = 'rotate(' + (Math.sin(t / 40) * 8) + 'deg)'; if (((t / 90) | 0) !== (((t - 16) / 90) | 0)) Snd.tone(300 + Math.random() * 300, 0.03, 0.06); requestAnimationFrame(tick); return; }
+    e.style.transform = ''; e.textContent = d.map(x => DIE[x - 1]).join(''); CAS.spin = false; const s = d[0] + d[1] + d[2], tri = d[0] === d[1] && d[1] === d[2]; let m = 0;
+    if (k === 'big') m = !tri && s >= 11 ? 2 : 0; else if (k === 'small') m = !tri && s <= 10 ? 2 : 0; else if (k === 'odd') m = !tri && s % 2 ? 2 : 0; else if (k === 'even') m = !tri && s % 2 === 0 ? 2 : 0; else if (k === 'tri') m = tri ? 31 : 0; else m = +k.slice(1) === s ? SB_SUM[s] + 1 : 0;
+    const win = bet * m; casWin(win, bet); casCash(); casMsg(s + ' 点' + (tri ? '（围骰）' : s >= 11 ? '（大）' : '（小）') + (win ? ' · 赢 ' + money(win - bet) : ' · 输了'), m > 10); if (win) casJingle(m > 10); };
+  requestAnimationFrame(tick); }
+
+// 轮盘：欧式 0–36。红 / 黑 / 单 / 双 / 大 / 小 1 赔 1，一打 1 赔 2，单号 1 赔 35
+const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]), WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+function casRou() {
+  casFrame('轮盘', `<canvas id="rouC" width="300" height="300" style="width:min(240px,46vh);height:min(240px,46vh)"></canvas><div class="msg" id="casM">选好押什么，按“开转”</div>
+    <div class="row">${[['red', '红'], ['black', '黑'], ['odd', '单'], ['even', '双'], ['low', '小 1–18'], ['high', '大 19–36'], ['d1', '1–12 (1:2)'], ['d2', '13–24 (1:2)'], ['d3', '25–36 (1:2)']].map(([k, n]) => `<button data-rb="${k}">${n}</button>`).join('')}</div>
+    <div class="grid"><button data-rb="n0" style="grid-column:span 12;background:#0a6a2a">0</button>${Array.from({ length: 36 }, (_, i) => `<button data-rb="n${i + 1}" class="${RED.has(i + 1) ? 'rd' : 'bk'}">${i + 1}</button>`).join('')}</div>
+    <div class="row"><button class="gold" id="rouGo" style="min-width:140px;font-size:20px">开转</button></div><div class="pay">单号 1 赔 35</div>`);
+  CAS.rb = CAS.rb || 'red'; for (const b of $('cas').querySelectorAll('[data-rb]')) { b.classList.toggle('on', b.dataset.rb === CAS.rb); b.onclick = () => { if (CAS.spin) return; CAS.rb = b.dataset.rb; for (const o of $('cas').querySelectorAll('[data-rb]')) o.classList.toggle('on', o === b); }; }
+  $('rouGo').onclick = rouSpin; rouDraw(0, -1);
+}
+function rouDraw(a, ball) { const c = $('rouC'); if (!c) return; const g = c.getContext('2d'), R = 140, N = 37; g.clearRect(0, 0, 300, 300); g.save(); g.translate(150, 150);
+  g.fillStyle = '#5a3410'; g.beginPath(); g.arc(0, 0, R + 8, 0, 7); g.fill();
+  for (let i = 0; i < N; i++) { const n = WHEEL[i], a0 = a + i / N * Math.PI * 2, a1 = a0 + Math.PI * 2 / N; g.fillStyle = n === 0 ? '#0a8a34' : RED.has(n) ? '#b0141a' : '#151515'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, a0, a1); g.fill();
+    g.save(); g.rotate((a0 + a1) / 2); g.fillStyle = '#fff'; g.font = 'bold 12px sans-serif'; g.textAlign = 'center'; g.fillText(n, R - 14, 4); g.restore(); }
+  g.fillStyle = '#c8901a'; g.beginPath(); g.arc(0, 0, R * 0.42, 0, 7); g.fill(); g.fillStyle = '#5a3410'; g.beginPath(); g.arc(0, 0, R * 0.3, 0, 7); g.fill();
+  if (ball >= 0) { g.fillStyle = '#fff'; g.beginPath(); g.arc(Math.cos(ball) * (R - 30), Math.sin(ball) * (R - 30), 7, 0, 7); g.fill(); } g.restore(); }
+function rouSpin() { if (CAS.spin || !casBet(CAS.bet)) return; const bet = CAS.bet, k = CAS.rb, idx = (Math.random() * 37) | 0, n = WHEEL[idx], t0 = performance.now(), T = 3600, a0 = Math.random() * 6.28; CAS.spin = true; casCash(); casMsg('转……');
+  const tick = () => { const t = Math.min(1, (performance.now() - t0) / T), e = 1 - Math.pow(1 - t, 3), wa = a0 + e * 14, cell = Math.PI * 2 / 37, ballEnd = wa + (idx + 0.5) * cell, ba = ballEnd - (1 - e) * 26; rouDraw(wa, ba);
+    if (t < 1) { if (Math.random() < 0.25 * (1 - t)) Snd.tone(1200, 0.02, 0.04); requestAnimationFrame(tick); return; }
+    CAS.spin = false; let m = 0; if (k === 'red') m = RED.has(n) ? 2 : 0; else if (k === 'black') m = n && !RED.has(n) ? 2 : 0; else if (k === 'odd') m = n && n % 2 ? 2 : 0; else if (k === 'even') m = n && n % 2 === 0 ? 2 : 0; else if (k === 'low') m = n >= 1 && n <= 18 ? 2 : 0; else if (k === 'high') m = n >= 19 ? 2 : 0;
+    else if (k[0] === 'd') { const q = +k[1]; m = n >= q * 12 - 11 && n <= q * 12 ? 3 : 0; } else m = +k.slice(1) === n ? 36 : 0;
+    const win = bet * m; casWin(win, bet); casCash(); casMsg('开 ' + n + (n === 0 ? '（绿）' : RED.has(n) ? '（红）' : '（黑）') + (win ? ' · 赢 ' + money(win - bet) : ' · 输了'), m > 10); if (win) casJingle(m > 10); };
+  requestAnimationFrame(tick); }
+// 收银台：从存款换筹码、领返水、看输赢
+function casCage() {
+  const L = vipLv(), nx = VIP[L + 1];
+  casFrame('收银台', `<div class="felt" style="gap:10px"><div>会员：<b>${VIP[L][0]}</b>${nx ? ' · 再玩 ' + money(nx[1] - E.cas.wag) + ' 升' + nx[0] + '（输钱有 ' + Math.round(nx[2] * 100) + '% 返水）' : ' · 最高级'}</div>
+    <div>累计下注 ${money(E.cas.wag)} · 总输赢 <b style="color:${E.cas.net >= 0 ? '#7dff9a' : '#ff8a80'}">${E.cas.net >= 0 ? '+' : '−'}${money(Math.abs(E.cas.net))}</b> · 最大一铺赢 ${money(E.cas.big)}</div>
+    <div>存款 ${money(E.bank)}</div><div class="row"><button id="cg1">从存款换 $1,000</button><button id="cg2">从存款换 $10,000</button><button id="cg3">筹码存回银行（全部现金）</button></div>
+    <div class="row"><button class="gold" id="cg4" ${E.cas.reb >= 1 ? '' : 'disabled'}>领返水 ${money(E.cas.reb)}</button></div><div class="pay">这里用的是游戏里的钱。赌场长期一定是庄家赢多一点，玩开心就好</div></div>`);
+  const mv = n => { const k = Math.min(n, E.bank); if (k <= 0) return toast('存款不够'); E.bank -= k; W.cash += k; Snd.coin(); casCage(); save(); };
+  $('cg1').onclick = () => mv(1000); $('cg2').onclick = () => mv(10000); $('cg3').onclick = () => { E.bank += W.cash; W.cash = 0; Snd.coin(); casCage(); save(); }; $('cg4').onclick = () => { W.cash += Math.round(E.cas.reb); E.cas.reb = 0; Snd.coin(); casCage(); save(); };
+}
+
+// 赌场的室内：红地毯、一排老虎机、21 点 / 骰宝 / 轮盘三张赌枱、收银笼、水晶灯
+function casinoMesh(I, seed) {
+  const o = [], g = [], r = rng(seed), hw = I.Wr / 2, D = I.Dr, GOLD = [0.85, 0.65, 0.2], FELT = [0.08, 0.36, 0.16], WOOD = [0.32, 0.16, 0.07], cols = [], st = [], seats = [], stand = [], dealers = [];
+  inShell(o, g, I, { wall: [0.36, 0.06, 0.08], wm: 9, back: [0.5, 0.36, 0.12], floor: [0.62, 0.08, 0.1], fm: 17.2, ceil: [0.16, 0.04, 0.05], frame: GOLD, fascia: [0.12, 0.02, 0.03], tubes: [] });
+  for (const s of [-1, 1]) { box(o, s * hw - (s > 0 ? 0.08 : -0.03), 3.1, -D, s * hw - (s > 0 ? 0.03 : -0.08), 3.18, -0.4, [1, 0.35, 0.75], 7); box(o, s * hw - (s > 0 ? 0.08 : -0.03), 0.9, -D, s * hw - (s > 0 ? 0.03 : -0.08), 0.96, -0.4, [1, 0.8, 0.3], 7); }      // 墙上的霓虹灯带
+  for (const [x, z] of [[-2.5, -3.5], [2.5, -3.5], [0, -7.5]]) { tube(o, x, 2.6, 3.4, z, 0.02, 0.02, 4, GOLD, 13); for (let k = 0; k < 10; k++) { const a = k / 10 * 6.28, rr = 0.5 + (k & 1) * 0.15; ball(o, x + Math.cos(a) * rr, 2.55 - (k & 1) * 0.15, z + Math.sin(a) * rr, 0.09, 0.14, 0.09, [1, 0.92, 0.7], 7); } ball(o, x, 2.45, z, 0.25, 0.25, 0.25, [1, 0.95, 0.8], 7); }      // 水晶灯
+  // 一排老虎机（左边墙）
+  const nm = Math.min(6, Math.floor((D - 2.5) / 1.1)); for (let k = 0; k < nm; k++) { const z = -1.6 - k * 1.1, x0 = -hw + 0.05, x1 = -hw + 0.75, c = [[0.75, 0.1, 0.12], [0.15, 0.25, 0.7], [0.75, 0.55, 0.1], [0.5, 0.1, 0.6]][k % 4];
+    box(o, x0, 0, z - 0.42, x1, 1.75, z + 0.42, c, 13); box(o, x1, 0.95, z - 0.32, x1 + 0.02, 1.45, z + 0.32, [0.9, 0.85, 0.6], 7); box(o, x1, 1.5, z - 0.36, x1 + 0.03, 1.7, z + 0.36, [1, 0.3, 0.5], 7); box(o, x1, 0.75, z - 0.36, x1 + 0.25, 0.85, z + 0.36, c, 13);
+    tube(o, x1 + 0.75, 0, 0.42, z, 0.04, 0.04, 6, GOLD, 13); tube(o, x1 + 0.75, 0.42, 0.5, z, 0.2, 0.2, 10, [0.5, 0.05, 0.08], 9, true);
+    st.push({ k: 'slots', s: x1 + 0.75, q: z }); if (k % 2 === 0) seats.push([x1 + 0.75, z, -Math.PI / 2]); cols.push([x0, z - 0.42, x1 + 0.25, z + 0.42, 1.75]); }
+  // 赌枱
+  const table = (x, z, w, d, k, name) => { box(o, x - w / 2, 0, z - d / 2, x + w / 2, 0.78, z + d / 2, WOOD, 9); box(o, x - w / 2 + 0.08, 0.78, z - d / 2 + 0.08, x + w / 2 - 0.08, 0.82, z + d / 2 - 0.08, FELT, 9); box(o, x - w / 2, 0.78, z - d / 2, x + w / 2, 0.86, z - d / 2 + 0.08, WOOD, 9); box(o, x - w / 2, 0.78, z + d / 2 - 0.08, x + w / 2, 0.86, z + d / 2, WOOD, 9);
+    for (let n = 0; n < 6; n++) tube(o, x - w / 2 + 0.3 + r() * (w - 0.6), 0.82, 0.82 + 0.02 * (1 + ((r() * 5) | 0)), z + (r() - 0.5) * d * 0.5, 0.05, 0.05, 8, [[0.9, 0.1, 0.1], [0.1, 0.2, 0.8], [0.1, 0.1, 0.1], [0.9, 0.9, 0.9]][n % 4], 9, true);
+    st.push({ k, s: x, q: z + d / 2 + 0.5 }); dealers.push([x, z - d / 2 - 0.45, 0]); stand.push([x - w / 4, z + d / 2 + 0.45, Math.PI], [x + w / 4 + 0.2, z + d / 2 + 0.45, Math.PI]); cols.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2, 0.86]); };
+  table(2.4, -2.8, 2.2, 1.1, 'bj'); table(-0.4, -6.4, 2.2, 1.1, 'sicbo'); table(3.0, -6.4, 2.4, 1.2, 'rou');
+  tube(o, 3.0, 0.82, 0.92, -6.4, 0.42, 0.4, 16, WOOD, 9, true); tube(o, 3.0, 0.92, 0.95, -6.4, 0.34, 0.34, 16, [0.15, 0.15, 0.15], 9, true); ball(o, 3, 0.98, -6.4, 0.08, 0.08, 0.08, GOLD, 13);      // 轮盘
+  // 收银笼（后墙）
+  const zb = -D; box(o, -1.6, 0, zb + 0.6, 1.6, 1.05, zb + 1.1, WOOD, 9); box(o, -1.6, 1.05, zb + 0.6, 1.6, 1.1, zb + 1.1, GOLD, 13); for (let x = -1.55; x <= 1.56; x += 0.16) box(o, x - 0.012, 1.1, zb + 0.98, x + 0.012, 2.3, zb + 1.0, GOLD, 13); box(o, -1.6, 2.3, zb + 0.6, 1.6, 2.4, zb + 1.1, GOLD, 13);
+  st.push({ k: 'cage', s: 0, q: zb + 1.7 }); cols.push([-1.6, zb + 0.6, 1.6, zb + 1.1, 2.4]);
+  for (const c of cols) inCol(I, c[0], c[1], c[2], c[3], c[4]);
+  return { o, g, seats, stand, dealers, st, staff: [0, zb + 0.3, 0], use: [0, -3], way: [[0, -1.5], [0.5, -4.6], [-2.2, -4.5], [0.8, -8.3]], fans: [] };
+}
+const CAS_NAME = { slots: '老虎机', bj: '21 点', sicbo: '骰宝', rou: '轮盘', cage: '收银台', bacc: '百家乐', wheel: '幸运大转轮', vip: 'VIP 百家乐', bar: '酒吧' };
+function casStation(I) { let b = null, bd = 2.4; for (const s of I.st || []) { const w = I2W(I, s.s, s.q), d = Math.hypot(w.x - P.x, w.z - P.z); if (d < bd) { bd = d; b = s; } } return b; }
+
+
+/* ---------- 18 · 金龙娱乐场（整个街区的大赌场 + 酒店塔楼）---------- */
+// 弥敦道旁整个街区：金色塔楼（越高越阔，顶上一个发光皇冠）、裙楼、门口雨篷、金狮子、红地毯；里面是 56×50 米、9 米高的大厅
+// buildCity 里调用：整个街区换成赌场（世界坐标的外壳、塔楼）
+function grandBuild(g, bx, addBox, mark, V_) {
+  const X0 = g.x0 + 1, X1 = g.x1 - 1, Z0 = g.z0 + 1, Z1 = g.z1 - 1, cz = (Z0 + Z1) / 2, hz = GRAND.Wr / 2, D = GRAND.Dr, YP = 11, YC = CURB + GRAND.CH, BR = [0.42, 0.27, 0.12], GD = [1, 0.74, 0.3], GL = [0.72, 0.53, 0.22];
+  const xb = X0 + D;      // 大厅后墙的位置
+  // 裙楼：大厅两边、后面是实心的；大厅上面是屋顶
+  for (const [a, b, c, d] of [[X0, Z0, X1, cz - hz], [X0, cz + hz, X1, Z1], [xb, cz - hz, X1, cz + hz]]) { bx(a, CURB, b, c, YP, d, BR, 1.37, [0.3, 0.25, 0.2], 9); addBox({ x0: a, z0: b, x1: c, z1: d, h: YP }); }
+  bx(X0, YC, cz - hz, xb, YP, cz + hz, BR, 9, [0.3, 0.25, 0.2], 9);
+  for (const [a, b] of [[cz - hz, cz - 5], [cz + 5, cz + hz]]) addBox({ x0: X0, z0: a, x1: X0 + 0.6, z1: b, h: YP });      // 门口两边的玻璃墙
+  // 裙楼外面一圈金色灯带
+  for (const y of [YP - 0.6, 4.6]) { bx(X0 - 0.15, y, Z0 - 0.15, X1 + 0.15, y + 0.3, Z0, GD, 7); bx(X0 - 0.15, y, Z1, X1 + 0.15, y + 0.3, Z1 + 0.15, GD, 7); bx(X1, y, Z0, X1 + 0.15, y + 0.3, Z1, GD, 7); }
+  // 塔楼：八段，每段比下面阔一点，段与段之间一圈金光；四角有金色光条
+  const cx = X0 + 30, tz = cz; let top = YP;
+  for (let k = 0; k < 8; k++) { const hx = 12 + k * 1.5, hh = 14 + k * 1.5, y0 = YP + k * 16; bx(cx - hx, y0, tz - hh, cx + hx, y0 + 16, tz + hh, GL, 6.22 + (k % 3) * 0.1, [0.2, 0.15, 0.1], 9);
+    bx(cx - hx - 0.25, y0 + 15.5, tz - hh - 0.25, cx + hx + 0.25, y0 + 16, tz + hh + 0.25, GD, 7);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) bx(cx + sx * hx - 0.3, y0, tz + sz * hh - 0.3, cx + sx * hx + 0.3, y0 + 15.5, tz + sz * hh + 0.3, [0.95, 0.68, 0.28], 7); top = y0 + 16; }
+  // 皇冠：一圈圈金色光环，再加一支尖顶
+  for (let r = 0; r < 6; r++) { const s = 22 - Math.abs(r - 2) * 3, y = top + r * 3.2; for (const [a, b, c, d] of [[-s, -s, s, -s + 0.6], [-s, s - 0.6, s, s], [-s, -s, -s + 0.6, s], [s - 0.6, -s, s, s]]) bx(cx + a, y, tz + b, cx + c, y + 0.7, tz + d, GD, 7); }
+  tube(V_, cx, top, top + 24, tz, 1.2, 0.2, 8, GL, 13); ball(V_, cx, top + 25, tz, 1.4, 1.4, 1.4, [1, 0.85, 0.4], 7);
+  mark(IN_PLAN[5][4], X0 - 4, cz, X0 + 10, cz);
+  const I = { kind: 'casino', grand: true, name: IN_PLAN[5][4], sign: 5, f: 0, Wr: GRAND.Wr, Dr: GRAND.Dr, ch: GRAND.CH, ox: X0, oz: cz, nx: -1, nz: 0, tx: 0, tz: 1, ry: Math.atan2(-1, 0), rect: [X0 + 0.6, cz - hz, xb, cz + hz], ceil: YC };
+  City.ints.push(I);
+}
+
+// 大厅里面（本地坐标：x 沿着门面 −28…28，z 从门口 0 到后墙 −50）
+function grandMesh(I, seed) {
+  const o = [], g = [], r = rng(seed), hw = I.Wr / 2, D = I.Dr, CH = I.ch, GOLD = [0.9, 0.68, 0.25], GD = [1, 0.78, 0.35], FELT = [0.07, 0.34, 0.16], WOOD = [0.3, 0.14, 0.06], RED = [0.55, 0.06, 0.09], cols = [], st = [], seats = [], stand = [], dealers = [], dancers = [], guards = [];
+  const B = (x0, y0, z0, x1, y1, z1, c, m) => box(o, Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1), c, m);
+  // 地板：门口大堂是云石，里面红地毯；墙是深红配金线；天花深色
+  box(o, -hw, 0, -12, hw, 0.03, 0, [0.9, 0.87, 0.8], 17.2); box(o, -hw, 0, -D, hw, 0.03, -12, RED, 17.2);
+  for (const s of [-1, 1]) { B(s * hw, 0.03, -D, s * (hw - 0.04), CH, -0.6, [0.34, 0.05, 0.07], 9); for (const y of [1.2, 4.6, 8.2]) B(s * (hw - 0.04), y, -D, s * (hw - 0.09), y + 0.12, -0.6, GOLD, 13); }
+  B(-hw, 0.03, -D, hw, CH, -D + 0.04, [0.3, 0.05, 0.06], 9); for (const y of [1.2, 4.6, 8.2]) B(-hw, y, -D + 0.04, hw, y + 0.12, -D + 0.09, GOLD, 13);
+  box(o, -hw, CH, -D, hw, CH + 1.5, -0.6, [0.16, 0.04, 0.05], 9); quadDown(o, -hw, -D, hw, -0.6, CH, [0.16, 0.04, 0.05], 9);
+  // 天花中间一个金色圆顶光环 + 三层大水晶灯；另外几盏小水晶灯
+  { const cx = 0, cz = -27; for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2, rr = 9; B(cx + Math.cos(a) * rr - 0.35, CH - 0.25, cz + Math.sin(a) * rr - 0.35, cx + Math.cos(a) * rr + 0.35, CH - 0.05, cz + Math.sin(a) * rr + 0.35, GD, 7); }
+    for (let t = 0; t < 3; t++) { const rr = 2.8 - t * 0.8, y = CH - 1.2 - t * 1.0; for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2 + t; ball(o, cx + Math.cos(a) * rr, y - (k & 1) * 0.3, cz + Math.sin(a) * rr, 0.12, 0.22, 0.12, [1, 0.95, 0.8], 7); } }
+    tube(o, cx, CH - 4.2, CH, cz, 0.08, 0.08, 6, GOLD, 13); ball(o, cx, CH - 4.4, cz, 0.6, 0.8, 0.6, [1, 0.9, 0.7], 7); }
+  for (const [x, z] of [[-14, -6], [14, -6], [-20, -26], [20, -26], [-14, -44], [14, -44]]) { tube(o, x, CH - 1.6, CH, z, 0.03, 0.03, 4, GOLD, 13); for (let k = 0; k < 10; k++) { const a = k / 10 * 6.28; ball(o, x + Math.cos(a) * 0.7, CH - 1.7 - (k & 1) * 0.2, z + Math.sin(a) * 0.7, 0.1, 0.16, 0.1, [1, 0.93, 0.75], 7); } }
+  // 金色大柱
+  for (const x of [-12.5, 12.5]) for (const z of [-11, -22, -33, -44]) { tube(o, x, 0, CH, z, 0.5, 0.5, 12, GOLD, 13); tube(o, x, 0, 0.5, z, 0.7, 0.7, 12, [0.95, 0.9, 0.82], 9); tube(o, x, CH - 0.6, CH, z, 0.75, 0.55, 12, GOLD, 13); cols.push([x - 0.6, z - 0.6, x + 0.6, z + 0.6, CH]); }
+  // 门面：两边落地玻璃、金框，上面铜色墙身、大招牌、霓虹灯带；门口雨篷、红地毯、一对金狮子
+  for (const s of [-1, 1]) { const a = s * 5, b = s * hw; B(a, 0, -0.6, b, 0.4, 0, GOLD, 13); for (let x = Math.min(a, b); x <= Math.max(a, b) + 0.01; x += 3.4) B(x - 0.08, 0.4, -0.62, x + 0.08, 4.4, 0.02, GOLD, 13); box(g, Math.min(a, b), 0.4, -0.35, Math.max(a, b), 4.4, -0.25, [1, 1, 1], 9); B(a - s * 0.2, 0, -0.62, a, 4.6, 0.04, GOLD, 13); }
+  B(-hw, 4.4, -0.6, hw, 11 - CURB, 0.05, [0.4, 0.25, 0.11], 9); for (const y of [4.5, 10.3]) B(-hw, y, 0.05, hw, y + 0.25, 0.15, [1, 0.35, 0.7], 7);
+  for (let x = -hw + 2; x < hw - 1; x += 4) B(x - 0.1, 4.8, 0.05, x + 0.1, 10.2, 0.12, GD, 7);
+  B(-19, 5.9, 0.05, 19, 9.9, 0.2, [0.15, 0.02, 0.03], 9); quadZ(o, -18.5, 6.1, 18.5, 9.7, 0.21, UVR(1280, 1024 + I.sign * 85, 768, 85));
+  B(-8, 4.7, 0, 8, 5.1, 5, GOLD, 13); B(-7.6, 4.62, 0, 7.6, 4.7, 4.6, [1, 0.92, 0.75], 7); for (const x of [-7.5, 7.5]) tube(o, x, 0, 4.7, 4.6, 0.18, 0.18, 8, GOLD, 13);
+  B(-2.5, 0.03, 0, 2.5, 0.05, 4.8, [0.6, 0.04, 0.06], 9); B(-2.5, 0.03, -12, 2.5, 0.05, 0, [0.6, 0.04, 0.06], 9);
+  const lion = (x, z) => { B(x - 0.7, 0, z - 0.7, x + 0.7, 1.1, z + 0.7, [0.92, 0.9, 0.85], 9); ball(o, x, 1.7, z, 0.55, 0.6, 0.75, GOLD, 13); ball(o, x, 2.45, z + 0.35, 0.45, 0.45, 0.45, GOLD, 13); ball(o, x, 2.5, z + 0.25, 0.55, 0.55, 0.4, [0.8, 0.58, 0.2], 13); for (const s of [-1, 1]) tube(o, x + s * 0.3, 1.1, 1.6, z + 0.45, 0.12, 0.12, 6, GOLD, 13); };
+  lion(-4.2, 2.6); lion(4.2, 2.6);
+  // 大堂：喷水池 + 金龙柱
+  { const x = 0, z = -6.5; tube(o, x, 0, 0.7, z, 3, 3, 24, [0.92, 0.9, 0.85], 9, true); tube(o, x, 0.55, 0.6, z, 2.7, 2.7, 24, [0.35, 0.65, 0.95], 7, true);
+    for (let k = 0; k < 22; k++) { const t = k / 22, a = t * Math.PI * 5, rr = 0.75; ball(o, x + Math.cos(a) * rr, 0.8 + t * 4.2, z + Math.sin(a) * rr, 0.42, 0.42, 0.42, GOLD, 13); }
+    ball(o, x + 0.3, 5.3, z, 0.6, 0.5, 0.75, GOLD, 13); ball(o, x + 0.3, 5.4, z + 0.55, 0.15, 0.15, 0.15, [1, 0.2, 0.1], 7); tube(o, x, 0.6, 1.2, z, 0.9, 0.9, 12, [0.9, 0.88, 0.82], 9, true); cols.push([x - 3, z - 3, x + 3, z + 3, 1]); }
+  // 老虎机：左边两排，背靠背，每台都有发光屏幕和顶灯
+  const CAB = [[0.75, 0.1, 0.12], [0.15, 0.25, 0.7], [0.75, 0.55, 0.1], [0.5, 0.1, 0.6], [0.1, 0.5, 0.45]], machine = (x, z, s) => { const c = CAB[(r() * CAB.length) | 0], f = x + s * 0.4;
+      B(x - s * 0.35, 0, z - 0.42, f, 1.75, z + 0.42, c, 13); B(f, 0.95, z - 0.32, f + s * 0.02, 1.45, z + 0.32, [0.9, 0.85, 0.6], 7); B(f, 1.5, z - 0.36, f + s * 0.03, 1.7, z + 0.36, r() < 0.5 ? [1, 0.3, 0.5] : [0.3, 0.8, 1], 7); B(f, 0.75, z - 0.36, f + s * 0.25, 0.85, z + 0.36, c, 13);
+      B(x - s * 0.3, 1.75, z - 0.35, x + s * 0.3, 2.05, z + 0.35, [1, 0.8, 0.3], 7);
+      const sx = f + s * 0.7; tube(o, sx, 0, 0.42, z, 0.04, 0.04, 6, GOLD, 13); tube(o, sx, 0.42, 0.5, z, 0.2, 0.2, 10, [0.5, 0.05, 0.08], 9, true); st.push({ k: 'slots', s: sx, q: z }); if (r() < 0.32) seats.push([sx, z, s > 0 ? -Math.PI / 2 : Math.PI / 2]); };
+  for (const bx0 of [-24, -17.5]) { for (let z = -14; z > -40; z -= 1.05) { machine(bx0 - 0.4, z, -1); machine(bx0 + 0.4, z, 1); } cols.push([bx0 - 0.85, -40.3, bx0 + 0.85, -13.4, 2.05]);
+    B(bx0 - 0.15, 2.05, -40, bx0 + 0.15, 3.2, -13.5, [0.2, 0.03, 0.05], 9); B(bx0 - 0.17, 2.6, -40, bx0 + 0.17, 3.0, -13.5, [1, 0.3, 0.6], 7); }
+  // 赌枱
+  const table = (x, z, w, d, k, vip) => { B(x - w / 2, 0, z - d / 2, x + w / 2, 0.78, z + d / 2, WOOD, 9); B(x - w / 2 + 0.08, 0.78, z - d / 2 + 0.08, x + w / 2 - 0.08, 0.82, z + d / 2 - 0.08, vip ? [0.35, 0.05, 0.1] : FELT, 9);
+    for (const sz of [-1, 1]) B(x - w / 2, 0.78, z + sz * (d / 2 - 0.04), x + w / 2, 0.86, z + sz * d / 2, GOLD, 13);
+    for (let n = 0; n < 8; n++) tube(o, x - w / 2 + 0.3 + r() * (w - 0.6), 0.82, 0.82 + 0.02 * (1 + ((r() * 5) | 0)), z + (r() - 0.5) * d * 0.5, 0.05, 0.05, 8, [[0.9, 0.1, 0.1], [0.1, 0.2, 0.8], [0.1, 0.1, 0.1], [0.9, 0.9, 0.9], [0.95, 0.75, 0.2]][n % 5], 9, true);
+    tube(o, x, CH - 3, CH, z, 0.02, 0.02, 4, GOLD, 13); B(x - 0.9, CH - 3.2, z - 0.3, x + 0.9, CH - 3, z + 0.3, [1, 0.9, 0.7], 7);      // 枱上的吊灯
+    st.push({ k, s: x, q: z + d / 2 + 0.6 }); dealers.push([x, z - d / 2 - 0.45, 0]); for (const t of [-0.6, 0.6]) if (r() < 0.7) stand.push([x + t * w / 2, z + d / 2 + 0.5, Math.PI]); cols.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2, 0.86]); };
+  table(-5, -17, 2.6, 1.3, 'bacc'); table(5, -17, 2.4, 1.2, 'bj'); table(-5, -27, 2.6, 1.3, 'rou'); table(5, -27, 2.4, 1.2, 'sicbo'); table(-5, -37, 2.6, 1.3, 'bacc'); table(5, -37, 2.4, 1.2, 'bj');
+  tube(o, -5, 0.82, 0.94, -27, 0.48, 0.45, 18, WOOD, 9, true); tube(o, -5, 0.94, 0.97, -27, 0.38, 0.38, 18, [0.15, 0.15, 0.15], 9, true); ball(o, -5, 1.0, -27, 0.08, 0.08, 0.08, GOLD, 13);
+  // 幸运大转轮（右前）：一个立起来的大转轮，自己慢慢转
+  const WH = { x: 18, y: 3.6, z: -14 }; B(WH.x - 0.4, 0, WH.z - 0.6, WH.x + 0.4, 3.6, WH.z - 0.2, GOLD, 13); B(WH.x - 2.8, 0, WH.z - 0.2, WH.x + 2.8, 0.9, WH.z + 1.4, WOOD, 9); B(WH.x - 2.7, 0.9, WH.z - 0.1, WH.x + 2.7, 0.94, WH.z + 1.3, FELT, 9);
+  B(WH.x - 0.15, WH.y + 3.1, WH.z + 0.1, WH.x + 0.15, WH.y + 3.6, WH.z + 0.3, [1, 0.2, 0.2], 7); st.push({ k: 'wheel', s: WH.x, q: WH.z + 2.1 }); dealers.push([WH.x - 1.8, WH.z + 0.6, 0]); cols.push([WH.x - 2.8, WH.z - 0.6, WH.x + 2.8, WH.z + 1.4, 0.94]);
+  // 舞台（右边中间）：有灯、LED 墙、两个跳舞的歌手
+  { const x0 = 16, x1 = hw - 0.2, z0 = -35, z1 = -22; B(x0, 0, z0, x1, 0.8, z1, [0.15, 0.03, 0.05], 9); B(x0 - 0.05, 0.75, z0, x0, 0.8, z1, GD, 7); B(x1 - 0.3, 0.8, z0, x1, 7, z1, [0.08, 0.08, 0.12], 9);
+    for (let k = 0; k < 6; k++) for (let m = 0; m < 4; m++) B(x1 - 0.32, 1.4 + m * 1.35, z0 + 0.5 + k * 2.05, x1 - 0.31, 2.6 + m * 1.35, z0 + 2.3 + k * 2.05, [[1, 0.2, 0.6], [0.2, 0.6, 1], [1, 0.8, 0.2], [0.5, 0.2, 1]][(k + m) % 4], 7);
+    for (const z of [z0 + 1, z1 - 1]) { tube(o, x0 + 1, CH - 1, CH, z, 0.05, 0.05, 4, GOLD, 13); ball(o, x0 + 1, CH - 1.1, z, 0.3, 0.3, 0.3, [1, 0.95, 0.85], 7); }
+    dancers.push([x0 + 4.5, -30.5, -Math.PI / 2], [x0 + 4.5, -26.5, -Math.PI / 2]); cols.push([x0, z0, x1, z1, 0.8]); }
+  // 酒吧（左后）：吧枱、一墙发光的酒、吧凳
+  { const x0 = -hw + 0.1, x1 = -15, zc = -46; B(x0, 0, zc - 0.4, x1, 1.1, zc + 0.4, WOOD, 9); B(x0, 1.1, zc - 0.45, x1, 1.16, zc + 0.5, [0.9, 0.86, 0.78], 13); B(x0, 1.0, zc + 0.42, x1, 1.05, zc + 0.48, GD, 7);
+    B(x0, 1.2, -D + 0.05, x1, 3.6, -D + 0.4, [0.08, 0.05, 0.04], 9); for (const y of [1.6, 2.3, 3.0]) { B(x0, y, -D + 0.05, x1, y + 0.04, -D + 0.45, [1, 0.75, 0.4], 7); for (let x = x0 + 0.3; x < x1 - 0.2; x += 0.24) tube(o, x, y + 0.04, y + 0.36, -D + 0.25, 0.05, 0.04, 6, [[0.5, 0.25, 0.08], [0.15, 0.5, 0.2], [0.8, 0.8, 0.85], [0.6, 0.1, 0.12]][(r() * 4) | 0], 13, true); }
+    for (let x = x0 + 1; x < x1 - 0.5; x += 1.3) { tube(o, x, 0, 0.72, zc + 1.1, 0.04, 0.04, 6, GOLD, 13); tube(o, x, 0.7, 0.78, zc + 1.1, 0.22, 0.22, 10, RED, 9, true); if (r() < 0.45) seats.push([x, zc + 1.1, Math.PI]); }
+    st.push({ k: 'bar', s: (x0 + x1) / 2, q: zc + 1.6 }); dealers.push([(x0 + x1) / 2, zc - 1.1, 0]); cols.push([x0, zc - 0.45, x1, zc + 0.5, 1.16]); }
+  // VIP 房（右后）：玻璃墙 + 金绳，高注百家乐，真皮沙发
+  { const x0 = 13, x1 = hw - 0.1, z0 = -D + 0.1, z1 = -38; box(g, x0, 0.1, z1 - 0.05, x1, 3.6, z1 + 0.05, [1, 1, 1], 9); box(g, x0 - 0.05, 0.1, z0, x0 + 0.05, 3.6, z1 - 4, [1, 1, 1], 9); B(x0 - 0.1, 0, z1 - 0.1, x1, 0.1, z1 + 0.1, GOLD, 13); B(x0 - 0.1, 3.6, z0, x1, 3.75, z1 + 0.1, GOLD, 13);
+    for (const z of [z1 - 0.3, z1 - 3.7]) tube(o, x0, 0, 1.0, z, 0.06, 0.06, 6, GOLD, 13); B(x0 - 0.03, 0.85, z1 - 3.7, x0 + 0.03, 0.92, z1 - 0.3, [0.7, 0.05, 0.1], 9);
+    B(x0 + 0.1, 0.03, z0, x1, 0.05, z1, [0.25, 0.03, 0.12], 9); table(20.5, -44, 3, 1.4, 'vip', true);
+    for (const x of [x0 + 1.5, x1 - 1.6]) { B(x - 0.9, 0, z0 + 0.3, x + 0.9, 0.45, z0 + 1.1, [0.45, 0.05, 0.1], 9); B(x - 0.9, 0.45, z0 + 0.3, x + 0.9, 1.0, z0 + 0.5, [0.45, 0.05, 0.1], 9); }
+    guards.push([x0 - 0.8, z1 - 2, Math.PI / 2]); addColLocal(I, cols, x0 - 0.05, z0, x0 + 0.05, z1 - 4, 3.6); cols.push([x0, z1 - 0.05, x1, z1 + 0.05, 3.6]); }
+  // 收银笼（后墙中间）+ 头奖大屏幕
+  { B(-6, 0, -D + 0.6, 6, 1.05, -D + 1.2, WOOD, 9); B(-6, 1.05, -D + 0.6, 6, 1.1, -D + 1.2, GOLD, 13); for (let x = -5.9; x <= 5.91; x += 0.18) B(x - 0.012, 1.1, -D + 1.1, x + 0.012, 2.5, -D + 1.12, GOLD, 13); B(-6, 2.5, -D + 0.6, 6, 2.62, -D + 1.2, GOLD, 13);
+    B(-6, 3.2, -D + 0.05, 6, 6.6, -D + 0.15, [0.05, 0.05, 0.06], 9); B(-5.7, 3.45, -D + 0.15, 5.7, 6.35, -D + 0.17, [1, 0.75, 0.25], 7); st.push({ k: 'cage', s: 0, q: -D + 2 }); dealers.push([0, -D + 0.35, 0]); cols.push([-6, -D + 0.6, 6, -D + 1.2, 2.6]); }
+  guards.push([-6.5, -1.5, Math.PI], [6.5, -1.5, Math.PI]);
+  for (const c of cols) inCol(I, c[0], c[1], c[2], c[3], c[4]);
+  // 大转轮本身（会转，另外画）
+  const w = [], SEGS = MW.length; for (let k = 0; k < SEGS; k++) { const a = k / SEGS * Math.PI * 2, a2 = (k + 1) / SEGS * Math.PI * 2, c = MW_COL[MW[k]];
+      for (let rr = 0.5; rr < 3; rr += 0.5) { const am = (a + a2) / 2, x = Math.sin(am) * (rr + 0.25), y = Math.cos(am) * (rr + 0.25), hwid = Math.max(0.08, (rr + 0.25) * Math.PI / SEGS); box(w, x - hwid, y - 0.27, -0.05, x + hwid, y + 0.27, 0.05, c, 9); } }
+  for (let k = 0; k < 48; k++) { const a = k / 48 * Math.PI * 2; box(w, Math.sin(a) * 3.1 - 0.12, Math.cos(a) * 3.1 - 0.12, -0.08, Math.sin(a) * 3.1 + 0.12, Math.cos(a) * 3.1 + 0.12, 0.1, k & 1 ? [1, 0.85, 0.4] : [1, 0.3, 0.4], 7); } box(w, -0.4, -0.4, 0.05, 0.4, 0.4, 0.15, GOLD, 13);
+  return { o, g, seats, stand, dealers, dancers, guards, st, staff: [0, -D + 0.35, 0], use: [0, -8], way: [[0, -10], [-9, -22], [9, -22], [0, -32], [-9, -42], [9, -42]], fans: [], wheelMesh: w, wheel: WH };
+}
+function addColLocal(I, cols, x0, z0, x1, z1, h) { cols.push([x0, z0, x1, z1, h]); }
+// 幸运大转轮：54 格，押中哪个数字就赔几倍（$40 两格最难中）
+const MW = [1, 2, 1, 5, 1, 2, 1, 10, 1, 2, 1, 5, 1, 2, 1, 20, 1, 2, 1, 5, 1, 2, 1, 10, 1, 40, 1, 2, 1, 5, 1, 2, 1, 10, 1, 2, 1, 5, 1, 2, 1, 20, 1, 2, 1, 5, 2, 1, 10, 2, 1, 2, 5, 2];
+const MW_COL = { 1: [0.9, 0.85, 0.7], 2: [0.2, 0.4, 0.85], 5: [0.2, 0.6, 0.3], 10: [0.75, 0.15, 0.6], 20: [0.85, 0.45, 0.1], 40: [0.8, 0.1, 0.12] };
+
+// ---- 百家乐、幸运大转轮、VIP 房、酒吧、赢大钱撒彩纸 ----
+function casConfetti(n) { const box_ = $('cas'); if (!box_) return; for (let k = 0; k < (n || 70); k++) { const d = document.createElement('i'), c = ['#ffd34d', '#ff5ad2', '#5ee08a', '#57c8ff', '#fff'][k % 5], x = Math.random() * 100, dl = Math.random() * 0.6, du = 1.6 + Math.random() * 1.4;
+    d.style.cssText = `position:absolute;left:${x}%;top:-20px;width:${6 + Math.random() * 8}px;height:${10 + Math.random() * 10}px;background:${c};border-radius:2px;z-index:5;pointer-events:none;transform:rotate(${Math.random() * 360}deg);transition:transform ${du}s linear ${dl}s, top ${du}s cubic-bezier(.3,.1,.7,1) ${dl}s, opacity .4s ${dl + du - 0.4}s`;
+    box_.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => { d.style.top = '105%'; d.style.transform = 'rotate(' + (Math.random() * 1080) + 'deg) translateX(' + ((Math.random() - 0.5) * 200) + 'px)'; d.style.opacity = '0'; })); setTimeout(() => d.remove(), (dl + du) * 1000 + 300); } }
+const luckOn = () => (CAS.luckUntil || 0) > performance.now();
+// 百家乐：押闲 1 赔 1、押庄 1 赔 0.95、押和 1 赔 8。补牌按标准规则
+function casBacc(vip) {
+  if (vip && vipLv() < 2 && E.cas.vipPass !== E.day) { casFrame('VIP 房', `<div class="felt" style="gap:12px"><div style="font-size:18px">VIP 房只招待<b>金卡</b>以上会员</div><div>你是 ${VIP[vipLv()][0]}（累计下注 ${money(E.cas.wag)} / 金卡要 ${money(VIP[2][1])}）</div><button class="gold" id="vipBuy">买今晚通行证 $5,000</button><div class="pay">VIP 房可以下 $10,000、$50,000 的大注</div></div>`);
+    $('vipBuy').onclick = () => { if (W.cash < 5000) return toast('现金不够'); W.cash -= 5000; E.cas.vipPass = E.day; Snd.coin(); casOpen('vip'); }; return; }
+  CAS.vip = !!vip; if (vip && CAS.bet < 1000) CAS.bet = 10000;
+  casFrame(vip ? 'VIP 百家乐' : '百家乐', `<div class="felt"><div class="row" style="gap:30px;align-items:flex-start"><div style="text-align:center">闲 <b id="bcPV"></b><div class="cards" id="bcP"></div></div><div style="text-align:center">庄 <b id="bcBV"></b><div class="cards" id="bcB"></div></div></div>
+    <div class="msg" id="casM">押闲、押庄还是押和？</div><div class="row">${[['P', '押闲 1:1'], ['B', '押庄 1:0.95'], ['T', '押和 1:8']].map(([k, n]) => `<button data-bc="${k}" style="min-width:110px">${n}</button>`).join('')}</div></div>
+    <div class="row"><button class="gold" id="bcGo" style="min-width:140px;font-size:20px">开牌</button></div><div class="pay">两边谁的点数（个位数）接近 9 就赢；10、J、Q、K 当 0 点。开和局时押闲、押庄退回注码</div>`);
+  CAS.bc = CAS.bc || 'B'; for (const b of $('cas').querySelectorAll('[data-bc]')) { b.classList.toggle('on', b.dataset.bc === CAS.bc); b.onclick = () => { if (CAS.spin) return; CAS.bc = b.dataset.bc; for (const o of $('cas').querySelectorAll('[data-bc]')) o.classList.toggle('on', o === b); }; }
+  $('bcGo').onclick = bcPlay;
+}
+const bcV = h => h.reduce((s, c) => s + (c[0] >= 10 ? 0 : c[0]), 0) % 10;
+function bcPlay() {
+  if (CAS.spin || !casBet(CAS.bet)) return; const bet = CAS.bet, k = CAS.bc, P_ = [bjCard(), bjCard()], B_ = [bjCard(), bjCard()]; CAS.spin = true; casCash(); casMsg('开牌……');
+  let p3 = null; const nat = bcV(P_) >= 8 || bcV(B_) >= 8;
+  if (!nat) { if (bcV(P_) <= 5) { p3 = bjCard(); P_.push(p3); } const b = bcV(B_), t = p3 ? (p3[0] >= 10 ? 0 : p3[0]) : -1;
+    const draw = !p3 ? b <= 5 : b <= 2 || (b === 3 && t !== 8) || (b === 4 && t >= 2 && t <= 7) || (b === 5 && t >= 4 && t <= 7) || (b === 6 && (t === 6 || t === 7)); if (draw) B_.push(bjCard()); }
+  const seq = []; for (let i = 0; i < 2; i++) seq.push(['P', i], ['B', i]); if (P_[2]) seq.push(['P', 2]); if (B_[2]) seq.push(['B', 2]);
+  const shown = { P: [], B: [] }, show = () => { if (!$('bcP')) return; $('bcP').innerHTML = shown.P.map(c => cardH(c)).join(''); $('bcB').innerHTML = shown.B.map(c => cardH(c)).join(''); $('bcPV').textContent = shown.P.length ? bcV(shown.P) : ''; $('bcBV').textContent = shown.B.length ? bcV(shown.B) : ''; };
+  show(); seq.forEach(([s, i], n) => setTimeout(() => { shown[s].push(s === 'P' ? P_[i] : B_[i]); Snd.tone(520 + n * 30, 0.05, 0.1); show(); }, 450 + n * (n >= 4 ? 900 : 450)));
+  setTimeout(() => { CAS.spin = false; const pv = bcV(P_), bv = bcV(B_), res = pv > bv ? 'P' : bv > pv ? 'B' : 'T'; let win = 0;
+    if (res === 'T') win = k === 'T' ? bet * 9 : bet; else if (k === res) win = k === 'B' ? bet * 1.95 : bet * 2;
+    casWin(win, bet); casCash(); const nm = { P: '闲赢', B: '庄赢', T: '和局' }[res]; casMsg(nm + ' ' + pv + ' : ' + bv + (win > bet ? ' · 赢 ' + money(win - bet) : win === bet ? ' · 退回注码' : ' · 输了'), win >= bet * 9 || win - bet >= 20000); if (win > bet) { casJingle(win >= bet * 9); if (win - bet >= 20000 || k === 'T') casConfetti(); } }, 450 + seq.length * 450 + (seq.length > 4 ? (seq.length - 4) * 450 : 0) + 600);
+}
+// 幸运大转轮：押 1、2、5、10、20、40，转到哪个数字就赔几倍；每天可以免费转一次
+function casWheel() {
+  const free = E.cas.freeDay !== E.day;
+  casFrame('幸运大转轮', `<canvas id="mwC" width="320" height="320" style="width:min(260px,46vh);height:min(260px,46vh)"></canvas><div class="msg" id="casM">${free ? '今天还可以免费转一次！' : '押一个数字，按“转！”'}</div>
+    <div class="row">${[1, 2, 5, 10, 20, 40].map(n => `<button data-mw="${n}" style="min-width:64px;border-color:rgb(${MW_COL[n].map(v => v * 255 | 0).join(',')})">$${n}<br><small>1 赔 ${n}</small></button>`).join('')}</div>
+    <div class="row"><button class="gold" id="mwGo" style="min-width:140px;font-size:20px">转！</button>${free ? '<button id="mwFree">每日免费转</button>' : ''}</div><div class="pay">54 格：$1 有 25 格、$2 有 15 格、$5 有 7 格、$10 有 4 格、$20 有 2 格、$40 只有 1 格</div>`);
+  CAS.mw = CAS.mw || 1; for (const b of $('cas').querySelectorAll('[data-mw]')) { b.classList.toggle('on', +b.dataset.mw === CAS.mw); b.onclick = () => { if (CAS.spin) return; CAS.mw = +b.dataset.mw; for (const o of $('cas').querySelectorAll('[data-mw]')) o.classList.toggle('on', o === b); }; }
+  $('mwGo').onclick = () => mwSpin(false); if ($('mwFree')) $('mwFree').onclick = () => mwSpin(true); mwDraw(0);
+}
+function mwDraw(a) { const c = $('mwC'); if (!c) return; const g = c.getContext('2d'), R = 150, N = MW.length; g.clearRect(0, 0, 320, 320); g.save(); g.translate(160, 165);
+  g.fillStyle = '#c8901a'; g.beginPath(); g.arc(0, 0, R + 8, 0, 7); g.fill();
+  for (let i = 0; i < N; i++) { const a0 = a + i / N * Math.PI * 2 - Math.PI / 2, a1 = a0 + Math.PI * 2 / N, col = MW_COL[MW[i]]; g.fillStyle = 'rgb(' + col.map(v => v * 255 | 0).join(',') + ')'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, a0, a1); g.fill(); g.strokeStyle = '#0006'; g.stroke();
+    g.save(); g.rotate((a0 + a1) / 2); g.fillStyle = MW[i] === 1 ? '#222' : '#fff'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.fillText(MW[i], R - 16, 4); g.restore(); }
+  g.fillStyle = '#5a1018'; g.beginPath(); g.arc(0, 0, 30, 0, 7); g.fill(); g.fillStyle = '#ffd34d'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center'; g.fillText('金龍', 0, 6); g.restore();
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(160, 22); g.lineTo(150, 2); g.lineTo(170, 2); g.fill(); }
+function mwSpin(free) {
+  if (CAS.spin) return; const bet = free ? 0 : CAS.bet, k = CAS.mw; if (!free && !casBet(bet)) return; if (free) { if (E.cas.freeDay === E.day) return; E.cas.freeDay = E.day; const fb = $('mwFree'); if (fb) fb.remove(); }
+  const N = MW.length, idx = (Math.random() * N) | 0, T = 4200, a0 = CAS.mwA || 0, target = a0 + Math.PI * 2 * 5 + (Math.PI * 2 - ((idx + 0.5) / N * Math.PI * 2 + a0 % (Math.PI * 2))), t0 = performance.now(); CAS.spin = true; casCash(); casMsg('转……');
+  let lastSeg = -1; const tick = () => { const t = Math.min(1, (performance.now() - t0) / T), e = 1 - Math.pow(1 - t, 3), a = a0 + (target - a0) * e; mwDraw(a); const seg = Math.floor((((-a) % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2) / (Math.PI * 2) * N); if (seg !== lastSeg) { lastSeg = seg; Snd.tone(1400, 0.02, 0.05); }
+    if (t < 1) { requestAnimationFrame(tick); return; } CAS.mwA = target % (Math.PI * 2); CAS.spin = false; const n = MW[idx];
+    if (free) { const prize = { 1: 200, 2: 500, 5: 1000, 10: 2000, 20: 5000, 40: 10000 }[n]; W.cash += prize; casCash(); casMsg('免费转到 $' + n + ' · 送你 ' + money(prize), n >= 10); casJingle(n >= 10); if (n >= 10) casConfetti(); save(); return; }
+    const win = n === k ? bet * (k + 1) : 0; casWin(win, bet); casCash(); casMsg('转到 $' + n + (win ? ' · 赢 ' + money(win - bet) : ' · 输了'), win && k >= 10); if (win) { casJingle(k >= 10); if (k >= 20) casConfetti(); } };
+  requestAnimationFrame(tick);
+}
+// 酒吧：饮嘢回血；“金龙特饮”饮完两分钟老虎机好运（赢钱多 15%）
+function openBar() {
+  const it = [{ head: '吧枱' }], D_ = [['冻柠茶', 40, 15, 0], ['珍珠奶茶', 60, 25, 0], ['金龙特饮（两分钟好运）', 300, 40, 120], ['开一瓶香槟请全场', 3000, 60, 0]];
+  for (const [n, c, hp, luck] of D_) it.push({ t: n, d: '回 ' + hp + ' 血' + (luck ? ' · 老虎机赢钱多 15%' : c >= 3000 ? ' · 全场为你欢呼，算 $30,000 会员积分' : ''), r: money(c), off: W.cash < c, on: () => { if (W.cash < c) return toast('现金不够'); W.cash -= c; W.hp = Math.min(100, W.hp + hp); if (luck) CAS.luckUntil = performance.now() + luck * 1000; if (c >= 3000) { E.cas.wag += 30000; toast('全场：多谢老板！'); } else toast(n + ' · 干杯！'); Snd.coin(); save(); } });
+  openPanel('金龙酒吧', cashLine() + (luckOn() ? '<br><b style="color:#ffd34d">好运中！老虎机赢钱多 15%</b>' : ''), it, { re: openBar });
+}
 
 const DRV = { marks: null, mk: null, mkN: 0, MAX: 900, last: [null, null], smoke: [], fov: 0, camX: 0, wind: null };
 function playerCarStep(c, thr, steerIn, hand, dt) {
@@ -2618,7 +3095,7 @@ function mapDraw() {
   const c = $('bmc'), d = devicePixelRatio, W_ = c.clientWidth, H_ = c.clientHeight; if (c.width !== (W_ * d | 0) || c.height !== (H_ * d | 0)) { c.width = W_ * d | 0; c.height = H_ * d | 0; }
   const g = c.getContext('2d'), k = BM.s * d; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0e2a3a'; g.fillRect(0, 0, c.width, c.height);
   g.setTransform(k, 0, 0, k, c.width / 2 - BM.cx * k, c.height / 2 - BM.cz * k);
-  g.fillStyle = '#3a3f46'; g.fillRect(-HALF - 6, -HALF - 6, HALF * 2 + 12, HALF * 2 + 12); { const e = City.ext; g.fillStyle = '#2f6b34'; g.fillRect(e.x0, e.z0, e.x1 - e.x0, e.z1 - e.z0); }
+  g.fillStyle = '#3a3f46'; g.fillRect(-HALF - 6, -HALF - 6, HALF * 2 + 12, HALF * 2 + 12); { const e = City.ext; g.fillStyle = '#2f6b34'; g.fillRect(e.x0, e.z0, e.x1 - e.x0, e.z1 - e.z0); } trackMap(g);
   for (const B of City.blocks) { g.fillStyle = /^(park|obs|signal|garden)$/.test(B.kind) ? '#2f6b34' : /^(prom|ferry|aos|culture|space|regent|dock)$/.test(B.kind) ? '#2b3540' : B.kind === 'down' ? '#1b2530' : B.kind === 'ind' ? '#2a2a26' : B.kind === 'res' ? '#24301f' : '#202830'; g.fillRect(B.sx0, B.sz0, B.sx1 - B.sx0, B.sz1 - B.sz0); }
   for (let i = 0; i < CR.terr.length; i++) { const t = CR.terr[i]; g.fillStyle = 'rgba(' + GANGS[i].rgb + ',.12)'; g.beginPath(); g.arc(t.x, t.z, t.r, 0, 7); g.fill(); }
   if (W.heat >= 1 && CR.searching) { g.strokeStyle = '#ff4b4b'; g.lineWidth = 3 / BM.s; g.beginPath(); g.arc(CR.lx, CR.lz, searchR(), 0, 7); g.stroke(); }
