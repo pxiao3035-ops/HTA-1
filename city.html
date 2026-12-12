@@ -46,7 +46,7 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
 #game[data-touch="1"][data-drive="1"] #pedals { display: flex; position: absolute; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); gap: 14px; align-items: flex-end; }
 #pedals button { width: 100px; border-radius: 20px; touch-action: none; font-size: 20px; font-weight: 700; } #pedals small { font-size: 11px; font-weight: 400; }
 #bGas { height: 180px; background: rgba(79, 216, 106, .78); color: #062010; } #bRev { height: 126px; background: rgba(255, 90, 77, .72); color: #fff; } #pedals button.on { filter: brightness(1.4); transform: scale(.96); }
-#game[data-drive="1"] #pads { bottom: calc(224px + env(safe-area-inset-bottom, 0px)); grid-template-columns: repeat(2, 70px); } #game[data-drive="1"] #pads button { height: 70px; } #game[data-drive="1"] #bWep, #game[data-drive="1"] #bBrake { display: none; }
+#game[data-drive="1"] #pads { bottom: calc(224px + env(safe-area-inset-bottom, 0px)); grid-template-columns: repeat(2, 70px); } #game[data-drive="1"] #pads button { height: 70px; } #game[data-drive="1"] #bWep, #game[data-drive="1"] #bBrake { display: none; } #bAuto { display: none; font-size: 12px; line-height: 1.15; } #game[data-drive="1"] #bAuto { display: block; }
 @media (max-width: 760px) { #steer .trk { width: 190px; } #pedals button { width: 80px; } }
 @media (max-height: 520px) { #bGas { height: 120px; } #bRev { height: 90px; } #game[data-drive="1"] #pads { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); grid-template-columns: repeat(2, 56px); gap: 8px; } #game[data-drive="1"] #pads button { height: 56px; font-size: 13px; } #stick { width: 130px; height: 130px; } #pads button { height: 66px; } #pads { grid-template-columns: repeat(2, 66px); } #steer span { display: none; } }      /* 手机横屏：矮一点 */
 /* 开始 / 暂停面板 */
@@ -79,6 +79,18 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
 #bal { font-size: 13px; color: var(--dim); }
 #pads button.fire { background: rgba(255, 90, 77, .82); color: #fff; }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+#sky { position: absolute; inset: 0; z-index: 30; touch-action: none; cursor: grab; }
+#game[data-sky="1"] .hud, #game[data-sky="1"] #pads, #game[data-sky="1"] #stick, #game[data-sky="1"] #steer, #game[data-sky="1"] #pedals, #game[data-sky="1"] #fly { visibility: hidden; }
+#skyLab { position: absolute; inset: 0; pointer-events: none; }
+.skl { position: absolute; transform: translate(-50%, -100%); color: #fff; font-size: 13px; text-align: center; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,.6); white-space: nowrap; padding-bottom: 14px; }
+.skl::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 12px; background: rgba(255,255,255,.75); }
+.skl b { display: block; font-weight: 700; } .skl i { font-style: normal; font-size: 11px; opacity: .8; }
+#skyTop { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(10,16,28,.6); color: #fff; padding: 7px 16px; border-radius: 20px; font-size: 14px; display: flex; gap: 12px; white-space: nowrap; pointer-events: none; }
+#skyBar { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: rgba(10,16,28,.6); padding: 8px 12px; border-radius: 16px; color: #fff; font-size: 14px; }
+#skyBar button { min-width: 56px; height: 48px; border: 0; border-radius: 12px; background: rgba(255,255,255,.16); color: #fff; font-size: 16px; font-weight: 700; touch-action: none; }
+#skyBar #skyX { background: #3d8bff; } #skyBar label { display: flex; align-items: center; gap: 6px; } #skyBar input { width: 130px; }
+#skyRide { position: absolute; inset: 0; background: radial-gradient(#1a2638, #05080e); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; z-index: 2; }
+@media (max-width: 640px) { #skyBar { gap: 6px; padding: 6px 8px; } #skyBar button { min-width: 44px; } #skyBar input { width: 80px; } }
 </style>
 <div id="game" data-touch="0">
   <canvas id="cv"></canvas>
@@ -95,7 +107,7 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
   <div id="fzone"><div class="fk"><i></i></div><span>按住拖：上 = 机头向上，下 = 机头向下，左右 = 转弯</span></div>
   <div id="fctl"><div id="fthr"><i></i><b>油门</b></div><div class="fb"><button id="bGear">起落架</button><button id="bFb">刹车</button><button id="bFv">视角</button></div></div>
   <div id="pedals"><button id="bRev">刹车<br><small>按住倒车</small></button><button id="bGas">油门</button></div>
-  <div id="pads"><button id="bWep">武器</button><button id="bFire" class="fire">打</button><button id="bUse">上车</button><button id="bCam">视角</button><button id="bBrake">刹车</button><button id="bJump" class="act">跳</button></div>
+  <div id="pads"><button id="bWep">武器</button><button id="bFire" class="fire">打</button><button id="bUse">上车</button><button id="bCam">视角</button><button id="bAuto">自动<br>驾驶</button><button id="bBrake">刹车</button><button id="bJump" class="act">跳</button></div>
   <div id="bigmap" hidden><canvas id="bmc"></canvas><div id="bmBar"><b style="color:#e6edf5">地图</b><span id="bmInfo"></span><button id="bmMe">回到我</button><button id="bmClr">清除导航</button><button id="bmX">关上</button></div></div>
   <div id="pan" hidden><h2 id="panT"></h2><div id="panTabs"></div><p id="panS"></p><div id="panList"></div><button id="panX">关上</button></div>
   <div id="shop" hidden><h2>枪店</h2><p id="shopCash"></p><div id="shopList"></div><button id="shopX">离开</button></div>
@@ -107,7 +119,7 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
       <dt>鼠标</dt><dd>点一下画面后移动鼠标转视角</dd>
       <dt>F</dt><dd>上车 / 下车 · 用提款机、进便利店、看物业、进车行 · 开车进修车房、报名计时赛 · 拿着武器就是打劫（便利店、提款机、找换店、金铺、银行、运钞车）· 拘捕疑犯 · 进枪店</dd>
       <dt>鼠标左键 · J</dt><dd>出拳 / 挥刀 / 开枪（在车里是按喇叭）</dd>
-      <dt>M</dt><dd>手机：存款、物业、工作、车库、江湖（帮派）、警务（执勤）、导航</dd>
+      <dt>V</dt><dd>开车时：无人驾驶（有导航就自己开去，没有就兜风；踩油门 / 打方向就接手）</dd><dt>M</dt><dd>手机：存款、物业、工作、车库、江湖（帮派）、警务（执勤）、导航</dd>
       <dt>N</dt><dd>大地图（点一下设导航，拖动、缩放）</dd>
       <dt>R</dt><dd>开车时转收音机电台</dd>
       <dt>H</dt><dd>被通缉时向附近的警察投降（罚款少些，赃款没收）</dd>
@@ -116,6 +128,7 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
       <dt>T · C · Esc</dt><dd>快进时间 · 镜头回正 · 暂停</dd>
       <dt>触屏</dt><dd>左下摇杆移动，右半屏滑动转视角，右下按钮：武器、打、上车、视角、跑、跳</dd>
     </dl>
+    <div class="row"><span>驾驶辅助</span><div class="seg" id="aSeg"><button data-a="9">稳</button><button data-a="5" aria-pressed="true">标准</button><button data-a="0">关（硬核）</button></div></div>
     <div class="row"><span>画质</span><div class="seg" id="qSeg"><button data-q="0">流畅</button><button data-q="1" aria-pressed="true">标准</button><button data-q="2">高清</button></div></div>
     <div class="row"><span>时间</span><div class="seg" id="tSeg"><button data-t="8">早晨</button><button data-t="13">正午</button><button data-t="17.3" aria-pressed="true">黄昏</button><button data-t="22">夜晚</button></div></div>
     <div class="row"><span>天气</span><div class="seg" id="wSeg"><button data-w="auto" aria-pressed="true">自动</button><button data-w="clear">晴</button><button data-w="cloudy">阴</button><button data-w="rain">雨</button><button data-w="storm">暴雨</button></div></div>
@@ -194,6 +207,7 @@ function tube(out, cx, y0, y1, cz, r0, r1, seg, col, mat, cap) { for (let k = 0;
 const SIGN_V = ['茶餐廳', '珠寶金行', '鐘錶', '藥房', '海鮮酒家', '押', '找換店', '燒臘飯店', '粥麵專家', '涼茶', '電器行', '洋服', '眼鏡', '冰室', '參茸海味', '麻雀耍樂'], SIGN_H = ['大排檔', '士多', '影音器材', '時裝', '皮具', '書局', '琴行', '餅家', '足浴', '酒樓', '手機配件', '相機', '玩具', '花店', '鮮果', '旅館'];
 const AP = { L1: { x0: 578, x1: 1150, z0: 60, z1: 440 }, L2: { x0: 1150, x1: 3350, z0: 70, z1: 190 }, rwz: 130, rwh: 23, rx0: 760, rx1: 3300, tz: 200, ax0: 640, ax1: 1120, az1: 330, stands: [700, 790, 880, 970, 1060], road: 420 };      // 启德机场
 const GRAND = { i: 7, j: 9, f: 0, Wr: 56, Dr: 50, CH: 9.2 };
+const SKY = { on: false, ride: 0, yaw: 0, pitch: 0, zoom: 0, door: null };      /* 环球贸易广场观景台（位置在建城时填） */
 const TRK = { area: { x0: 590, x1: 1520, z0: -1070, z1: -110 }, cz: -290, cw: 7, hw: 8.5,      /* 加大版：3.5 公里 */
   ctrl: [[645, -820], [645, -700], [645, -580], [645, -460], [645, -360], [645, -290], [645, -200], [668, -140], [730, -122], [860, -124], [1000, -130], [1100, -150], [1160, -200], [1175, -270], [1150, -320], [1180, -370], [1260, -420], [1360, -450], [1430, -500], [1460, -580], [1440, -660], [1380, -700], [1330, -680], [1300, -620], [1240, -570], [1150, -560], [1060, -600], [990, -560], [920, -520], [860, -560], [840, -640], [880, -720], [960, -760], [1060, -800], [1180, -820], [1300, -850], [1380, -900], [1360, -980], [1260, -1010], [1100, -1000], [940, -990], [800, -960], [700, -920], [655, -880]],
   stands: [[663, 673, -440, -340, 1], [663, 673, -640, -480, 1], [615, 630, -760, -560, -1], [880, 1040, -175, -160, 3], [940, 1240, -1062, -1047, 2], [1240, 1300, -540, -525, 3]] };      /* 看台 [x0,x1,z0,z1,朝向 1=东升高 -1=西升高 2=北升高 3=南升高] */
@@ -330,7 +344,8 @@ const signUV = (vert, k) => vert ? [k * 128 / 2048, 0, (k + 1) * 128 / 2048, 512
     else if (kind === 'ind') lots(g, 30, 60, 4, (x, z, cw, cd) => put(g, x, z, x + cw, z + cd, 9 + R() * 8, [[0.36, 0.44, 0.5], [0.55, 0.3, 0.24], [0.5, 0.5, 0.46], [0.3, 0.42, 0.36]][(R() * 4) | 0], 10), 3);
     else if (kind === 'prom') { const ns = d > w; if (ns) { for (let z = z0 + 5; z < z1 - 3; z += 9.4) tree(x0 + 5, z, 0.9); for (let z = z0 + 12; z < z1 - 3; z += 19) bench(x1 - 6, z, false); } else { for (let x = x0 + 5; x < x1 - 3; x += 9.4) tree(x, z0 + 5, 0.9); for (let x = x0 + 12; x < x1 - 3; x += 19) bench(x, z1 - 6, true); } if (w > 40 && d > 50 && R() < 0.5) put(g, cx - 10, cz - 8, cx + 10, cz + 8, 6 + R() * 3, [0.85, 0.84, 0.8], 6); }
     else if (kind === 'wk') {                              // 西九龙：商场平台上的摩天楼群。最高的蓝色玻璃塔是全城第一高，旁边是带空中缺口的白色大板楼和棕色的住宅塔
-      put(g, x0 + 3, z0 + 3, x1 - 3, z1 - 3, 14, WALL[7], 1, 0.4); tower(x0 + 12, z1 - 62, x0 + 58, z1 - 16, 14, 484, [0.16, 0.3, 0.56]);
+      put(g, x0 + 3, z0 + 3, x1 - 3, z1 - 3, 14, WALL[7], 1, 0.4); R(); skyBuild(V, x0 + 12, z1 - 62, x0 + 58, z1 - 16, 14, 484);
+      { const dx = x0 + 35, dz = z1 - 3; SKY.door = { x: dx, z: dz + 2.2 }; bx(dx - 6, CURB, dz - 0.4, dx + 6, 7, dz + 0.15, [0.1, 0.12, 0.15], 6.9); bx(dx - 8, 7, dz - 0.4, dx + 8, 7.6, dz + 4.5, [0.85, 0.86, 0.88], 9); bx(dx - 7, 7.6, dz + 0.1, dx + 7, 9.4, dz + 0.4, [0.08, 0.1, 0.14], 9); for (const s of [-1, 1]) bx(dx + s * 7.6 - 0.2, CURB, dz + 4, dx + s * 7.6 + 0.2, 7, dz + 4.4, [0.7, 0.72, 0.75], 13); bx(dx - 6.5, 7.75, dz + 0.42, dx + 6.5, 9.05, dz + 0.5, [0.4, 0.85, 1], 16.5); }      /* 入口雨篷 + 发光招牌 */
       const hs = [0.7, 0.78, 0.76]; bx(x1 - 44, 14, z0 + 12, x1 - 18, 252, z0 + 104, hs, 6.35, [0.9, 0.9, 0.9], 9); bx(x1 - 46, 252, z0 + 10, x1 - 16, 256, z0 + 106, [0.92, 0.92, 0.9], 9); for (const zz of [z0 + 34, z0 + 58, z0 + 82]) { bx(x1 - 44.3, 70, zz - 3, x1 - 17.7, 110, zz + 3, [0.1, 0.12, 0.14], 9); bx(x1 - 44.3, 160, zz - 3, x1 - 17.7, 200, zz + 3, [0.1, 0.12, 0.14], 9); }
       const br = [0.46, 0.27, 0.2]; bx(x0 + 74, 14, z0 + 14, x0 + 96, 231, z0 + 40, br, 1.4, DK, 9); bx(x0 + 74, 14, z0 + 46, x0 + 96, 231, z0 + 72, br, 1.5, DK, 9); bx(x0 + 74, 196, z0 + 40, x0 + 96, 231, z0 + 46, br, 1.45, DK, 9);
       for (const tz of [z0 + 14, z0 + 58]) tower(x0 + 16, tz, x0 + 44, tz + 32, 14, 270, [0.3, 0.4, 0.5]); bx(x1 - 44, 14, z1 - 50, x1 - 18, 210, z1 - 18, [0.74, 0.76, 0.8], 1.6, DK, 9);
@@ -468,9 +483,9 @@ function pushOut(o, r, tall) {
   let hit = false; const B = blockAt(o.x, o.z);
   if (B) for (const b of B.boxes) { if (b.down || (tall && b.h < tall)) continue; const nx = clamp(o.x, b.x0, b.x1), nz = clamp(o.z, b.z0, b.z1); let dx = o.x - nx, dz = o.z - nz; const d2 = dx * dx + dz * dz; if (d2 >= r * r) continue; hit = true; if (d2 > 1e-6) { const d = Math.sqrt(d2), k = (r - d) / d; o.x += dx * k; o.z += dz * k; o.nx = dx / d; o.nz = dz / d; } else { const l = o.x - b.x0, rr = b.x1 - o.x, t = o.z - b.z0, bb = b.z1 - o.z, m = Math.min(l, rr, t, bb); if (m === l) { o.x = b.x0 - r; o.nx = -1; o.nz = 0; } else if (m === rr) { o.x = b.x1 + r; o.nx = 1; o.nz = 0; } else if (m === t) { o.z = b.z0 - r; o.nx = 0; o.nz = -1; } else { o.z = b.z1 + r; o.nx = 0; o.nz = 1; } } }
   for (const t of City.trees) { const dx = o.x - t.x, dz = o.z - t.z; if (dx > 4 || dx < -4 || dz > 4 || dz < -4) continue; const d = Math.hypot(dx, dz), m = r + t.r; if (d < m && d > 1e-4) { o.x += dx / d * (m - d); o.z += dz / d * (m - d); o.nx = dx / d; o.nz = dz / d; hit = true; } }
-  const lim = HALF + 17.4 - r, EX = City.ext, TA = TRK.area; if (o.x > lim && o.z > AP.L1.z0 && o.z < AP.L1.z1) { const L1 = AP.L1, L2 = AP.L2;      /* 机场：填海地 + 跑道堤 */
-    if (o.x <= L1.x1) { if (o.z < L1.z0 + r) o.z = L1.z0 + r; if (o.z > L1.z1 - r) o.z = L1.z1 - r; } else if (o.z < L2.z0 + r || o.z > L2.z1 - r) { if (o.x < L1.x1 + 4) { o.x = L1.x1 - r; hit = true; } else { o.z = clamp(o.z, L2.z0 + r, L2.z1 - r); hit = true; } } if (o.x > L2.x1 - r) { o.x = L2.x1 - r; hit = true; } }
-  else if (o.x > lim) { const band = Math.abs(o.z - TRK.cz) < TRK.cw + 2 - r, inA = o.z > TA.z0 + r && o.z < TA.z1 - r;      /* 东边：海堤路和赛车场可以去 */
+  const lim = HALF + 17.4 - r, EX = City.ext, TA = TRK.area; if (o.x > lim && o.z > AP.L1.z0 - 8 && o.z < AP.L1.z1 + 8) { const L1 = AP.L1, L2 = AP.L2;      /* 机场：填海地 + 跑道堤 */
+    if (o.x <= L1.x1) { if (o.z < L1.z0 + r) { o.z = L1.z0 + r; hit = true; o.nx = 0; o.nz = 1; } if (o.z > L1.z1 - r) { o.z = L1.z1 - r; hit = true; o.nx = 0; o.nz = -1; } } else if (o.z < L2.z0 + r || o.z > L2.z1 - r) { if (o.x < L1.x1 + 4) { o.x = L1.x1 - r; hit = true; o.nx = -1; o.nz = 0; } else { const up = o.z < L2.z0 + r; o.z = clamp(o.z, L2.z0 + r, L2.z1 - r); hit = true; o.nx = 0; o.nz = up ? 1 : -1; } } if (o.x > L2.x1 - r) { o.x = L2.x1 - r; hit = true; o.nx = -1; o.nz = 0; } }      /* 机场边：以前车只被“夹住”没有反弹，冲出去会被瞬移 */
+  else if (o.x > lim) { const band = Math.abs(o.z - TRK.cz) < TRK.cw + 2 - r, inA = o.z > TA.z0 - 8 && o.z < TA.z1 + 8;      /* 以前用“严格大于”：撞到外围栏杆被夹回边线后，下一帧就当成出界，整架车被瞬移到市区边上的楼里面（白屏） */      /* 东边：海堤路和赛车场可以去 */
     if (band || (inA && o.x > TA.x0 + r)) { if (o.x > TA.x1 - r) { o.x = TA.x1 - r; hit = true; o.nx = -1; o.nz = 0; } if (o.x > TA.x0 + r) { if (o.z < TA.z0 + r) { o.z = TA.z0 + r; hit = true; o.nx = 0; o.nz = 1; } if (o.z > TA.z1 - r) { o.z = TA.z1 - r; hit = true; o.nx = 0; o.nz = -1; } } }
     else if (inA && o.x > (lim + TA.x0) / 2) { o.x = TA.x0 + r; hit = true; o.nx = 1; o.nz = 0; } else { if (o.x < TA.x0 && band === false && Math.abs(o.z - TRK.cz) < TRK.cw + 3) { o.z = TRK.cz + Math.sign(o.z - TRK.cz) * (TRK.cw + 2 - r); hit = true; } else { o.x = lim; hit = true; o.nx = -1; o.nz = 0; } } }
   if (o.x < -lim) { const zl = EX.z1 - 0.6 - r; if (o.z <= zl + 0.3) { if (o.z > zl) { o.z = zl; hit = true; o.nx = 0; o.nz = -1; } if (o.x < EX.x0 + 0.6 + r) { o.x = EX.x0 + 0.6 + r; hit = true; o.nx = 1; o.nz = 0; } } else { o.x = -lim; hit = true; o.nx = 1; o.nz = 0; } } if (o.x <= lim) { if (o.z > lim) { o.z = lim; hit = true; o.nx = 0; o.nz = -1; } if (o.z < -lim) { o.z = -lim; hit = true; o.nx = 0; o.nz = 1; } }
@@ -595,9 +610,9 @@ void main(){
   if (refl > 0.) { float fr = pow(1. - max(dot(n, v), 0.), 4.); vec3 R = reflect(-v, n); vec3 env = R.y > 0. ? skyCol(R) : mix(vec3(.05, .05, .055) + amb * .25, skyCol(vec3(R.x, 0., R.z)), smoothstep(-.3, 0., R.y)); lit = mix(lit, env, refl * (.12 + .88 * fr)); }
   lit += em;
   // 远处融进天色（空气透视）
-  vec3 vd = -v; float fog = 1. - exp(-dist * mix(.0008, .0006, uDay) * (1. + uCloud * .6 + uWet * 1.8)); vec3 fc = skyCol(normalize(vec3(vd.x, max(vd.y, 0.) * .4 + .02, vd.z)));
+  vec3 vd = -v; float fog = 1. - exp(-dist * mix(.0008, .0006, uDay) * (1. + uCloud * .6 + uWet * 1.8) * (1. - .6 * clamp(uCam.y / 380., 0., 1.))); /* 站得越高空气越清 */ vec3 fc = skyCol(normalize(vec3(vd.x, max(vd.y, 0.) * .4 + .02, vd.z)));
   fc += uSunCol * pow(max(dot(vd, uSun), 0.), 6.) * .3 * sunUp;
-  o = vec4(mix(lit, fc, fog), 1.);
+  o = vec4(min(max(mix(lit, fc, fog), vec3(0.)), vec3(48.)), 1.);      /* 防止爆值 / NaN */
 }`;
 const VS_DEPTH = `#version 300 es
 layout(location=0) in vec3 aPos; uniform mat4 uVP, uM; void main(){ gl_Position = uVP * uM * vec4(aPos, 1.); }`;
@@ -617,7 +632,7 @@ void main(){ vec3 d = normalize(uF + uR * vUv.x * uTan.x + uU * vUv.y * uTan.y);
   o = vec4(c, 1.); }`;
 const FS_BRIGHT = `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex;
-void main(){ vec3 c = texture(uTex, vUv * .5 + .5).rgb; float l = max(c.r, max(c.g, c.b)); o = vec4(c * smoothstep(1.4, 2.8, l), 1.); }`;
+void main(){ vec3 c = min(max(texture(uTex, vUv * .5 + .5).rgb, vec3(0.)), vec3(24.)); float l = max(c.r, max(c.g, c.b)); o = vec4(c * smoothstep(1.4, 2.8, l), 1.); }`;
 const FS_BLUR = `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform vec2 uDir;
 void main(){ vec2 uv = vUv * .5 + .5; vec3 c = texture(uTex, uv).rgb * .227; c += (texture(uTex, uv + uDir * 1.385).rgb + texture(uTex, uv - uDir * 1.385).rgb) * .316; c += (texture(uTex, uv + uDir * 3.231).rgb + texture(uTex, uv - uDir * 3.231).rgb) * .07; o = vec4(c, 1.); }`;
@@ -625,12 +640,12 @@ const FS_POST = `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex, uBloom; uniform highp sampler2D uDepth; uniform float uDay, uBloomK, uAO; uniform vec2 uNF, uTanA, uPx;
 float lin(vec2 uv){ float d = texture(uDepth, uv).r * 2. - 1.; return 2. * uNF.x * uNF.y / (uNF.y + uNF.x - d * (uNF.y - uNF.x)); }
 vec3 vpos(vec2 uv){ float z = lin(uv); return vec3((uv * 2. - 1.) * uTanA * z, -z); }
-void main(){ vec2 uv = vUv * .5 + .5; vec3 c = texture(uTex, uv).rgb;
+void main(){ vec2 uv = vUv * .5 + .5; vec3 c = min(max(texture(uTex, uv).rgb, vec3(0.)), vec3(24.));
   if (uAO > 0.) { vec3 P = vpos(uv); if (-P.z < 160.) { vec3 Px = vpos(uv + vec2(uPx.x, 0.)) - P, Px2 = P - vpos(uv - vec2(uPx.x, 0.)), Py = vpos(uv + vec2(0., uPx.y)) - P, Py2 = P - vpos(uv - vec2(0., uPx.y)); if (abs(Px2.z) < abs(Px.z)) Px = Px2; if (abs(Py2.z) < abs(Py.z)) Py = Py2;
       vec3 N = normalize(cross(Px, Py)); float rn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 6.2832, occ = 0.; vec2 rs = .9 / (-P.z) / (2. * uTanA);
       for (int i = 0; i < 8; i++) { float fi = float(i), a = rn + fi * 2.4, r = (fi + .5) / 8.; vec3 v = vpos(uv + vec2(cos(a), sin(a)) * r * rs) - P; float d2 = dot(v, v); occ += max(dot(N, v) * inversesqrt(d2 + 1e-4) - .12, 0.) / (1. + d2 * 1.4); }
-      c *= 1. - uAO * clamp(occ / 8. * 2.6, 0., .8) * smoothstep(160., 90., -P.z); } }
-  c += texture(uBloom, uv).rgb * uBloomK;
+      float ok_ = occ / 8. * 2.6; ok_ = min(max(ok_, 0.), .8); c *= 1. - uAO * ok_ * smoothstep(160., 90., -P.z); } }
+  c += min(max(texture(uBloom, uv).rgb, vec3(0.)), vec3(24.)) * uBloomK;
   c *= mix(1.7, .8, uDay); c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14);                    // ACES 色调映射
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, 1.08); c = mix(c, c * c * (3. - 2. * c), .5); l = dot(c, vec3(.299, .587, .114)); c += vec3(-.014, .0, .022) * (1. - l) + vec3(.022, .008, -.02) * l; c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .016;      // 稍微提一点饱和度和对比
   c *= 1. - .32 * dot(vUv, vUv) * .5; o = vec4(c, 1.); }`;
@@ -649,7 +664,7 @@ void main(){ vec3 v = normalize(uCam - vPos); float dist = length(uCam - vPos); 
     float zf = ${HALF + 18 + 900}., k = (.1 + .9 * smoothstep(zf - 860., zf - 6., vPos.z)) * step(${HALF + 19}., vPos.z) * step(vPos.z, zf) * step(abs(vPos.x), 1280.), h1 = hash(vec2(floor(vPos.x / 26.), 3.)), rip = noise(vec2(vPos.x * .5, vPos.z * .22 + uTime * .8)); rip = .15 + 1.3 * rip * rip;
     vec3 nc = h1 < .3 ? vec3(.1, .35, 1.) : h1 < .5 ? vec3(1., .15, .6) : h1 < .62 ? vec3(1., .1, .08) : h1 < .76 ? vec3(.2, 1., .9) : vec3(1., .72, .3); c += nc * k * sqrt(k) * rip * smoothstep(.5, .1, abs(fract(vPos.x / 26.) - .5)) * uNight * 1.7 * (.4 + .6 * hash(vec2(floor(vPos.x / 26.), 9.)));
     c += vec3(1., .7, .4) * smoothstep(${HALF + 150}., ${HALF + 20}., vPos.z) * step(${HALF + 18}., vPos.z) * step(abs(vPos.x), ${HALF + 20}.) * rip * .07 * uNight; }
-  float fog = 1. - exp(-dist * .0008 * (1. + uCloud * .6 + uWet * 1.8)); vec3 fc = skyCol(normalize(vec3(-v.x, .02, -v.z))); o = vec4(mix(c, fc, fog), 1.); }`;
+  float fog = 1. - exp(-dist * .0008 * (1. + uCloud * .6 + uWet * 1.8) * (1. - .6 * clamp(uCam.y / 380., 0., 1.))); vec3 fc = skyCol(normalize(vec3(-v.x, .02, -v.z))); o = vec4(mix(c, fc, fog), 1.); }`;
 
 /* ---------- 4 · 渲染 ---------- */
 const Rn = { gl: null, q: BOOT ? 0 : 1, w: 0, h: 0, lite: !!BOOT };      // 上次没开成功：画质改“流畅”、路人和车少一点
@@ -783,7 +798,7 @@ const segOpen = (i, j, di, dj) => { const ni = i + di, nj = j + dj; if (i < 0 ||
 function newRoute(c, i, j, di, dj) { c.i = i; c.j = j; c.di = di; c.dj = dj; c.s = 0; const hw = di ? HZ[j] : HX[i], n = lanesOf(hw); c.lane = n > 1 ? (R2() * (n - 1)) | 0 : 0; c.lo = (c.lane + 0.5) * (hw - 0.45) / n + (n === 1 ? 0.1 : 0); c.len = di ? Math.abs(XS[i + di] - XS[i]) : Math.abs(ZS[j + dj] - ZS[j]); c.fast = hw >= 8; }
 // 红绿灯：跟画面上的灯同一个时钟（每 18 秒一轮）。南北向绿灯时东西向红灯，中间有一段两边都红的清场时间
 function lightGreen(i, j, ew) { if (i < 0 || j < 0 || i > GRID || j > GRID) return true; const ph = ((W.t / 18 + Math.floor(XS[i] / 80) * 0.5) % 1 + 1) % 1; return ew ? ph > 0.52 && ph < 0.92 : ph > 0.02 && ph < 0.42; }
-function routeNext(c) { const ni = c.i + c.di, nj = c.j + c.dj, opts = []; for (const [a, b] of [[c.di, c.dj], [c.dj, -c.di], [-c.dj, c.di]]) if (segOpen(ni, nj, a, b)) opts.push([a, b], ...(a === c.di && b === c.dj ? [[a, b], [a, b]] : [])); const o = opts.length ? opts[(R2() * opts.length) | 0] : [-c.di, -c.dj]; newRoute(c, ni, nj, o[0], o[1]); }
+function routeNext(c) { if (c.auto && c.auto.F) return autoNext(c); const ni = c.i + c.di, nj = c.j + c.dj, opts = []; for (const [a, b] of [[c.di, c.dj], [c.dj, -c.di], [-c.dj, c.di]]) if (segOpen(ni, nj, a, b)) opts.push([a, b], ...(a === c.di && b === c.dj ? [[a, b], [a, b]] : [])); const o = opts.length ? opts[(R2() * opts.length) | 0] : [-c.di, -c.dj]; newRoute(c, ni, nj, o[0], o[1]); }
 // 车道上的目标点：沿当前路段走了 s 米时应该在哪。靠左行驶：车道在行进方向的左边
 function lanePoint(c, s) { const rx = -c.dj, rz = c.di; return [XS[c.i] + c.di * s - rx * c.lo, ZS[c.j] + c.dj * s - rz * c.lo]; }
 function randSeg() { for (let k = 0; k < 60; k++) { const horiz = R2() < 0.5, i = (R2() * (GRID + 1)) | 0, j = (R2() * (GRID + 1)) | 0, dir = R2() < 0.5 ? 1 : -1, di = horiz ? dir : 0, dj = horiz ? 0 : dir; if (segOpen(i, j, di, dj)) { const c = {}; newRoute(c, i, j, di, dj); return c; } } return null; }
@@ -831,7 +846,7 @@ function carStep(c, thr, steer, hand, dt) {
   const gy = groundY(c.x, c.z); c.y = lerp(c.y, gy, 1 - Math.exp(-dt * 14)); c.roll = lerp(c.roll, -c.steer * Math.min(Math.abs(vf), 22) * 0.004 - vl * 0.012, 1 - Math.exp(-dt * 8)); c.pitch = lerp(c.pitch, clamp(-thr * 0.02 * (vf < top * 0.8 ? 1 : 0.3), -0.03, 0.04), 1 - Math.exp(-dt * 6));
   return { vf, skid, crash };
 }
-function aiCar(c, dt) {
+function aiCar(c, dt, ctl) {
   if (c.ai.mode === 'race') { raceAI(c, dt); return; }
   const A = c.ai, seg = c.len || 80; let thr = 0, steer = 0, hand = false; const fx = Math.sin(c.h), fz = Math.cos(c.h), vf = c.vx * fx + c.vz * fz;
   if (A.mode === 'parked') { carStep(c, 0, 0, true, dt); return; }
@@ -840,16 +855,19 @@ function aiCar(c, dt) {
   else {
     // 自己在路段上走到哪了：投影到路段方向
     const [nx, nz] = nodePos(c.i, c.j); const nh = c.di ? HX[c.i + c.di] : HZ[c.j + c.dj]; c.s = (c.x - nx) * c.di + (c.z - nz) * c.dj; const stopD = seg - nh - 3 - c.s, red = stopD > 0 && stopD < 40 && !lightGreen(c.i + c.di, c.j + c.dj, !!c.di) && !(stopD < 5 && vf > 6); if (c.s > seg - nh - 3 && !red) routeNext(c);
-    const p = lanePoint(c, Math.min(c.s + 7 + vf * 0.5, seg + 4)); tx = p[0]; tz = p[1]; want = c.s > seg - nh - 16 || c.s < nh + 2 ? 6.5 : c.fast ? 16 : 12.5; if (c.scared > 0) { c.scared -= dt; want = 24; }      /* 听到枪声的司机会踩油门冲走 */
+    const p = lanePoint(c, Math.min(c.s + 7 + vf * 0.5, seg + 4)); tx = p[0]; tz = p[1]; want = c.s > seg - nh - 16 || c.s < nh + 2 ? 6.5 : (c.fast ? 16 : 12.5) * (c.auto ? AUTO.k : 1); if (c.scared > 0) { c.scared -= dt; want = 24; }      /* 听到枪声的司机会踩油门冲走 */
     if (red && !(c.scared > 0) && !c.crim) want = Math.min(want, Math.max(0, (stopD - 1.5) * 1.1));
     if (c.slow) want = Math.min(want, 8); if (c.follow && W.cars.includes(c.follow)) { const L = c.follow, dd = Math.hypot(L.x - c.x, L.z - c.z); tx = L.x - Math.sin(L.h) * 5; tz = L.z - Math.cos(L.h) * 5; want = clamp((dd - 9) * 1.2 + Math.hypot(L.vx, L.vz), 0, 14); }      /* 婚车跟着头车 */
     if (c.halt > 0) { c.halt -= dt; want = 0; if (c.halt < 0.2 && pDist(c) < 60 && R2() < 0.5) { Snd.tone(420, 0.35, 0.12); Snd.tone(530, 0.35, 0.1); } }      // 被撞了先停一停，按喇叭      // 红灯：在停止线前停下
-    const inX = c.s < nh + 4 || stopD < 6, lw = inX ? 3.4 : 2.1; for (const o of W.cars) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z; if (dx > 40 || dx < -40 || dz > 40 || dz < -40) continue; const f = dx * fx + dz * fz, l = dx * fz - dz * fx; if (f > 0 && f < 9 + vf * 0.9 && Math.abs(l) < lw) want = Math.min(want, f < 7 ? 0 : (f - 7) * 1.2); }      // 在路口里看得更宽，横过来的车也会让
+    const inX = c.s < nh + 4 || stopD < 6, lw = inX ? 3.4 : 2.1, w0 = want; if (c.push > 0) c.push -= dt; else for (const o of W.cars) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z; if (dx > 40 || dx < -40 || dz > 40 || dz < -40) continue; const f = dx * fx + dz * fz, l = dx * fz - dz * fx; if (f > 0 && f < 9 + vf * 0.9 && Math.abs(l) < (c.auto && o.ai && o.ai.mode === 'parked' && !o.T.bus ? 1.0 : lw)) want = Math.min(want, f < 7 ? 0 : (f - 7) * 1.2); }      /* 无人驾驶：路边停着的车只要不正正挡住就绕出去 */      // 在路口里看得更宽，横过来的车也会让
+    if (want < 0.5 && w0 > 3 && !red) { c.wt = (c.wt || 0) + dt; if (c.wt > (c.auto ? 3 : 7)) { c.wt = 0; const hw_ = c.di ? HZ[c.j] : HX[c.i], n_ = lanesOf(hw_); if (c.auto && n_ > 1) { c.lane = (c.lane + 1) % n_; c.lo = (c.lane + 0.5) * (hw_ - 0.45) / n_; c.push = 0.8; } else c.push = 1.6; } } else c.wt = 0;      /* 无人驾驶：前面塞住就转去旁边那条线 */      /* 路口塞死了（大家互相等）：等太久就慢慢挤过去 */
     const dx = P.x - c.x, dz = P.z - c.z, f = dx * fx + dz * fz, l = dx * fz - dz * fx; if (!P.car && f > 0 && f < 8 + vf * 0.8 && Math.abs(l) < 1.8) want = 0;
+    if (c.auto) for (const q of W.peds) { if (!q || q.dead > 0) continue; const ex = q.x - c.x, ez = q.z - c.z; if (ex > 30 || ex < -30 || ez > 30 || ez < -30) continue; const f2 = ex * fx + ez * fz, l2 = ex * fz - ez * fx; if (f2 > 0 && f2 < 6 + vf * 1.0 && Math.abs(l2) < c.T.w / 2 + 0.9) want = Math.min(want, f2 < 4 ? 0 : (f2 - 4) * 0.8); }      /* 无人驾驶会让行人 */
   }
   const dh = angDiff(Math.atan2(tx - c.x, tz - c.z), c.h); steer = clamp(dh * 2.2, -1, 1); if (Math.abs(dh) > 0.9 && A.mode !== 'chase') want = Math.min(want, 4);
   thr = vf < want ? (A.mode === 'chase' ? 1 : 0.55) : vf > want + 1.5 ? -0.7 : 0; if (want === 0 && vf < 0.4) { thr = 0; hand = true; }
   if (c.stuck > 0) { c.stuck -= dt; thr = -0.6; steer = -steer; }
+  if (ctl) return { thr, steer, hand, want, vf };
   const r = carStep(c, thr, steer, hand, dt); if (r.crash > 1 || (want > 2 && Math.abs(r.vf) < 0.3)) { A.jam = (A.jam || 0) + dt; if (A.jam > 2.5) { c.stuck = 1.3; A.jam = 0; } } else A.jam = 0;
 }
 // 车撞车：按质量和撞击点算冲量（小车撞大车会被弹开、撞到车角会打转），有摩擦，撞得越狠伤得越重、火花越多、车身凹得越深
@@ -887,7 +905,7 @@ function caStep(dt) {
   } else { A.door = A.t < 0.55 ? clamp(A.t / 0.18, 0, 1) : clamp(1 - (A.t - 0.55) / 0.25, 0, 1); const k = clamp((A.t - 0.12) / 0.4, 0, 1); P.x = lerp(q.seat.x, A.to.x, k); P.z = lerp(q.seat.z, A.to.z, k); A.sink = 1 - k; P.h = c.h + A.side * 0.5 * (1 - k); if (A.t > 0.82) { W.ca = null; Snd.door(); } }
   P.y = groundY(P.x, P.z); P.onGround = true; P.vy = 0;
 }
-function enterExit() {
+function enterExit() { if (P.car && P.car.auto) { P.car.auto = null; autoBtn(false); }
   if (P.car) { const c = P.car; if (Math.hypot(c.vx, c.vz) > 4) return toast('先把车停下'); const sx = Math.cos(c.h), sz = -Math.sin(c.h); for (const s of [1, -1]) { const o = { x: c.x - sx * s * (c.T.w / 2 + 0.8), z: c.z - sz * s * (c.T.w / 2 + 0.8) }; const B = blockAt(o.x, o.z); if (B && B.boxes.some(b => o.x > b.x0 - 0.4 && o.x < b.x1 + 0.4 && o.z > b.z0 - 0.4 && o.z < b.z1 + 0.4)) continue; P.x = o.x; P.z = o.z; P.y = groundY(o.x, o.z); P.h = c.h; c.ai = { mode: 'parked' }; P.car = null; Cam.dist = 7; Snd.engine(0, 0); return; } return toast('车门被挡住了'); }
   const c = nearestCar(); if (!c) return; if (c.wreck) return toast('这辆车已经报废了'); if (Math.hypot(c.vx, c.vz) > 5) return toast('车太快了，上不去');
   if (c.ai && (c.ai.mode === 'drive' || c.ai.mode === 'chase')) {      // 车里的人被拽下车：先摔在地上，爬起来就惊慌地跑开；大车上的乘客也一起逃
@@ -930,7 +948,7 @@ function hud() {
   { const w = WEPS[W.wep]; $('hpb').style.width = Math.max(0, W.hp) + '%'; $('hpb').style.background = W.hp < 30 ? '#ff5a4d' : '#4fd86a'; $('arb').style.width = W.armor + '%'; $('wep').textContent = w.name + (w.melee ? '' : ' · ' + W.ammo[w.id] + ' 发'); $('cross').hidden = !!P.car || w.melee; $('bFire').textContent = P.car ? '喇叭' : w.melee ? '打' : '开枪'; $('bWep').textContent = w.name; }
   const j = $('job'); if (W.rob) { j.hidden = false; j.innerHTML = '正在装钱 <b>' + Math.round(W.rob.t / W.rob.need * 100) + '%</b>' + (inHall() ? '' : ' · 回到营业厅里！'); } else if (W.loot > 0) { j.hidden = false; j.innerHTML = '赃款 <b>$' + W.loot.toLocaleString('en-US') + '</b> · 甩掉警察（通缉清零）才算到手'; } else if (W.job) { j.hidden = false; j.innerHTML = '快递：送到黄色光柱 · 还剩 <b>' + Math.max(0, Math.ceil(W.job.t)) + '</b> 秒 · <b>' + Math.round(Math.hypot(W.job.x - P.x, W.job.z - P.z)) + '</b> 米 · 酬劳 <b>$' + W.job.pay + '</b>'; } else j.hidden = true;
   const tip = $('tip'), c = P.car ? null : nearestCar(), nearPick = W.jobPick && Math.hypot(W.jobPick.x - P.x, W.jobPick.z - P.z) < 30; let s = ''; if (c) s = (In.touch ? '点“上车”' : '按 F') + ' 上车 · ' + c.T.name; else if (nearPick && !W.job) s = '走进蓝色光柱接快递单'; { const F = In.touch ? '点“上车”' : '按 F'; if (!P.car) { if (inHall() && !W.rob) s = W.robCd > 0 ? '金库刚被搬空，过一阵再来' : F + ' 抢银行（要先亮出武器）'; else if (Math.hypot(P.x - City.shop.x, P.z - City.shop.z) < 3) s = F + ' 进枪店'; else if (W.peds.some(p => p.hands > 0 && !p.role && !(p.dead > 0) && Math.hypot(p.x - P.x, p.z - P.z) < 2.6)) s = F + ' 让他把钱交出来'; } }
-  s = planeTip(inTip(econTip(crimeTip(evTip(s))))); srJob(j); econJob(j); crimeJob(j); econHud(); crimeHud(); tip.hidden = !s; tip.textContent = s; $('bUse').textContent = P.plane ? '下机' : planeNear() ? '上机' : inLab() || (P.car ? (/使用/.test(s) ? '使用' : '下车') : /使用/.test(s) ? '使用' : c ? '上车' : '使用'); $('game').dataset.drive = P.car ? 1 : 0; if (!P.car && (In.gas || In.rev || In.st)) { In.gas = In.rev = false; In.st = 0; } $('bJump').textContent = P.car ? '手刹' : '跳'; $('bBrake').textContent = P.car ? '刹车' : '跑';
+  s = skyTip(planeTip(inTip(econTip(crimeTip(evTip(s)))))); srJob(j); autoJob(j); econJob(j); crimeJob(j); econHud(); crimeHud(); tip.hidden = !s; tip.textContent = s; $('bUse').textContent = P.plane ? '下机' : planeNear() ? '上机' : skyNear() ? '上楼' : inLab() || (P.car ? (/使用/.test(s) ? '使用' : '下车') : /使用/.test(s) ? '使用' : c ? '上车' : '使用'); $('game').dataset.drive = P.car ? 1 : 0; if (!P.car && (In.gas || In.rev || In.st)) { In.gas = In.rev = false; In.st = 0; } $('bJump').textContent = P.car ? '手刹' : '跳'; $('bBrake').textContent = P.car ? '刹车' : '跑';
 }
 function drawMini() {
   const g = $('mini').getContext('2d'), S = 336, R = 230, k = S / (R * 2), px = P.car ? P.car.x : P.x, pz = P.car ? P.car.z : P.z; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 4, 0, 7); g.clip(); g.fillStyle = '#0e2a3a'; g.fillRect(0, 0, S, S);
@@ -954,9 +972,11 @@ function update(dt) {
   const sinY = Math.sin(Cam.yaw), cosY = Math.cos(Cam.yaw); let mx = (In.keys.KeyD || In.keys.ArrowRight ? 1 : 0) - (In.keys.KeyA || In.keys.ArrowLeft ? 1 : 0) + In.sx, mz = (In.keys.KeyW || In.keys.ArrowUp ? 1 : 0) - (In.keys.KeyS || In.keys.ArrowDown ? 1 : 0) - In.sy; if (P.car) { mx += In.st || 0; mz += (In.gas ? 1 : 0) - (In.rev ? 1 : 0); } mx = clamp(mx, -1, 1); mz = clamp(mz, -1, 1);
   if (W.dying > 0) { W.dying -= dt; P.lie = Math.min(1, (P.lie || 0) + dt * 2); mx = mz = 0; In.use = In.fire = In.jump = false; $('fade').style.opacity = clamp(1.25 - W.dying / 1.6, 0, 1); if (W.dying <= 0) wasted(); } else { P.lie = 0; const fe = $('fade'); if (fe.style.opacity > 0) fe.style.opacity = Math.max(0, fe.style.opacity - dt * 1.5); }
   if (P.plane) In.fire = false; if (In.use) { In.use = false; useKey(); } combatStep(dt);
-  if (P.plane) { planeStep(dt); }
+  if (SKY.on || SKY.ride > 0) { skyStep(dt); }
+  else if (P.plane) { planeStep(dt); }
   else if (P.car) {
-    const c = P.car, r = playerCarStep(c, mz, -mx, !!In.keys.Space || In.jump || In.brake && false, dt); if (In.brake) { const fx = Math.sin(c.h), fz = Math.cos(c.h), vf = c.vx * fx + c.vz * fz; c.vx -= fx * Math.sign(vf) * Math.min(Math.abs(vf), 24 * dt); c.vz -= fz * Math.sign(vf) * Math.min(Math.abs(vf), 24 * dt); c.brake = true; }
+    const c = P.car; if (c.auto && (Math.abs(mx) > 0.3 || Math.abs(mz) > 0.3 || In.brake || In.keys.Space)) autoOff('你接手了（无人驾驶关了）'); const aq = c.auto ? autoCtl(c, dt) : null;
+    const r = aq ? playerCarStep(c, aq.thr, aq.steer, aq.hand, dt) : playerCarStep(c, mz, -mx, !!In.keys.Space || In.jump || In.brake && false, dt); if (aq) autoAfter(c, r, aq, dt); if (In.brake) { const fx = Math.sin(c.h), fz = Math.cos(c.h), vf = c.vx * fx + c.vz * fz; c.vx -= fx * Math.sign(vf) * Math.min(Math.abs(vf), 24 * dt); c.vz -= fz * Math.sign(vf) * Math.min(Math.abs(vf), 24 * dt); c.brake = true; }
     P.x = c.x; P.z = c.z; P.y = c.y; Snd.engine(Math.abs(r.vf), c.thS || 0, c.T.top / 3.6, c.T); Snd.skid(r.skid); driveFx(c, r, dt); if (r.crash > 4) Snd.crash(Math.min(1, r.crash / 22));
     carCam(c, r, dt);
   } else if (W.ca) caStep(dt); else {
@@ -1006,7 +1026,7 @@ function update(dt) {
   Cam.yaw += In.mx; Cam.pitch = clamp(Cam.pitch + In.my, P.car ? -0.1 : -0.55, 1.25); if (In.mx || In.my) Cam.userT = 2.5; In.mx = In.my = 0;
   const ty = P.y + (P.car ? 1.5 : 1.55); const sh = !P.car && !WEPS[W.wep].melee ? 0.6 : 0; Cam.sh = lerp(Cam.sh || 0, sh, 1 - Math.exp(-dt * 8)); Cam.tx = P.x + Math.cos(Cam.yaw) * Cam.sh; Cam.ty = lerp(Cam.ty, ty + Cam.sh * 0.35, 1 - Math.exp(-dt * 10)); Cam.tz = P.z - Math.sin(Cam.yaw) * Cam.sh; const cp = Math.cos(Cam.pitch), dxn = Math.sin(Cam.yaw) * cp, dyn = Math.sin(Cam.pitch), dzn = Math.cos(Cam.yaw) * cp; let dist = Cam.dist + DRV.camX;
   for (let s = 1; s <= 10; s++) { const d = Cam.dist * s / 10, x = Cam.tx + dxn * d, z = Cam.tz + dzn * d, y = Cam.ty + dyn * d, B = blockAt(x, z); if (B && B.boxes.some(b => !b.down && x > b.x0 - 0.5 && x < b.x1 + 0.5 && z > b.z0 - 0.5 && z < b.z1 + 0.5 && y < b.h + 0.5)) { dist = Math.max(1.2, d - Cam.dist / 10); break; } }
-  Cam.cur = lerp(Cam.cur || dist, dist, 1 - Math.exp(-dt * (dist < (Cam.cur || 99) ? 30 : 4))); Cam.x = Cam.tx + dxn * Cam.cur; Cam.y = Math.max(Cam.ty + dyn * Cam.cur, groundY(Cam.x, Cam.z) + 0.4); Cam.z = Cam.tz + dzn * Cam.cur; inCam(dt); planeCam(dt);
+  Cam.cur = lerp(Cam.cur || dist, dist, 1 - Math.exp(-dt * (dist < (Cam.cur || 99) ? 30 : 4))); Cam.x = Cam.tx + dxn * Cam.cur; Cam.y = Math.max(Cam.ty + dyn * Cam.cur, groundY(Cam.x, Cam.z) + 0.4); Cam.z = Cam.tz + dzn * Cam.cur; inCam(dt); planeCam(dt); skyCam();
 }
 function busted() { const st = Math.floor(W.heat), fine = Math.min(W.cash, Math.round((200 + st * 250 + W.cash * 0.25) * (CR.surr ? 0.6 : 1))), lost = W.loot; if (fine) elog('被捕罚款', -fine); econAbort(); W.cash -= fine; W.loot = 0; calm(); toast((CR.surr ? '投降 · ' : '') + (lost ? '被捕 · 赃款 $' + lost.toLocaleString('en-US') + ' 被没收，罚款 $' + fine : '被警察拦下，罚款 $' + fine)); save(); }
 /* ---------- 5b · 武器、血量、警察、银行、路人的反应 ---------- */
@@ -1119,7 +1139,7 @@ const SHOP = [['手枪子弹 ×24', 150, () => { W.ammo.pistol += 24; }], ['冲�
 function openShop() { W.shopOpen = true; In.fire = false; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } const L = $('shopList'); L.textContent = ''; for (const it of SHOP) { if (it[3] && !it[3]()) continue; const b = document.createElement('button'); b.textContent = it[0] + ' · $' + it[1]; b.disabled = W.cash < it[1]; b.onclick = () => { if (W.cash < it[1]) return; W.cash -= it[1]; it[2](); Snd.coin(); save(); hud(); openShop(); }; L.appendChild(b); } $('shopCash').textContent = '现金 $' + W.cash.toLocaleString('en-US'); $('shop').hidden = false; }
 function closeShop() { W.shopOpen = false; $('shop').hidden = true; }
 function mug(p) { p.hands = 0; p.panic = 9; const n = 30 + ((R2() * 20) | 0) * 10; W.drops.push({ x: p.x + Math.sin(p.h) * 0.6, z: p.z + Math.cos(p.h) * 0.6, k: 'cash', n, t: 45 }); addHeat(0.5, '打劫'); toast('对方把钱包丢在地上跑了'); }
-function useKey() { if (W.ca) return; if (P.plane) { planeExit(); return; } if (planeBoard()) return; if (inUse()) return; if (evUse()) return; if (crimeUse()) return; if (econUse()) return; if (!P.car) { if (inHall() && !W.rob) { startRob(); return; } if (Math.hypot(P.x - City.shop.x, P.z - City.shop.z) < 3) { openShop(); return; } const m = W.peds.find(p => p.hands > 0 && !p.role && !(p.dead > 0) && Math.hypot(p.x - P.x, p.z - P.z) < 2.6); if (m) { mug(m); return; } } carUse(); }
+function useKey() { if (W.ca) return; if (SKY.on) { skyLeave(); return; } if (SKY.ride > 0) return; if (P.plane) { planeExit(); return; } if (planeBoard()) return; if (skyUse()) return; if (inUse()) return; if (evUse()) return; if (crimeUse()) return; if (econUse()) return; if (!P.car) { if (inHall() && !W.rob) { startRob(); return; } if (Math.hypot(P.x - City.shop.x, P.z - City.shop.z) < 3) { openShop(); return; } const m = W.peds.find(p => p.hands > 0 && !p.role && !(p.dead > 0) && Math.hypot(p.x - P.x, p.z - P.z) < 2.6); if (m) { mug(m); return; } } carUse(); }
 // 每帧：出手、威吓、掉落物、回血、特效计时
 function combatStep(dt) {
   if (W.atkT > 0) W.atkT -= dt; if (W.swing > 0) W.swing -= dt; if (W.aimT > 0) W.aimT -= dt; if (W.hurtT > 0) W.hurtT -= dt; if (W.safeT > 0) W.safeT -= dt;
@@ -1140,7 +1160,7 @@ function render() {
   // 太阳：6 点升、18 点落
   const ang = (W.time - 6) / 12 * Math.PI, sy = Math.sin(ang), sun = [Math.cos(ang) * 0.82, sy, 0.42]; const sl = Math.hypot(sun[0], sun[1], sun[2]); sun[0] /= sl; sun[1] /= sl; sun[2] /= sl;
   const day = clamp(sun[1] * 4 + 0.35, 0, 1), dusk = clamp(1 - Math.abs(sun[1]) * 3.2, 0, 1) * clamp(sun[1] * 6 + 1, 0, 1), night = Math.max(clamp(0.25 - sun[1] * 4, 0, 1), WX.cloud * WX.rain * 0.5), sc = [1, lerp(0.5, 0.96, clamp(sun[1] * 3, 0, 1)), lerp(0.24, 0.9, clamp(sun[1] * 2.6, 0, 1))].map(v => v * (1 - 0.72 * WX.cloud) + WX.flash * 0.8);      // 阴天太阳弱；暴雨时路灯、招牌提早亮
-  const shk = W.shake || 0, cam = [Cam.x + Math.sin(W.t * 61) * shk * 0.5, Cam.y + Math.sin(W.t * 73) * shk * 0.4, Cam.z + Math.cos(W.t * 67) * shk * 0.5], tgt = [Cam.tx, Cam.ty + (Cam.lookOff || 0), Cam.tz], asp = Rn.w / Rn.h, fov = 1.05 + DRV.fov, proj = M4.persp(fov, asp, 0.4, 3200), view = M4.look(cam, tgt, [0, 1, 0]), VP = M4.mul(proj, view);
+  const shk = W.shake || 0, cam = [Cam.x + Math.sin(W.t * 61) * shk * 0.5, Cam.y + Math.sin(W.t * 73) * shk * 0.4, Cam.z + Math.cos(W.t * 67) * shk * 0.5], tgt = [Cam.tx, Cam.ty + (Cam.lookOff || 0), Cam.tz], asp = Rn.w / Rn.h, fov = 1.05 + DRV.fov - (SKY.on ? SKY.zoom : 0), proj = M4.persp(fov, asp, 0.4, 3200), view = M4.look(cam, tgt, [0, 1, 0]), VP = M4.mul(proj, view);
   // 阴影：以镜头前方为中心的一块正交区域，对齐到像素格避免抖动
   const useSh = Rn.q > 0 && sun[1] > 0.06 && WX.cloud < 0.7, R = 130, fwd = [tgt[0] - cam[0], 0, tgt[2] - cam[2]], fl = Math.hypot(fwd[0], fwd[2]) || 1, cx = tgt[0] + fwd[0] / fl * 60, cz = tgt[2] + fwd[2] / fl * 60;
   let SVP = IDENT; if (useSh) { const lv = M4.look([cx + sun[0] * 500, sun[1] * 500, cz + sun[2] * 500], [cx, 0, cz], [0, 1, 0]), tex = R * 2 / Rn.SM; lv[12] = Math.round(lv[12] / tex) * tex; lv[13] = Math.round(lv[13] / tex) * tex; SVP = M4.mul(M4.ortho(-R, R, -R, R, 10, 1100), lv); }
@@ -1229,7 +1249,7 @@ function render() {
       if (p.bag === 3) put(Rn.cube, M4.trs(bx_, by, bz, 0, a * 0.5, 0, 0.06, 0.34, 0.26), p.bagC);
       else if (p.bag === 4) put(Rn.cube, M4.trs(bx_, by - 0.08, bz, 0, a * 0.5, 0, 0.09, 0.3, 0.42), p.bagC);
       else { const C3 = [[0.75, 0.1, 0.1], [0.92, 0.92, 0.9], [0.12, 0.2, 0.55]]; for (let k = 0; k < 3; k++) put(Rn.cube, M4.trs(bx_ - 0.05, by - 0.1 - k * 0.13, bz, 0, a * 0.5, 0, 0.2, 0.13, 0.36), C3[k]); } } };
-  if (!P.car && !P.plane) { const LK = lookPed(); person(Object.assign(LK, { _st: P, x: P.x, y: P.y, z: P.z, h: P.h, phase: P.phase, sp: P.sp / 4.2, fall: 0, flee: 0, aim: !WEPS[W.wep].melee && (W.aimT > 0 || In.fire) ? (W.wep >= 3 ? 2 : 1) : 0, aimE: (0.16 - Cam.pitch) * 0.9, swing: W.swing, held: W.wep, lie: P.lie, fh: P.fh, combo: W.combo || 0, air: !P.onGround && P.y - groundY(P.x, P.z) > 0.15, sink: W.ca ? W.ca.sink || 0 : 0 }), LK.shirt, LK.pants, [0.86, 0.68, 0.55]); }
+  if (!P.car && !P.plane && !SKY.on && !(SKY.ride > 0)) { const LK = lookPed(); person(Object.assign(LK, { _st: P, x: P.x, y: P.y, z: P.z, h: P.h, phase: P.phase, sp: P.sp / 4.2, fall: 0, flee: 0, aim: !WEPS[W.wep].melee && (W.aimT > 0 || In.fire) ? (W.wep >= 3 ? 2 : 1) : 0, aimE: (0.16 - Cam.pitch) * 0.9, swing: W.swing, held: W.wep, lie: P.lie, fh: P.fh, combo: W.combo || 0, air: !P.onGround && P.y - groundY(P.x, P.z) > 0.15, sink: W.ca ? W.ca.sink || 0 : 0 }), LK.shirt, LK.pants, [0.86, 0.68, 0.55]); }
   for (const p of W.peds) if (Math.hypot(p.x - cam[0], p.z - cam[2]) < 150) person(p, p.shirt, p.pants, p.skin);
   const beam = (x, z, col, hgt, w) => { dyn.push([Rn.cube, M4.trs(x, hgt / 2, z, W.t, 0, 0, w || 1.4, hgt, w || 1.4), [col[0] * 0.5, col[1] * 0.5, col[2] * 0.5], 0, [1, 1, 0], 7, -100]); };
   if (W.job) beam(W.job.x, W.job.z, [1, 0.7, 0.2], 60); else if (W.jobPick) beam(W.jobPick.x, W.jobPick.z, [0.2, 0.6, 1], 40);
@@ -1488,7 +1508,10 @@ function openProp(v) {
   }
   openPanel(p.name + (l ? ' · ' + l + ' 级 · 你的物业' : ''), cashLine() + (l ? '' : '<br>付款时先用现金，不够的从银行扣。'), it, { v, re: () => openProp(v) });
 }
-function freeCar(k) { const rd = roadNear(P.x, P.z); if (!rd || Math.hypot(rd.x - P.x, rd.z - P.z) > 60) { toast('这里车开不进来，走到马路旁边再叫'); return; }
+function summonSpot() { const rd = roadNear(P.x, P.z); if (rd && Math.hypot(rd.x - P.x, rd.z - P.z) < 45) return rd;      /* 叫车的位置：附近有马路就停路边；赛车场停在赛道上；其他空地就停在你旁边 */
+  if (inTrackArea(P.x, P.z)) { const q = trackNear(P.x, P.z), T = City.track; if (q && q.i >= 0 && q.d < 60) { const p = T.p[q.i], t = T.t[q.i]; return { x: p[0] + T.nr[q.i][0] * 3, z: p[1] + T.nr[q.i][1] * 3, h: Math.atan2(t[0], t[1]) }; } }
+  if (!isLand(P.x, P.z) || P.plane || SKY.on) return null; const h = P.h || 0, x = P.x + Math.cos(h) * 3.6, z = P.z - Math.sin(h) * 3.6; return isLand(x, z) ? { x, z, h } : null; }
+function freeCar(k) { const rd = summonSpot(); if (!rd) { toast('这里车开不进来，走到马路或空地再叫'); return; }
   if (W.freeCar && W.freeCar !== P.car) { const i = W.cars.indexOf(W.freeCar); if (i >= 0) W.cars.splice(i, 1); }      /* 上一辆免费车收走，免得满街都是 */
   for (let i = W.cars.length - 1; i >= 0; i--) { const q = W.cars[i]; if (q !== P.car && !q.owned && !q.keep && Math.hypot(q.x - rd.x, q.z - rd.z) < 7) W.cars.splice(i, 1); }      /* 清走挡位的车 */
   const c = spawnCar(k, rd.x, rd.z, rd.h, { mode: 'parked' }); c.keep = true; c.duty = true; c.free = true; W.freeCar = c;
@@ -1534,7 +1557,7 @@ function openPhone() {
     const lv = k => '等级 ' + lvOf(k) + ' · 已完成 ' + E.rep[k] + ' · 酬劳 ×' + jobMul(k).toFixed(2);
     it.push({ t: '快递', d: lv('deliv') + (W.job ? ' · 送货中' : ''), r: W.job ? '' : '导航', on: W.job ? null : () => { if (W.jobPick) setWp(W.jobPick, '快递接单点'); } });
     it.push({ t: '的士', d: lv('taxi') + ' · 开一辆红色的士就会有客人', r: P.car && P.car.T.taxi ? '开工中' : '' });
-    it.push({ t: '计时赛 / 街头赛车', d: lv('race') + ' · 开车到起点按“使用”', r: '导航', on: () => setWp(venue('race')) }); for (const id of ['race2', 'race3', 'track']) { const q = venue(id); if (q) it.push({ t: id === 'track' ? '海滨赛车场（绕圈赛 / 计时单圈）' : q.name + '（' + TRACKS[id][0] + (id === 'race3' ? ' / 直路加速赛' : '') + '）', d: id === 'track' ? '东边海堤路过去 · ' + recLine('lap2') : recLine(id), r: '导航', on: () => setWp(q) }); } it.push({ t: '启德机场（开客机）', d: '东南边海旁大路一直开过去 · 停机坪有客机', r: '导航', on: () => setWp({ x: 880, z: AP.az1 - 6 }, '启德机场') }); { const ci = City.ints.find(I => I.kind === 'casino'); if (ci) it.push({ t: '金龙娱乐场（老虎机 / 21 点 / 骰宝 / 轮盘）', d: '弥敦道上 · 走进去按“使用”', r: '导航', on: () => setWp({ x: ci.ox + ci.nx * 3, z: ci.oz + ci.nz * 3 }, ci.name) }); }
+    it.push({ t: '计时赛 / 街头赛车', d: lv('race') + ' · 开车到起点按“使用”', r: '导航', on: () => setWp(venue('race')) }); for (const id of ['race2', 'race3', 'track']) { const q = venue(id); if (q) it.push({ t: id === 'track' ? '海滨赛车场（绕圈赛 / 计时单圈）' : q.name + '（' + TRACKS[id][0] + (id === 'race3' ? ' / 直路加速赛' : '') + '）', d: id === 'track' ? '东边海堤路过去 · ' + recLine('lap2') : recLine(id), r: '导航', on: () => setWp(q) }); } if (SKY.door) it.push({ t: '环球贸易广场 · 天际 100 观景台', d: '484 米全城最高 · 393 米看全城 · 门票 $200', r: '导航', on: () => setWp({ x: SKY.door.x, z: SKY.door.z + 1 }, '天际 100 观景台') }); it.push({ t: '启德机场（开客机）', d: '东南边海旁大路一直开过去 · 停机坪有客机', r: '导航', on: () => setWp({ x: 880, z: AP.az1 - 6 }, '启德机场') }); { const ci = City.ints.find(I => I.kind === 'casino'); if (ci) it.push({ t: '金龙娱乐场（老虎机 / 21 点 / 骰宝 / 轮盘）', d: '弥敦道上 · 走进去按“使用”', r: '导航', on: () => setWp({ x: ci.ox + ci.nx * 3, z: ci.oz + ci.nz * 3 }, ci.name) }); }
     it.push({ t: E.bounty ? '放弃悬赏 ' + E.bounty.name : '接悬赏', d: lv('bounty') + (E.bounty ? ' · 赏金 ' + money(E.bounty.reward) + ' · 还剩 ' + Math.ceil(E.bounty.t) + ' 秒' : ' · 打倒通缉犯不会惹警察'), r: E.bounty ? '放弃' : '接单', on: startBounty });
     crimeWork(it);
   } else if (tab === 'car') {
@@ -1542,7 +1565,7 @@ function openPhone() {
     if (!E.cars.length) it.push({ t: '车库还是空的', d: '去车行买的车可以改装、保存颜色；下面的免费车随叫随到', r: '导航', on: () => setWp(venue('dealer')) });
     for (const c of E.cars) { const wrecked = W.myCar && W.myCar.wreck && W.myCar.type === c.type, fee = 0;      /* 叫自己的车免费 */
       it.push({ t: CAR_TYPES[c.type].name, d: (wrecked ? '上一辆撞毁了，免费再送一辆 · ' : '') + '送到你身边的路边', r: '免费', off: !!P.car || !!P.plane,
-        on: () => { const rd = roadNear(P.x, P.z); if (!rd || Math.hypot(rd.x - P.x, rd.z - P.z) > 60) { toast('这里车开不进来'); return; } spawnMine(c.type, c.col, rd.x, rd.z, rd.h); closePanel(); toast('车到了，在路边（看导航）'); setWp({ x: rd.x, z: rd.z }, '你的' + CAR_TYPES[c.type].name); } }); }
+        on: () => { const rd = summonSpot(); if (!rd) { toast('这里车开不进来'); return; } spawnMine(c.type, c.col, rd.x, rd.z, rd.h); closePanel(); toast('车到了，在路边（看导航）'); setWp({ x: rd.x, z: rd.z }, '你的' + CAR_TYPES[c.type].name); } }); }
     it.push({ t: '修车房', d: '修车；喷漆可以消掉三星以内的通缉', r: '导航', on: () => setWp(venue('garage')) });
     it.push({ head: '免费叫车 · 任何车型（不算偷车，不会被通缉）' });
     CAR_TYPES.forEach((T, k) => it.push({ t: T.name, d: '最高 ' + T.top + ' km/h' + (T.cop ? ' · 开这辆不算偷警车' : ''), r: '叫车', off: !!P.car || !!P.plane, on: () => freeCar(k) }));
@@ -1792,8 +1815,8 @@ function carInertia(c, m) { return m * (c.T.len * c.T.len + c.T.w * c.T.w) / 12;
 // 车撞墙 / 撞树：同样按撞击点算，车角撞上去会被扭一下；返回撞击速度
 function wallImpulse(c, px, pz, nx, nz) {
   const rx = px - c.x, rz = pz - c.z, w = (c.spin || 0) + (c === P.car ? c.yr || 0 : 0), vx = c.vx + w * rz, vz = c.vz - w * rx, vn = vx * nx + vz * nz; if (vn >= 0) return 0;
-  const m = carMass(c), I = carInertia(c, m), k = rz * nx - rx * nz, j = -1.3 * vn / (1 / m + k * k / I), tx = -nz, tz = nx, vt = vx * tx + vz * tz, kt = rz * tx - rx * tz, jt = clamp(-vt / (1 / m + kt * kt / I), -0.5 * j, 0.5 * j);
-  c.vx += (nx * j + tx * jt) / m; c.vz += (nz * j + tz * jt) / m; c.spin = clamp((c.spin || 0) + (j * k + jt * kt) / I * clamp((-vn - 2.5) / 4, 0, 1), -4, 4); crashFx(c, null, px, pz, -vn); return -vn;
+  const me = c === P.car, m = carMass(c), I = carInertia(c, m), k = rz * nx - rx * nz, j = -(me ? 1.12 : 1.3) * vn / (1 / m + k * k / I), tx = -nz, tz = nx, vt = vx * tx + vz * tz, kt = rz * tx - rx * tz, jt = clamp(-vt / (1 / m + kt * kt / I), -(me ? 0.22 : 0.5) * j, (me ? 0.22 : 0.5) * j);
+  c.vx += (nx * j + tx * jt) / m; c.vz += (nz * j + tz * jt) / m; c.spin = clamp((c.spin || 0) + (j * k + jt * kt) / I * clamp((-vn - 2.5) / 4, 0, 1) * (me ? 0.45 : 1), -4, 4); crashFx(c, null, px, pz, -vn); return -vn;
 }
 // 撞击效果：火花、碎片、声音、镜头震动、车身凹陷
 function crashFx(A, B, px, pz, sev) {
@@ -3171,7 +3194,120 @@ function planeHud() { let h = $('fhud'); const p = P.plane; if (!p) { if (h) h.h
 function planeNear() { if (P.car || P.plane) return false; for (const p of PL.list) if (p.onG && Math.hypot(p.x - P.x, p.z - P.z) < 16) return true; return false; }
 function planeTip(s) { if (s || !planeNear()) return s; return (In.touch ? '点“上机”' : '按 F') + ' 上机开客机'; }
 function apMap(g) { const A = AP; g.fillStyle = '#2f6b34'; g.fillRect(A.L1.x0, A.L1.z0, A.L1.x1 - A.L1.x0, A.L1.z1 - A.L1.z0); g.fillRect(A.L2.x0, A.L2.z0, A.L2.x1 - A.L2.x0, A.L2.z1 - A.L2.z0); g.fillStyle = '#3a3f46'; g.fillRect(A.rx0, A.rwz - A.rwh, A.rx1 - A.rx0, A.rwh * 2); g.fillRect(A.rx0, A.tz - 11, 1500 - A.rx0, 22); g.fillRect(560, A.road - 6, A.L1.x1 - 590, 12); g.fillStyle = '#6a6e72'; g.fillRect(A.ax0, A.tz + 11, A.ax1 - A.ax0, A.az1 - A.tz - 11); g.fillStyle = '#9fb4c8'; g.fillRect(A.ax0 + 10, A.az1, A.ax1 - A.ax0 - 20, 48); }
-const DRV = { marks: null, mk: null, mkN: 0, MAX: 900, last: [null, null], smoke: [], fov: 0, camX: 0, wind: null };
+/* ---------- 无人驾驶：按 V（或者“自动”键）。有导航就沿马路开去目的地，没有就在城里兜风；会停红灯、让前车。一碰油门 / 方向就交回给你 ---------- */
+const AUTO = { k: 1.6 };
+function autoField(gx, gz) {      /* 从目的地那段路往回算：每个路口离目的地还有多远 */
+  const rd = roadNear(gx, gz); if (!rd) return null; const N = GRID + 1, id = (i, j) => j * N + i, D = new Float64Array(N * N).fill(1e12), done = new Uint8Array(N * N);
+  const hz = rd.h === Math.PI / 2, A = [rd.i, rd.j], B = hz ? [rd.i + 1, rd.j] : [rd.i, rd.j + 1], L = hz ? XS[B[0]] - XS[A[0]] : ZS[B[1]] - ZS[A[1]], sA = hz ? rd.cx - XS[A[0]] : rd.cz - ZS[A[1]];
+  D[id(A[0], A[1])] = sA; D[id(B[0], B[1])] = L - sA;
+  for (;;) { let u = -1, bd = 1e12; for (let k = 0; k < N * N; k++) if (!done[k] && D[k] < bd) { bd = D[k]; u = k; } if (u < 0) break; done[u] = 1; const i = u % N, j = (u / N) | 0;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (segOpen(i, j, di, dj)) { const v = id(i + di, j + dj), w = Math.abs(XS[i + di] - XS[i]) + Math.abs(ZS[j + dj] - ZS[j]); if (D[u] + w < D[v]) D[v] = D[u] + w; } }
+  return { D, hz, A, B, L, sA, x: rd.cx, z: rd.cz };
+}
+function autoGoalS(F, i, j, di, dj) {      /* 从 (i,j) 往 (di,dj) 那段路是不是目的地那段：是就回传要开多少米 */
+  if (F.hz && dj === 0) { if (di === 1 && i === F.A[0] && j === F.A[1]) return F.sA; if (di === -1 && i === F.B[0] && j === F.B[1]) return F.L - F.sA; }
+  if (!F.hz && di === 0) { if (dj === 1 && i === F.A[0] && j === F.A[1]) return F.sA; if (dj === -1 && i === F.B[0] && j === F.B[1]) return F.L - F.sA; }
+  return null;
+}
+function autoSetGoal(c) { const F = c.auto.F; c.auto.gs = null; if (!F) return; const g = autoGoalS(F, c.i, c.j, c.di, c.dj); if (g === null) return; const nh0 = c.di ? HX[c.i] : HZ[c.j], nh1 = c.di ? HX[c.i + c.di] : HZ[c.j + c.dj]; c.auto.gs = clamp(g, nh0 + 6, c.len - nh1 - 6); }
+function autoNext(c) {      /* 到路口：挑离目的地最近的方向 */
+  const F = c.auto.F, ni = c.i + c.di, nj = c.j + c.dj, N = GRID + 1; let best = null, bs = 1e15;
+  for (const [a, b] of [[c.di, c.dj], [c.dj, -c.di], [-c.dj, c.di]]) { if (!segOpen(ni, nj, a, b)) continue; const g = autoGoalS(F, ni, nj, a, b), L = Math.abs(XS[ni + a] - XS[ni]) + Math.abs(ZS[nj + b] - ZS[nj]), sc = g !== null ? g : L + F.D[(nj + b) * N + ni + a]; if (sc < bs) { bs = sc; best = [a, b]; } }
+  if (!best) best = [-c.di, -c.dj]; newRoute(c, ni, nj, best[0], best[1]); autoSetGoal(c);
+}
+function autoOn() {
+  const c = P.car; if (!c) { toast('要坐在车里才可以开无人驾驶'); return; } if (P.plane) return; if (E.sr || E.race) { toast('比赛中不可以用无人驾驶'); return; }
+  const rd = roadNear(c.x, c.z); if (!rd || Math.hypot(rd.x - c.x, rd.z - c.z) > 22) { toast('先开到马路上，再开无人驾驶'); return; }
+  const hz = rd.h === Math.PI / 2; let si = rd.i, sj = rd.j, di = 0, dj = 0; if (hz) { di = Math.sin(c.h) >= 0 ? 1 : -1; if (di < 0) si = rd.i + 1; } else { dj = Math.cos(c.h) >= 0 ? 1 : -1; if (dj < 0) sj = rd.j + 1; }
+  c.auto = { ai: { mode: 'auto' }, F: null, wp: null, jam: 0, t: 0 }; newRoute(c, si, sj, di, dj); autoPlan(c); autoBtn(true);
+  toast(E.wp ? '无人驾驶：去 ' + E.wp.name : '无人驾驶：在城里兜风（设导航就会开去那里）'); Snd.tone(880, 0.12, 0.12); setTimeout(() => Snd.tone(1175, 0.15, 0.12), 120);
+}
+function autoPlan(c) { const A = c.auto; A.wp = E.wp; A.F = E.wp ? autoField(E.wp.x, E.wp.z) : null; autoSetGoal(c); }
+function autoBtn(on) { const b = $('bAuto'); if (b) { b.innerHTML = on ? '停止<br>自动' : '自动<br>驾驶'; b.style.background = on ? '#3d8bff' : ''; } }
+function autoOff(msg) { const c = P.car; if (c && c.auto) { c.auto = null; c.brake = false; } autoBtn(false); if (msg) toast(msg); Snd.tone(660, 0.12, 0.1); }
+function autoToggle() { if (P.car && P.car.auto) autoOff('无人驾驶关了，你自己开'); else autoOn(); }
+// 每帧：沿用路上车流的开车方法算出油门和方向，再交给玩家那套车身物理
+function autoCtl(c, dt) {
+  const A = c.auto; if (E.wp && A.wp !== E.wp) autoPlan(c);      /* 导航到了 15 米内会自己清掉：照样开到路边停好 */ A.t += dt; const keep = c.ai; c.ai = A.ai; const q = aiCar(c, dt, true); c.ai = keep;
+  if (A.gs !== null && A.gs !== undefined) { const rem = A.gs - c.s; q.want = Math.min(q.want, Math.max(0, rem - 1.5) * 0.7); if (q.want < 0.5) { q.thr = q.vf > 0.5 ? -0.8 : 0; q.hand = q.vf < 0.6; } if (rem < 4 && Math.abs(q.vf) < 0.8) A.arrived = true; }
+  return q;
+}
+function autoAfter(c, r, q, dt) { const A = c.auto; if (!A) return;
+  if (A.arrived) { const nm = A.wp ? A.wp.name : '目的地'; if (E.wp === A.wp) E.wp = null; autoOff('到了：' + nm + '（无人驾驶结束）'); Snd.coin(); return; }
+  if (q.want > 2 && Math.abs(r.vf) < 0.3 && !(c.stuck > 0)) { A.jam += dt; if (A.jam > 2.5) { c.stuck = 1.3; A.jam = 0; A.stucks = (A.stucks || 0) + 1; } } else if (Math.abs(r.vf) > 3) { A.jam = 0; A.stucks = 0; }
+  if (A.stucks > 4) autoOff('前面过不去，无人驾驶停了'); }
+function autoJob(j) { const c = P.car; if (!c || !c.auto || !j.hidden) return; j.hidden = false; const w_ = c.auto.wp, d = w_ ? Math.round(Math.hypot(w_.x - c.x, w_.z - c.z)) : 0;
+  j.innerHTML = '🤖 无人驾驶中 · ' + (c.auto.F && c.auto.wp ? '去 <b>' + c.auto.wp.name + '</b> · 还有 ' + (d > 1000 ? (d / 1000).toFixed(1) + ' 公里' : d + ' 米') : '兜风') + ' · 按 V / 踩油门 / 打方向接手'; }
+
+/* ---------- 环球贸易广场（参考香港 ICC，484 米）+ 393 米“天际 100”观景台 ---------- */
+// 塔身：四方形，四个角向里凹（ICC 的凹槽），底部像裙摆一样向外撒开，越高越收窄；393 米一圈是观景台（玻璃换成框，里面有地板、天花、电梯核心、望远镜）
+function skyW(y) { const t = y - SKY.y0; return 23 + 5 * Math.exp(-t / 20) - t * 0.008; }
+function skyRing(y, cx, cz, w, c) { return [[w - c, w], [w, w - c], [w, -(w - c)], [w - c, -w], [-(w - c), -w], [-w, -(w - c)], [-w, w - c], [-(w - c), w]].map(p => [cx + p[0], y, cz + p[1]]); }
+function skyBuild(V, ax, az, bxx, bz, y0, H) {
+  const cx = (ax + bxx) / 2, cz = (az + bz) / 2, C = 3.8; Object.assign(SKY, { cx, cz, y0, H, deck: 393 });
+  const Q = (a, b, c, d, n, col, mat) => { for (const p of [a, b, c, a, c, d]) V.push(p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2], mat); };
+  const GL = [0.22, 0.38, 0.62], GN = [0.12, 0.2, 0.3], D0 = SKY.deck - 0.6, D1 = SKY.deck + 7.2;
+  const ys = []; for (let y = y0; y < y0 + 60; y += 5) ys.push(y); for (let y = y0 + 60; y < D0; y += 40) ys.push(y); ys.push(D0, D1); for (let y = D1 + 30; y < H - 30; y += 30) ys.push(y); ys.push(H - 30, H - 8);
+  const rings = ys.map(y => skyRing(y, cx, cz, skyW(y), C));
+  for (let k = 0; k < rings.length - 1; k++) { if (ys[k] === D0) continue; const A = rings[k], B = rings[k + 1];
+    for (let e = 0; e < 8; e++) { const p0 = A[e], p1 = A[(e + 1) % 8], q1 = B[(e + 1) % 8], q0 = B[e], dx = p1[0] - p0[0], dz = p1[2] - p0[2], l = Math.hypot(dx, dz), n = [-dz / l, 0.06, dx / l], notch = e % 2 === 0;
+      Q(p0, p1, q1, q0, n, notch ? GN : GL, notch ? 6.92 : 6.4 + (e >> 1) * 0.05);
+      if (notch) { const o = 0.06, mx = (p0[0] + p1[0]) / 2, mz = (p0[2] + p1[2]) / 2, mx2 = (q0[0] + q1[0]) / 2, mz2 = (q0[2] + q1[2]) / 2, ux = dx / l * 0.35, uz = dz / l * 0.35, nx = n[0] * o, nz = n[2] * o;      /* 凹槽里一条 LED 灯带（晚上亮） */
+        Q([mx - ux + nx, p0[1], mz - uz + nz], [mx + ux + nx, p0[1], mz + uz + nz], [mx2 + ux + nx, q0[1], mz2 + uz + nz], [mx2 - ux + nx, q0[1], mz2 - uz + nz], n, [0.55, 0.85, 1], 16.4); } } }
+  // 塔顶：斜切的皇冠
+  { const A = rings[rings.length - 1], top = skyRing(H, cx + 2, cz - 2, skyW(H) * 0.72, C * 0.7);
+    for (let e = 0; e < 8; e++) { const p0 = A[e], p1 = A[(e + 1) % 8], q1 = top[(e + 1) % 8], q0 = top[e], dx = p1[0] - p0[0], dz = p1[2] - p0[2], l = Math.hypot(dx, dz); Q(p0, p1, q1, q0, [-dz / l, 0.35, dx / l], GL, 6.6); }
+    for (let e = 0; e < 8; e++) Q([cx + 2, H, cz - 2], top[e], top[(e + 1) % 8], top[(e + 1) % 8], [0, 1, 0], [0.3, 0.32, 0.35], 9);
+    for (let e = 0; e < 8; e++) { const a = top[e], b = top[(e + 1) % 8]; box(V, Math.min(a[0], b[0]) - 0.2, H - 0.1, Math.min(a[2], b[2]) - 0.2, Math.max(a[0], b[0]) + 0.2, H + 0.4, Math.max(a[2], b[2]) + 0.2, [0.6, 0.9, 1], 16.6); } }
+  // 观景台：地板、天花、柱子、扶手、电梯核心、望远镜、天花灯带
+  { const r0 = skyRing(D0 + 0.6, cx, cz, skyW(D0) - 0.3, C), r1 = skyRing(D1, cx, cz, skyW(D1) - 0.3, C), FL = [0.32, 0.3, 0.29], CE = [0.82, 0.82, 0.8];
+    for (let e = 0; e < 8; e++) { Q([cx, D0 + 0.6, cz], r0[e], r0[(e + 1) % 8], r0[(e + 1) % 8], [0, 1, 0], FL, 9); Q([cx, D1 - 0.05, cz], r1[(e + 1) % 8], r1[e], r1[e], [0, -1, 0], CE, 9); }
+    const ro = skyRing(D0, cx, cz, skyW(D0), C), rt = skyRing(D1, cx, cz, skyW(D1), C);      /* 楼板外沿 */
+    for (let e = 0; e < 8; e++) { const p0 = ro[e], p1 = ro[(e + 1) % 8], dx = p1[0] - p0[0], dz = p1[2] - p0[2], l = Math.hypot(dx, dz), n = [-dz / l, 0, dx / l];
+      Q(p0, p1, [p1[0], p1[1] + 0.6, p1[2]], [p0[0], p0[1] + 0.6, p0[2]], n, [0.15, 0.16, 0.18], 9); const t0 = rt[e], t1 = rt[(e + 1) % 8]; Q([t0[0], t0[1] - 0.5, t0[2]], [t1[0], t1[1] - 0.5, t1[2]], t1, t0, n, [0.15, 0.16, 0.18], 9);
+      const nn = Math.max(1, Math.round(l / 6.5)); for (let k = 0; k <= nn; k++) { const x = p0[0] + dx * k / nn - n[0] * 0.25, z = p0[2] + dz * k / nn - n[2] * 0.25; box(V, x - 0.08, D0 + 0.6, z - 0.08, x + 0.08, D1, z + 0.08, [0.12, 0.13, 0.15], 9); }      /* 玻璃框（竖柱） */
+      if (e % 2 === 1) { const x0 = Math.min(p0[0], p1[0]) - n[0] * 0.9, x1 = Math.max(p0[0], p1[0]) - n[0] * 0.9, z0 = Math.min(p0[2], p1[2]) - n[2] * 0.9, z1 = Math.max(p0[2], p1[2]) - n[2] * 0.9; box(V, x0 - 0.04, D0 + 1.55, z0 - 0.04, x1 + 0.04, D0 + 1.65, z1 + 0.04, [0.75, 0.76, 0.78], 13);      /* 扶手 */
+        for (let k = 1; k < 4; k++) { const x = p0[0] + dx * k / 4 - n[0] * 1.6, z = p0[2] + dz * k / 4 - n[2] * 1.6; if (k === 2) { tube(V, x, D0 + 0.6, D0 + 1.7, z, 0.08, 0.08, 6, [0.2, 0.2, 0.22], 9); box(V, x - 0.12, D0 + 1.7, z - 0.12, x + 0.12, D0 + 1.95, z + 0.12, [0.15, 0.4, 0.75], 9); } else { const bx_ = x - n[0] * 3.2, bz_ = z - n[2] * 3.2, hx = Math.abs(n[2]) * 1.1 + Math.abs(n[0]) * 0.35, hz = Math.abs(n[0]) * 1.1 + Math.abs(n[2]) * 0.35; box(V, bx_ - hx, D0 + 0.6, bz_ - hz, bx_ + hx, D0 + 1.05, bz_ + hz, [0.55, 0.42, 0.3], 9); } } } }      /* 望远镜、长凳 */
+    for (let e = 1; e < 8; e += 2) { const a = r1[e], b = r1[(e + 1) % 8], m = 3; box(V, Math.min(a[0], b[0]) + (a[0] === b[0] ? -m : 0) - 0.2, D1 - 0.25, Math.min(a[2], b[2]) + (a[2] === b[2] ? -m : 0) - 0.2, Math.max(a[0], b[0]) + (a[0] === b[0] ? -m : 0) + 0.2, D1 - 0.1, Math.max(a[2], b[2]) + (a[2] === b[2] ? -m : 0) + 0.2, [1, 0.95, 0.85], 16.2); }
+    box(V, cx - 8, D0 + 0.6, cz - 8, cx + 8, D1, cz + 8, [0.2, 0.2, 0.22], 9); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const s of [-3, 3]) { const x = cx + dx * 8.05 + (dz ? s : 0), z = cz + dz * 8.05 + (dx ? s : 0); box(V, x - (dx ? 0.05 : 1.1), D0 + 0.6, z - (dz ? 0.05 : 1.1), x + (dx ? 0.05 : 1.1), D0 + 3.4, z + (dz ? 0.05 : 1.1), [0.7, 0.66, 0.55], 13); }      /* 电梯门 */
+  }
+}
+// ---------- 入口、电梯、观景模式 ----------
+const SKY_LM = [['维多利亚港', 0, 820, 0], ['中环 · 港岛', -260, 1460, 120], ['海港城', -484, 182], ['钟楼', -434, 502], ['天星码头', -531, 496], ['文化中心', -331, 472], ['太空馆', -220, 472], ['星光大道', 332, 548], ['九龙公园', -240, -57], ['半岛酒店', -142, 362], ['天文台', 95, -208], ['理工大学', 387, -338], ['红磡体育馆', 525, -380], ['重庆大厦', -24, 297], ['1881', -358, 375], ['金龙娱乐场', -47, 221], ['海滨赛车场', 1000, -560], ['启德机场', 1500, 130], ['西九艺术公园', -760, -300], ['M+ 美术馆', -715, -517], ['故宫文化博物馆', -856, -514], ['高铁站', -481, -291], ['邮轮码头', -484, 348], ['戏曲中心', -358, -333], ['狮子山', 0, -1300, 160]];
+function skyNear() { return SKY.door && !P.car && !P.plane && !SKY.on && Math.hypot(P.x - SKY.door.x, P.z - SKY.door.z) < 7.5; }
+function skyTip(s) { if (s || !skyNear()) return s; return (In.touch ? '点“上楼”' : '按 F') + ' 搭电梯上 393 米“天际 100”观景台（$200）'; }
+function skyUse() { if (!skyNear()) return false; if (W.heat > 0) { toast('有警察在找你，保安不让你进去'); return true; } if (!pay(200)) { toast('门票 $200，钱不够'); return true; } elog && elog('观景台门票', -200);
+  SKY.hp = W.hp; SKY.ride = 0.001; SKY.dir = 1; SKY.yaw = Math.atan2(0 - SKY.cx, 820 - SKY.cz); SKY.pitch = -0.18; SKY.zoom = 0; skyUI(true); Snd.tone(523, 0.12); return true; }
+function skyLeave() { if (SKY.ride > 0) return; SKY.ride = 0.001; SKY.dir = -1; }
+function skyStep(dt) { if (SKY.hp) W.hp = Math.max(W.hp, SKY.hp); W.heat = 0;
+  if (SKY.ride > 0) { SKY.ride += dt; const T = SKY.dir > 0 ? 6 : 4, f = clamp(SKY.ride / T, 0, 1), fl = Math.round(SKY.dir > 0 ? 1 + 99 * f * f * (3 - 2 * f) : 100 - 99 * f * f * (3 - 2 * f)), el = $('skyRide');
+    if (el) { el.hidden = false; el.innerHTML = '<div style="font-size:15px;opacity:.75">' + (SKY.dir > 0 ? '高速电梯 · 60 秒上 100 楼（游戏里 6 秒）' : '落楼中') + '</div><div style="font-size:72px;font-weight:800;letter-spacing:2px">' + fl + '<span style="font-size:22px"> 楼</span></div><div style="font-size:15px;opacity:.75">' + Math.round(fl * 3.93) + ' 米' + (SKY.dir > 0 && f > 0.4 && f < 0.8 ? ' · 耳朵有点塞' : '') + '</div>'; }
+    if (SKY.ride >= T) { SKY.ride = 0; if (el) el.hidden = true; if (SKY.dir > 0) { SKY.on = true; toast('欢迎来到天际 100 · 拖动看四周，望远镜可以放大'); Snd.coin(); } else { SKY.on = false; skyUI(false); P.x = SKY.door.x; P.z = SKY.door.z + 2.5; P.h = 0; toast('回到地面'); } }
+    if (SKY.dir > 0 || SKY.ride > 0) return; }
+  if (!SKY.on) return; const k = In.keys, t = dt * 1.1;
+  if (k.ArrowLeft || k.KeyA || SKY.hl) SKY.yaw -= t * 0.8; if (k.ArrowRight || k.KeyD || SKY.hr) SKY.yaw += t * 0.8; if (k.ArrowUp || k.KeyW) SKY.pitch += t * 0.6; if (k.ArrowDown || k.KeyS) SKY.pitch -= t * 0.6;
+  if (k.KeyE || k.Equal) SKY.zoom += dt * 0.6; if (k.KeyQ || k.Minus) SKY.zoom -= dt * 0.6; SKY.zoom = clamp(SKY.zoom, 0, 0.82); SKY.pitch = clamp(SKY.pitch, -1.25, 0.45);
+  const zs = $('skyZoom'); if (zs && document.activeElement !== zs) zs.value = Math.round(SKY.zoom * 100);
+}
+function skyCam() { if (!SKY.on) return; const D = SKY.deck + 0.6, fx = Math.sin(SKY.yaw), fz = Math.cos(SKY.yaw), w = skyW(SKY.deck), edge = Math.min(w / Math.max(Math.abs(fx), Math.abs(fz)), (2 * w - 3.8) / (Math.abs(fx) + Math.abs(fz))), r = edge - (SKY.zoom > 0.04 ? 0.02 : 1.3), cp = Math.cos(SKY.pitch);
+  Cam.x = SKY.cx + fx * r; Cam.z = SKY.cz + fz * r; Cam.y = D + 1.65; Cam.tx = Cam.x + fx * cp * 60; Cam.tz = Cam.z + fz * cp * 60; Cam.ty = Cam.y + Math.sin(SKY.pitch) * 60; Cam.lookOff = 0; skyLabels(); }
+function skyLabels() { const box_ = $('skyLab'); if (!box_) return; const asp = Rn.w / Rn.h, fov = 1.05 - SKY.zoom, VP = M4.mul(M4.persp(fov, asp, 0.4, 3200), M4.look([Cam.x, Cam.y, Cam.z], [Cam.tx, Cam.ty, Cam.tz], [0, 1, 0])), W_ = box_.clientWidth, H_ = box_.clientHeight; let html = '';
+  const fwx = Math.sin(SKY.yaw), fwz = Math.cos(SKY.yaw);
+  for (const [nm, x, z, hy] of SKY_LM) { const y = CURB + (hy || 30), v = [x, y, z, 1], c = [0, 1, 2, 3].map(i => VP[i] * v[0] + VP[4 + i] * v[1] + VP[8 + i] * v[2] + VP[12 + i]); if (c[3] <= 1) continue; const sx = (c[0] / c[3] * 0.5 + 0.5) * W_, sy = (0.5 - c[1] / c[3] * 0.5) * H_; if (sx < 20 || sx > W_ - 20 || sy < 50 || sy > H_ - 90) continue;
+    const d = Math.hypot(x - Cam.x, z - Cam.z); html += '<div class="skl" style="left:' + sx.toFixed(0) + 'px;top:' + sy.toFixed(0) + 'px"><b>' + nm + '</b><i>' + (d > 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d / 10) * 10 + ' m') + '</i></div>'; }
+  box_.innerHTML = html; const a = ((SKY.yaw % 6.2832) + 6.2832) % 6.2832, dirs = ['南 · 维港', '西南', '西 · 西九', '西北', '北 · 狮子山', '东北', '东 · 红磡 / 机场', '东南'], idx = Math.round(-a / (Math.PI / 4) + 8) % 8;
+  const hd = $('skyHead'); if (hd) hd.textContent = '面向 ' + dirs[(8 - Math.round(a / (Math.PI / 4))) % 8] + ' · 393 米 · ' + (SKY.zoom > 0.05 ? '望远镜 ×' + (Math.tan(0.525) / Math.tan((1.05 - SKY.zoom) / 2)).toFixed(1) : '肉眼'); }
+function skyUI(on) { let el = $('sky'); if (!el) { el = document.createElement('div'); el.id = 'sky'; el.innerHTML = '<div id="skyLab"></div><div id="skyTop"><b>天际 100 观景台</b><span id="skyHead"></span></div><div id="skyBar"><button id="skyL">◀</button><button id="skyR">▶</button><label>望远镜<input id="skyZoom" type="range" min="0" max="82" value="0"></label><button id="skyN">看夜景</button><button id="skyX">下楼</button></div><div id="skyRide" hidden></div>';
+    $('game').appendChild(el); let drag = null; el.addEventListener('pointerdown', e => { if (e.target.closest('#skyBar')) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const s = 0.0045 * (1.05 - SKY.zoom); SKY.yaw -= (e.clientX - drag.x) * s; SKY.pitch = clamp(SKY.pitch + (e.clientY - drag.y) * s, -1.25, 0.45); drag.x = e.clientX; drag.y = e.clientY; });
+    el.addEventListener('pointerup', () => { drag = null; }); el.addEventListener('pointercancel', () => { drag = null; }); el.addEventListener('wheel', e => { SKY.zoom = clamp(SKY.zoom - e.deltaY * 0.0012, 0, 0.82); e.preventDefault(); }, { passive: false });
+    const hold = (id, f) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); f(true); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => f(false)); };
+    hold('skyL', v => { SKY.hl = v; }); hold('skyR', v => { SKY.hr = v; }); $('skyZoom').addEventListener('input', e => { SKY.zoom = e.target.value / 100; });
+    $('skyN').addEventListener('click', () => { const night = W.time > 6.5 && W.time < 18.5; W.time = night ? 20.5 : 13; $('skyN').textContent = night ? '看日景' : '看夜景'; toast(night ? '天黑了：看看维港夜景' : '天亮了'); });
+    $('skyX').addEventListener('click', () => skyLeave()); }
+  el.hidden = !on; $('game').dataset.sky = on ? 1 : 0; if (!on) { SKY.hl = SKY.hr = false; $('skyRide').hidden = true; } }
+
+const DRV = { assist: 5, marks: null, mk: null, mkN: 0, MAX: 900, last: [null, null], smoke: [], fov: 0, camX: 0, wind: null };
 function playerCarStep(c, thr, steerIn, hand, dt) {
   // 两个轴的轮胎模型：前后轮各自算侧偏角和侧向力，力有上限（抓地极限），加速 / 刹车会把重量移到前后轮。
   // 这样正常开车是“有一点点滑、有重量”的感觉；过弯太快先是车头往外推（转向不足，好救），拉手刹才会甩尾
@@ -3195,7 +3331,9 @@ function playerCarStep(c, thr, steerIn, hand, dt) {
     const Nf = m * g * b / L - m * ax * 0.32 / L, Nr = m * g * a / L + m * ax * 0.32 / L, muR = (hand ? mu * 0.34 : c.drift && thr > 0.4 && !T.van && !T.bus ? mu * 0.9 : mu) * (c.slide ? 0.72 : 1), Fx = m * ax, Fxr = Fx > 0 ? Fx * 0.6 : Fx * 0.4, Fxf = Fx - Fxr;
     const capF = Math.sqrt(Math.max(0, (mu * Nf) ** 2 - Fxf * Fxf)), capR = Math.sqrt(Math.max(0, (muR * Nr) ** 2 - Fxr * Fxr));
     const Fyf = clamp(-Cf * af, -capF, capF), Fyr = clamp(-Cr * ar, -capR, capR), cd = Math.cos(del);
-    vl += ((Fyf * cd + Fyr) / m - vf * r) * h; r += ((a * Fyf * cd - b * Fyr) / Iz) * h; vf += (ax + vl * r) * h; r = clamp(r, -4, 4); c.h += r * h;
+    vl += ((Fyf * cd + Fyr) / m - vf * r) * h; r += ((a * Fyf * cd - b * Fyr) / Iz) * h; vf += (ax + vl * r) * h; r = clamp(r, -4, 4);
+    if (!hand && !c.slide && !T.bike && DRV.assist > 0) { const rmax = mu * g * 0.95 / Math.max(spd, 1), rT = clamp(vf * Math.tan(del) / L, -rmax, rmax); r += (rT - r) * (1 - Math.exp(-h * DRV.assist)); vl *= Math.exp(-h * 1.6); }      /* 稳定辅助（ESP）：车身不会左右摆，放开方向自己回正；拉手刹 / 漂移赛照样可以甩尾 */
+    c.h += r * h;
   }
   c.yr = r; c.af = af; c.ar = ar; const spd = Math.abs(vf);
   c.drift = spd > 6 && Math.abs(ar) > 0.2; const skid = (spd > 5 && (Math.abs(ar) > 0.16 || Math.abs(af) > 0.24)) || (thr < 0 && spd > 14) || (hand && spd > 6);
@@ -3241,8 +3379,8 @@ function driveStep(dt) {
 }
 // 开车时镜头：看车子真正前进的方向（漂移时在车头和滑行方向之间），越快转得越跟手；倒车超过一秒才转到车前
 function carCam(c, r, dt) {
-  const sp = Math.hypot(c.vx, c.vz); c.revT = r.vf < -2 ? (c.revT || 0) + dt : 0; let dir = c.h; if (sp > 3) dir = c.h + angDiff(Math.atan2(c.vx, c.vz), c.h) * 0.55; if (c.revT > 1) dir += Math.PI;
-  if (Cam.userT > 0) { Cam.userT -= dt; return; } if (sp > 1.5) Cam.yaw += angDiff(dir + Math.PI, Cam.yaw) * (1 - Math.exp(-dt * (2.2 + Math.min(sp, 30) * 0.07))); Cam.pitch = lerp(Cam.pitch, 0.2, 1 - Math.exp(-dt * 1.5));
+  const sp = Math.hypot(c.vx, c.vz); c.revT = r.vf < -2 ? (c.revT || 0) + dt : 0; let dir = c.h; if (sp > 3) dir = c.h + angDiff(Math.atan2(c.vx, c.vz), c.h) * 0.3 + clamp(c.yr || 0, -1, 1) * 0.1; if (c.revT > 1) dir += Math.PI;
+  if (Cam.userT > 0) { Cam.userT -= dt; return; } if (sp > 1.5) { const want = angDiff(dir + Math.PI, Cam.yaw) * (2.6 + Math.min(sp, 30) * 0.05); Cam.yv = lerp(Cam.yv || 0, want, 1 - Math.exp(-dt * 9)); Cam.yaw += Cam.yv * dt; } else Cam.yv = 0;      /* 镜头转动有惯性，不会一顿一顿 */ Cam.pitch = lerp(Cam.pitch, 0.2, 1 - Math.exp(-dt * 1.5));
 }
 function driveDraw(dyn, cam) {
   if (DRV.mk && DRV.mkN) dyn.push([{ vao: DRV.mk.vao, n: Math.min(DRV.mkN, DRV.MAX) * 12 }, IDENT, [1, 1, 1], 0, [0, 0, 0], 0, -100]);
@@ -3432,7 +3570,7 @@ function boot() {
     const t = 14 + R2() * (len - 28), x = onX ? (sd === 0 ? B.sx0 - 1.15 : B.sx1 + 1.15) : B.x0 + t, z = onX ? B.z0 + t : (sd === 2 ? B.sz0 - 1.15 : B.sz1 + 1.15); if (W.cars.some(o => Math.hypot(o.x - x, o.z - z) < 8)) continue; const q = R2(); spawnCar(q < 0.15 ? 1 : q < 0.3 ? 3 : q < 0.42 ? 2 : q < 0.6 ? 6 : q < 0.75 ? 7 : 0, x, z, onX ? 0 : Math.PI / 2, { mode: 'parked' }); }
   spawnCar(1, P.x + 8, ZS[12] + HZ[12] - 1.25, Math.PI / 2, { mode: 'parked' }).col = [0.55, 0.04, 0.04]; newJobPick();
   // 输入
-  addEventListener('keydown', e => { if (BM.open) { if (e.code === 'Escape' || e.code === 'KeyN') mapOpen(false); return; } if (e.code === 'Escape' || e.code === 'KeyP') { setPaused(!W.paused); return; } if (W.paused) return; In.keys[e.code] = true; if (e.code === 'KeyF' || e.code === 'KeyE') In.use = true; if (e.code === 'KeyQ') cycleWep(); if (e.code === 'KeyM') togglePhone(); if (e.code === 'KeyN') { mapOpen(!BM.open); return; } if (e.code === 'KeyH') surrender(); if (e.code === 'KeyR') radioNext(); if (/^Digit[1-5]$/.test(e.code)) cycleWep(+e.code[5] - 1); if (e.code === 'KeyJ') In.fire = true; if (e.code === 'KeyC') { Cam.userT = 0; if (P.plane) planeView(); } if (e.code === 'KeyG') planeGear(); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
+  addEventListener('keydown', e => { if (BM.open) { if (e.code === 'Escape' || e.code === 'KeyN') mapOpen(false); return; } if (e.code === 'Escape' || e.code === 'KeyP') { setPaused(!W.paused); return; } if (W.paused) return; In.keys[e.code] = true; if (e.code === 'KeyF' || e.code === 'KeyE') In.use = true; if (e.code === 'KeyQ') cycleWep(); if (e.code === 'KeyM') togglePhone(); if (e.code === 'KeyN') { mapOpen(!BM.open); return; } if (e.code === 'KeyH') surrender(); if (e.code === 'KeyR') radioNext(); if (/^Digit[1-5]$/.test(e.code)) cycleWep(+e.code[5] - 1); if (e.code === 'KeyJ') In.fire = true; if (e.code === 'KeyC') { Cam.userT = 0; if (P.plane) planeView(); } if (e.code === 'KeyG') planeGear(); if (e.code === 'KeyV' && !P.plane) autoToggle(); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
   addEventListener('keyup', e => { In.keys[e.code] = false; if (e.code === 'KeyJ') In.fire = false; }); addEventListener('blur', () => { In.keys = {}; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && !W.paused) setPaused(true); });
   const cv = $('cv'); document.addEventListener('mousemove', e => { if (document.pointerLockElement === cv) { In.mx -= e.movementX * 0.0028; In.my += e.movementY * 0.0022; } else if (In.drag) { In.mx -= e.movementX * 0.005; In.my += e.movementY * 0.004; } });
@@ -3456,10 +3594,12 @@ function boot() {
     const th = $('fthr'), bar = th.querySelector('i'); let tid = null; const tset = e => { const r = th.getBoundingClientRect(), v = clamp(1 - (e.clientY - r.top) / r.height, 0, 1); In.thrAbs = Math.round(v * 20) / 20; bar.style.height = (In.thrAbs * 100) + '%'; };      // 油门推杆：推上去就一直保持
     th.addEventListener('pointerdown', e => { tid = e.pointerId; try { th.setPointerCapture(tid); } catch (x) { } tset(e); e.preventDefault(); }); th.addEventListener('pointermove', e => { if (e.pointerId === tid) tset(e); }); th.addEventListener('pointerup', () => { tid = null; });
     $('bGear').onclick = planeGear; $('bFv').onclick = planeView; const fb = $('bFb'); fb.addEventListener('pointerdown', e => { In.fBrake = true; e.preventDefault(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) fb.addEventListener(ev, () => { In.fBrake = false; }); }
-  hold('bUse', () => { In.use = true; }); hold('bJump', () => { In.jump = true; In.keys.Space = !!P.car; }, () => { In.keys.Space = false; In.jump = false; }); hold('bBrake', () => { In.brake = true; }, () => { In.brake = false; }); hold('bCam', () => { Cam.dist = Cam.dist > 12 ? 5 : Cam.dist + 4; Cam.userT = 0; });
+  hold('bUse', () => { In.use = true; }); { const ba = $('bAuto'); if (ba) ba.addEventListener('pointerdown', e => { e.preventDefault(); autoToggle(); }); } hold('bJump', () => { In.jump = true; In.keys.Space = !!P.car; }, () => { In.keys.Space = false; In.jump = false; }); hold('bBrake', () => { In.brake = true; }, () => { In.brake = false; }); hold('bCam', () => { Cam.dist = Cam.dist > 12 ? 5 : Cam.dist + 4; Cam.userT = 0; });
   const setTouch = v => { if (In.touch !== v) { In.touch = v; $('game').dataset.touch = v ? 1 : 0; } }; if (matchMedia('(pointer: coarse)').matches) setTouch(true); addEventListener('touchstart', () => setTouch(true), { passive: true });
   for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false });
   const seg = (id, key, f) => { for (const b of $(id).children) b.onclick = () => { for (const o of $(id).children) o.setAttribute('aria-pressed', o === b); f(+b.dataset[key]); }; };
+  seg('aSeg', 'a', v => { DRV.assist = v; try { localStorage.setItem('harborcity.assist', v); } catch (e) { } toast(v > 6 ? '驾驶辅助：稳（最不容易失控）' : v > 0 ? '驾驶辅助：标准' : '驾驶辅助：关（车身会摆、会甩尾）'); });
+  try { const av = localStorage.getItem('harborcity.assist'); if (av !== null) { DRV.assist = +av; for (const o of $('aSeg').children) o.setAttribute('aria-pressed', o.dataset.a === av); } } catch (e) { }
   seg('qSeg', 'q', v => { Rn.q = v; Rn.auto = 1; Rn.lite = false; }); if (BOOT) { for (const o of $('qSeg').children) o.setAttribute('aria-pressed', o.dataset.q === '0'); $('err').hidden = false; $('err').textContent = '上次没有载入成功（多数是内存不够），这次自动改用「流畅」画质、路人和车少一点。玩得顺的话，可以在上面改回「标准」。'; } seg('tSeg', 't', v => { W.time = v; }); for (const b of $('wSeg').children) b.onclick = () => { for (const o of $('wSeg').children) o.setAttribute('aria-pressed', o === b); WX.mode = b.dataset.w; if (WX.mode !== 'auto') wxSet(WX.mode, true); else WX.next = 1; };
   $('go').onclick = () => { Snd.init(); if (Snd.ctx && Snd.ctx.state === 'suspended') Snd.ctx.resume(); if (!W.started) { W.started = true; Cam.yaw = 2.2; Cam.pitch = 0.22; toast('欢迎来到香港尖沙咀'); } W.paused = false; $('menu').hidden = true; };
   $('reset').onclick = () => { if (P.car) { P.car.ai = { mode: 'parked' }; P.car = null; } P.x = City.spawn[0]; P.z = City.spawn[1]; P.y = CURB; W.heat = 0; $('go').click(); };
