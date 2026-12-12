@@ -29,6 +29,14 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
 #game[data-touch="0"] #stick, #game[data-touch="0"] #pads { display: none; }
 /* 开车时的触控：左边拖动转向（像方向盘，放手回正），右边是油门、刹车两个大踏板 */
 #steer, #pedals { display: none; }
+#fzone, #fctl { display: none; } #game[data-fly="1"] #stick, #game[data-fly="1"] #steer, #game[data-fly="1"] #pedals, #game[data-fly="1"] #pads button:not(#bUse) { display: none !important; }
+#game[data-touch="1"][data-fly="1"] #fzone { display: block; position: absolute; left: 0; bottom: 0; width: 50%; height: 70%; touch-action: none; }
+#fzone .fk { position: absolute; left: max(40px, env(safe-area-inset-left, 0px)); bottom: calc(40px + env(safe-area-inset-bottom, 0px)); width: 170px; height: 170px; border-radius: 50%; background: rgba(0, 0, 0, .3); border: 2px solid var(--line); pointer-events: none; } #fzone .fk i { position: absolute; left: 50%; top: 50%; width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%; background: rgba(255, 255, 255, .6); }
+#fzone span { position: absolute; left: max(30px, env(safe-area-inset-left, 0px)); bottom: calc(222px + env(safe-area-inset-bottom, 0px)); font-size: 12px; color: rgba(255, 255, 255, .65); pointer-events: none; }
+#game[data-touch="1"][data-fly="1"] #fctl { display: flex; position: absolute; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); gap: 12px; align-items: flex-end; }
+#fthr { position: relative; width: 84px; height: 230px; border-radius: 18px; background: rgba(0, 0, 0, .35); border: 2px solid var(--line); touch-action: none; overflow: hidden; } #fthr i { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(#ffb648, #ff5a4d); } #fthr b { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font-size: 13px; color: #fff; }
+#fctl .fb { display: grid; gap: 10px; } #fctl .fb button { width: 84px; height: 60px; border-radius: 14px; }
+#game[data-fly="1"] #pads { bottom: calc(270px + env(safe-area-inset-bottom, 0px)); grid-template-columns: 84px; }
 #game[data-touch="1"][data-drive="1"] #speed { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); text-align: center; }      /* 车速表移到下面中间，不挡油门 */
 #game[data-touch="1"][data-drive="1"] #stick { display: none; }
 #game[data-touch="1"][data-drive="1"] #steer { display: block; position: absolute; left: 0; bottom: 0; width: 46%; height: 64%; touch-action: none; }
@@ -84,6 +92,8 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
   <div id="toast" class="hud"></div>
   <div id="stick"><i></i></div>
   <div id="steer"><div class="trk"><b>◀</b><b>▶</b><i></i></div><span>按住左边任何地方，左右拖 = 转向（放手回正）</span></div>
+  <div id="fzone"><div class="fk"><i></i></div><span>按住拖：上 = 机头向上，下 = 机头向下，左右 = 转弯</span></div>
+  <div id="fctl"><div id="fthr"><i></i><b>油门</b></div><div class="fb"><button id="bGear">起落架</button><button id="bFb">刹车</button><button id="bFv">视角</button></div></div>
   <div id="pedals"><button id="bRev">刹车<br><small>按住倒车</small></button><button id="bGas">油门</button></div>
   <div id="pads"><button id="bWep">武器</button><button id="bFire" class="fire">打</button><button id="bUse">上车</button><button id="bCam">视角</button><button id="bBrake">刹车</button><button id="bJump" class="act">跳</button></div>
   <div id="bigmap" hidden><canvas id="bmc"></canvas><div id="bmBar"><b style="color:#e6edf5">地图</b><span id="bmInfo"></span><button id="bmMe">回到我</button><button id="bmClr">清除导航</button><button id="bmX">关上</button></div></div>
@@ -182,9 +192,11 @@ function tube(out, cx, y0, y1, cz, r0, r1, seg, col, mat, cap) { for (let k = 0;
 
 /* 招牌图集：竖招牌 16 块、横招牌 16 块、一个钟面。字是常见的街铺行当，不是真实商号 */
 const SIGN_V = ['茶餐廳', '珠寶金行', '鐘錶', '藥房', '海鮮酒家', '押', '找換店', '燒臘飯店', '粥麵專家', '涼茶', '電器行', '洋服', '眼鏡', '冰室', '參茸海味', '麻雀耍樂'], SIGN_H = ['大排檔', '士多', '影音器材', '時裝', '皮具', '書局', '琴行', '餅家', '足浴', '酒樓', '手機配件', '相機', '玩具', '花店', '鮮果', '旅館'];
+const AP = { L1: { x0: 578, x1: 1150, z0: 60, z1: 440 }, L2: { x0: 1150, x1: 3350, z0: 70, z1: 190 }, rwz: 130, rwh: 23, rx0: 760, rx1: 3300, tz: 200, ax0: 640, ax1: 1120, az1: 330, stands: [700, 790, 880, 970, 1060], road: 420 };      // 启德机场
 const GRAND = { i: 7, j: 9, f: 0, Wr: 56, Dr: 50, CH: 9.2 };
-const TRK = { area: { x0: 590, x1: 1080, z0: -560, z1: -110 }, cz: -290, cw: 7, hw: 7,
-  ctrl: [[645, -480], [645, -380], [645, -290], [645, -190], [672, -140], [740, -128], [820, -150], [870, -200], [880, -270], [850, -320], [880, -372], [960, -362], [1030, -400], [1042, -480], [990, -535], [880, -522], [800, -470], [720, -528], [662, -528]] };
+const TRK = { area: { x0: 590, x1: 1520, z0: -1070, z1: -110 }, cz: -290, cw: 7, hw: 8.5,      /* 加大版：3.5 公里 */
+  ctrl: [[645, -820], [645, -700], [645, -580], [645, -460], [645, -360], [645, -290], [645, -200], [668, -140], [730, -122], [860, -124], [1000, -130], [1100, -150], [1160, -200], [1175, -270], [1150, -320], [1180, -370], [1260, -420], [1360, -450], [1430, -500], [1460, -580], [1440, -660], [1380, -700], [1330, -680], [1300, -620], [1240, -570], [1150, -560], [1060, -600], [990, -560], [920, -520], [860, -560], [840, -640], [880, -720], [960, -760], [1060, -800], [1180, -820], [1300, -850], [1380, -900], [1360, -980], [1260, -1010], [1100, -1000], [940, -990], [800, -960], [700, -920], [655, -880]],
+  stands: [[663, 673, -440, -340, 1], [663, 673, -640, -480, 1], [615, 630, -760, -560, -1], [880, 1040, -175, -160, 3], [940, 1240, -1062, -1047, 2], [1240, 1300, -540, -525, 3]] };      /* 看台 [x0,x1,z0,z1,朝向 1=东升高 -1=西升高 2=北升高 3=南升高] */
 const inTrackArea = (x, z) => x > TRK.area.x0 - 1 && x < TRK.area.x1 && z > TRK.area.z0 && z < TRK.area.z1;
 const onPaddock = (x, z) => (x > 598 && x < 638 && z > -345 && z < -235) || (x < 600 && Math.abs(z - TRK.cz) < TRK.cw);
 // 可以走进去的铺头：[类型, 街区 i, 街区 j, 朝哪边开门（0 西 1 东 2 北 3 南）, 名字, 招牌字]（全是虚构的店名）
@@ -403,9 +415,9 @@ const signUV = (vert, k) => vert ? [k * 128 / 2048, 0, (k + 1) * 128 / 2048, 512
   }
   // 四周的海堤和栏杆
   for (const [x0, z0, x1, z1] of [[-A, -A, A, -E], [-A, E, A, A], [-A, -E, -E, E], [E, -E, A, E]]) bx(x0, -3, z0, x1, CURB, z1, [0.55, 0.54, 0.52], 3);
-  const EX = City.ext = { x0: -905, x1: -A, z0: -A, z1: -214 }; buildTrack(V, addBox, mark);      // 东边填海的赛车场
-  for (const [x0, z0, x1, z1] of [[-A, A, A, A + 0.3], [-A - 0.3, EX.z1, -A, A], [A, -A, A + 0.3, TRK.cz - 9], [A, TRK.cz + 9, A + 0.3, A], [EX.x0 - 0.3, EX.z0, EX.x0, EX.z1], [EX.x0, EX.z1, EX.x1, EX.z1 + 0.3]]) bx(x0, CURB + 0.95, z0, x1, CURB + 1.05, z1, [0.5, 0.52, 0.54], 13);
-  for (let k = -A; k <= A; k += 3) for (const [x, z] of [[k, A + 0.15], [-A - 0.15, k], [A + 0.15, k]]) if (!(x < -A && z < EX.z1) && !(x > A && Math.abs(z - TRK.cz) < 9.5)) bx(x - 0.05, CURB, z - 0.05, x + 0.05, CURB + 1, z + 0.05, [0.4, 0.42, 0.44], 9);
+  const EX = City.ext = { x0: -905, x1: -A, z0: -A, z1: -214 }; buildTrack(V, addBox, mark); buildAirport(V, addBox, mark);      // 东边填海的赛车场、东南边的机场
+  for (const [x0, z0, x1, z1] of [[-A, A, A, A + 0.3], [-A - 0.3, EX.z1, -A, A], [A, -A, A + 0.3, TRK.cz - 9], [A, TRK.cz + 9, A + 0.3, AP.L1.z0], [A, AP.L1.z1, A + 0.3, A], [EX.x0 - 0.3, EX.z0, EX.x0, EX.z1], [EX.x0, EX.z1, EX.x1, EX.z1 + 0.3]]) bx(x0, CURB + 0.95, z0, x1, CURB + 1.05, z1, [0.5, 0.52, 0.54], 13);
+  for (let k = -A; k <= A; k += 3) for (const [x, z] of [[k, A + 0.15], [-A - 0.15, k], [A + 0.15, k]]) if (!(x < -A && z < EX.z1) && !(x > A && Math.abs(z - TRK.cz) < 9.5) && !(x > A && z > AP.L1.z0 && z < AP.L1.z1)) bx(x - 0.05, CURB, z - 0.05, x + 0.05, CURB + 1, z + 0.05, [0.4, 0.42, 0.44], 9);
   for (let k = EX.z0; k <= EX.z1; k += 3) bx(EX.x0 - 0.2, CURB, k - 0.05, EX.x0 - 0.1, CURB + 1, k + 0.05, [0.4, 0.42, 0.44], 9); for (let k = EX.x0; k <= EX.x1; k += 3) bx(k - 0.05, CURB, EX.z1 + 0.1, k + 0.05, CURB + 1, EX.z1 + 0.2, [0.4, 0.42, 0.44], 9);
   // 西九文化区：填海出来的一片地。大草坪和弯弯的步道，黑色横板一样的美术馆，金色的博物馆，海边的演出场地
   { bx(EX.x0, -3, EX.z0, EX.x1, CURB, EX.z1, [0.56, 0.55, 0.53], 3); const L = { x0: EX.x0 + 14, x1: EX.x1 - 14, z0: -440, z1: EX.z1 - 14 }; City.hills.push({ x0: L.x0, x1: L.x1, z0: L.z0, z1: L.z1, h: 4, m: 34, s: 1.7 }); lawn(L, 0);
@@ -418,7 +430,7 @@ const signUV = (vert, k) => vert ? [k * 128 / 2048, 0, (k + 1) * 128 / 2048, 512
     mark('西九艺术公园', -740, -330, -760, -260); mark('M+ 美术馆', -715, -452, -715, -517); mark('故宫文化博物馆', -812, -514, -856, -514); for (let k = 0; k < 6; k++) City.spots.push([lerp(EX.x0 + 20, EX.x1 - 20, R5()), lerp(-430, EX.z1 - 20, R5())]); }
   // 北面：接着九龙的陆地，远处是楼群和狮子山（走不过去，只是背景）
   { const R4 = rng(4477), zn = -A; bx(-1700, -3, zn - 1500, 1700, CURB - 0.02, zn, [0.33, 0.34, 0.33], 9); bx(-A, CURB, zn - 0.6, A, CURB + 2.4, zn, [0.5, 0.5, 0.48], 10);
-    for (let k = 0; k < 150; k++) { const x = -1300 + R4() * 2600, z = zn - 14 - R4() * R4() * 620, wd = 20 + R4() * 26, h = 30 + R4() * R4() * 150, gl = R4() < 0.3, c = gl ? GLASS[(R4() * GLASS.length) | 0] : WALL[(R4() * WALL.length) | 0]; bx(x, CURB, z - wd, x + wd, h, z, c, (gl ? 6 : 1) + R4() * 0.9, DK, 9); }
+    for (let k = 0; k < 150; k++) { const x = -1300 + R4() * 2600, z = zn - 14 - R4() * R4() * 620, wd = 20 + R4() * 26, h = 30 + R4() * R4() * 150, gl = R4() < 0.3, c = gl ? GLASS[(R4() * GLASS.length) | 0] : WALL[(R4() * WALL.length) | 0]; if (x + wd > TRK.area.x0 - 12 && x < TRK.area.x1 + 12 && z - wd < TRK.area.z1 && z > TRK.area.z0 - 12) continue; bx(x, CURB, z - wd, x + wd, h, z, c, (gl ? 6 : 1) + R4() * 0.9, DK, 9); }
     for (let k = 0; k < 8; k++) ball(V, -1500 + k * 420 + R4() * 150, -80, zn - 1250 - R4() * 200, 420 + R4() * 200, 300 + R4() * 160, 320, [0.09, 0.17, 0.1], 5, 0.25);
     ball(V, 260, 150, zn - 1300, 150, 190, 130, [0.2, 0.22, 0.18], 5, 0.4); ball(V, 380, 170, zn - 1310, 90, 110, 100, [0.2, 0.22, 0.18], 5, 0.45); }
   // 对岸：港岛的天际线。几栋一眼认得出的摩天楼、山坡上密密的住宅、海边的摩天轮和码头，夜里亮着霓虹；后面是太平山。走不过去，从海旁看过去就是它
@@ -456,7 +468,9 @@ function pushOut(o, r, tall) {
   let hit = false; const B = blockAt(o.x, o.z);
   if (B) for (const b of B.boxes) { if (b.down || (tall && b.h < tall)) continue; const nx = clamp(o.x, b.x0, b.x1), nz = clamp(o.z, b.z0, b.z1); let dx = o.x - nx, dz = o.z - nz; const d2 = dx * dx + dz * dz; if (d2 >= r * r) continue; hit = true; if (d2 > 1e-6) { const d = Math.sqrt(d2), k = (r - d) / d; o.x += dx * k; o.z += dz * k; o.nx = dx / d; o.nz = dz / d; } else { const l = o.x - b.x0, rr = b.x1 - o.x, t = o.z - b.z0, bb = b.z1 - o.z, m = Math.min(l, rr, t, bb); if (m === l) { o.x = b.x0 - r; o.nx = -1; o.nz = 0; } else if (m === rr) { o.x = b.x1 + r; o.nx = 1; o.nz = 0; } else if (m === t) { o.z = b.z0 - r; o.nx = 0; o.nz = -1; } else { o.z = b.z1 + r; o.nx = 0; o.nz = 1; } } }
   for (const t of City.trees) { const dx = o.x - t.x, dz = o.z - t.z; if (dx > 4 || dx < -4 || dz > 4 || dz < -4) continue; const d = Math.hypot(dx, dz), m = r + t.r; if (d < m && d > 1e-4) { o.x += dx / d * (m - d); o.z += dz / d * (m - d); o.nx = dx / d; o.nz = dz / d; hit = true; } }
-  const lim = HALF + 17.4 - r, EX = City.ext, TA = TRK.area; if (o.x > lim) { const band = Math.abs(o.z - TRK.cz) < TRK.cw + 2 - r, inA = o.z > TA.z0 + r && o.z < TA.z1 - r;      /* 东边：海堤路和赛车场可以去 */
+  const lim = HALF + 17.4 - r, EX = City.ext, TA = TRK.area; if (o.x > lim && o.z > AP.L1.z0 && o.z < AP.L1.z1) { const L1 = AP.L1, L2 = AP.L2;      /* 机场：填海地 + 跑道堤 */
+    if (o.x <= L1.x1) { if (o.z < L1.z0 + r) o.z = L1.z0 + r; if (o.z > L1.z1 - r) o.z = L1.z1 - r; } else if (o.z < L2.z0 + r || o.z > L2.z1 - r) { if (o.x < L1.x1 + 4) { o.x = L1.x1 - r; hit = true; } else { o.z = clamp(o.z, L2.z0 + r, L2.z1 - r); hit = true; } } if (o.x > L2.x1 - r) { o.x = L2.x1 - r; hit = true; } }
+  else if (o.x > lim) { const band = Math.abs(o.z - TRK.cz) < TRK.cw + 2 - r, inA = o.z > TA.z0 + r && o.z < TA.z1 - r;      /* 东边：海堤路和赛车场可以去 */
     if (band || (inA && o.x > TA.x0 + r)) { if (o.x > TA.x1 - r) { o.x = TA.x1 - r; hit = true; o.nx = -1; o.nz = 0; } if (o.x > TA.x0 + r) { if (o.z < TA.z0 + r) { o.z = TA.z0 + r; hit = true; o.nx = 0; o.nz = 1; } if (o.z > TA.z1 - r) { o.z = TA.z1 - r; hit = true; o.nx = 0; o.nz = -1; } } }
     else if (inA && o.x > (lim + TA.x0) / 2) { o.x = TA.x0 + r; hit = true; o.nx = 1; o.nz = 0; } else { if (o.x < TA.x0 && band === false && Math.abs(o.z - TRK.cz) < TRK.cw + 3) { o.z = TRK.cz + Math.sign(o.z - TRK.cz) * (TRK.cw + 2 - r); hit = true; } else { o.x = lim; hit = true; o.nx = -1; o.nz = 0; } } }
   if (o.x < -lim) { const zl = EX.z1 - 0.6 - r; if (o.z <= zl + 0.3) { if (o.z > zl) { o.z = zl; hit = true; o.nx = 0; o.nz = -1; } if (o.x < EX.x0 + 0.6 + r) { o.x = EX.x0 + 0.6 + r; hit = true; o.nx = 1; o.nz = 0; } } else { o.x = -lim; hit = true; o.nx = 1; o.nz = 0; } } if (o.x <= lim) { if (o.z > lim) { o.z = lim; hit = true; o.nx = 0; o.nz = -1; } if (o.z < -lim) { o.z = -lim; hit = true; o.nx = 0; o.nz = 1; } }
@@ -699,9 +713,21 @@ const CAR_TYPES = [
   { name: '超级跑车', len: 4.5, w: 2.0, body: 0.42, cab: [-1.3, 0.55], rake: [0.5, 0.55], ch: 0.36, top: 250, acc: 12, grip: 9.5, sup: 1 },
   { name: '电单车', len: 2.1, w: 0.8, body: 0, cab: [0, 0], rake: [0, 0], ch: 0, top: 165, acc: 9, grip: 8.5, bike: 1 },
   { name: '旅游巴士', len: 11.5, w: 2.5, body: 0.9, cab: [-5.6, 5.4], rake: [0.02, 0.06], ch: 1.95, top: 100, acc: 3.2, grip: 5.6, van: 1, coach: 1 },
+  /* ---- 新车型 ---- */
+  { name: '敞篷跑车', len: 4.35, w: 1.86, body: 0.5, cab: [-0.95, 0.75], rake: [0.5, 0.55], ch: 0.36, top: 220, acc: 9.5, grip: 8.8, open: 1, paints: [[0.9, 0.9, 0.92], [0.55, 0.04, 0.06], [0.05, 0.25, 0.6], [0.95, 0.7, 0.1]] },
+  { name: '肌肉车', len: 4.95, w: 1.96, body: 0.58, cab: [-1.65, 0.35], rake: [0.35, 0.45], ch: 0.45, top: 205, acc: 9.8, grip: 7.6, mus: 1, paints: [[0.95, 0.45, 0.05], [0.03, 0.03, 0.035], [0.1, 0.3, 0.75], [0.7, 0.05, 0.05], [0.25, 0.45, 0.2]] },
+  { name: '皮卡', len: 5.3, w: 1.96, body: 0.78, cab: [-0.45, 1.0], rake: [0.12, 0.3], ch: 0.78, top: 150, acc: 6, grip: 6.8, suv: 1, bed: 1 },
+  { name: '旅行车', len: 4.85, w: 1.84, body: 0.58, cab: [-2.15, 1.0], rake: [0.08, 0.4], ch: 0.52, top: 160, acc: 6.5, grip: 7.4, wag: 1 },
+  { name: '豪华越野', len: 5.0, w: 2.0, body: 0.8, cab: [-2.25, 1.0], rake: [0.1, 0.32], ch: 0.66, top: 190, acc: 7.8, grip: 7.2, suv: 1, lux: 1, wag: 1 },
+  { name: '电动超跑', len: 4.6, w: 2.04, body: 0.4, cab: [-1.2, 0.7], rake: [0.55, 0.6], ch: 0.34, top: 300, acc: 14, grip: 10, sup: 1, hyper: 1 },
+  { name: '救护车', len: 6.2, w: 2.1, body: 0.8, cab: [-2.92, 2.6], rake: [0.03, 0.12], ch: 1.5, top: 140, acc: 5.5, grip: 6.4, van: 1, amb: 1, paint: [0.95, 0.95, 0.93], roof: 1 },
+  { name: '消防车', len: 8.2, w: 2.4, body: 0.9, cab: [-3.9, 3.7], rake: [0.03, 0.08], ch: 1.55, top: 120, acc: 4.2, grip: 5.8, van: 1, fire: 1, paint: [0.78, 0.05, 0.04], roof: 1 },
+  { name: '雪糕车', len: 5.6, w: 2.0, body: 0.75, cab: [-2.6, 2.4], rake: [0.03, 0.12], ch: 1.4, top: 95, acc: 4, grip: 6, van: 1, ice: 1, paint: [0.98, 0.9, 0.8], roof: 1 },
+  { name: '大型电单车', len: 2.35, w: 0.85, body: 0, cab: [0, 0], rake: [0, 0], ch: 0, top: 230, acc: 11, grip: 9, bike: 1 },
+  { name: '老爷车', len: 4.5, w: 1.78, body: 0.7, cab: [-1.25, 0.45], rake: [0.22, 0.22], ch: 0.64, top: 120, acc: 4.8, grip: 6.4, paints: [[0.55, 0.75, 0.75], [0.85, 0.82, 0.72], [0.5, 0.08, 0.1], [0.12, 0.2, 0.15]] },
 ];
 // 路上车流的比例：[车型, 权重]
-const TRAFFIC = [[3, 18], [5, 9], [2, 9], [1, 4], [6, 12], [7, 11], [0, 16], [10, 8], [11, 6], [12, 5], [13, 2], [14, 7], [15, 4]];
+const TRAFFIC = [[3, 18], [5, 9], [2, 9], [1, 4], [6, 12], [7, 11], [0, 16], [10, 8], [11, 6], [12, 5], [13, 2], [14, 7], [15, 4], [16, 2], [17, 2], [18, 6], [19, 5], [20, 3], [21, 1], [22, 2], [23, 1], [24, 1], [25, 2], [26, 2]];
 function trafficType() { let n = 0; for (const t of TRAFFIC) n += t[1]; let q = R2() * n; for (const t of TRAFFIC) { q -= t[1]; if (q < 0) return t[0]; } return 0; }
 const PAINTS = [[0.5, 0.05, 0.05], [0.05, 0.12, 0.34], [0.78, 0.78, 0.8], [0.03, 0.03, 0.035], [0.38, 0.4, 0.43], [0.06, 0.24, 0.15], [0.62, 0.62, 0.6], [0.2, 0.22, 0.26], [0.75, 0.74, 0.7], [0.3, 0.08, 0.1]];
 function wheelSpec(T) { const hw = T.w / 2, hl = T.len / 2; if (T.bike) return { r: 0.31, w: 0.12, x: 0, zs: [0.72, -0.68], single: true }; return T.bus ? { r: 0.5, w: 0.3, x: hw - 0.01, zs: [hl - 2.3, -hl + 2.2] } : { r: T.van || T.suv ? 0.4 : T.len < 4 ? 0.31 : 0.34, w: 0.24, x: hw + 0.005, zs: [hl - 0.92 - (T.van ? 0.3 : 0), -hl + 0.95 + (T.van ? 0.5 : 0)] }; }
@@ -729,10 +755,10 @@ function carMesh(T, mode) {
     rings.push([[0, yb, z], [w * 0.8, yb, z], [w * 0.97, yb + 0.07, z], [w, lerp(yb, yt, 0.42), z], [w * 0.985, lerp(yb, yt, 0.75), z], [w * 0.93, yt - 0.035, z], [w * 0.72, yt, z], [0, yt + 0.012, z], [-w * 0.72, yt, z], [-w * 0.93, yt - 0.035, z], [-w * 0.985, lerp(yb, yt, 0.75), z], [-w, lerp(yb, yt, 0.42), z], [-w * 0.97, yb + 0.07, z], [-w * 0.8, yb, z]]); }
   loft(o, rings, (si, ri) => ri === 0 || ri === 13 || ri === 1 || ri === 12 ? [K, 9] : [WH, 0], [WH, 0]);
   // 车舱：从后挡根部升到车顶再从前挡落下。侧面和前后挡是玻璃，车顶和立柱是漆面
-  const cr = [], MS = 12, pil = T.taxi ? [SIL, 13] : [WH, 0], roofCol = T.taxi ? [SIL, 13] : T.van ? [[0.1, 0.4, 0.2], 9] : [WH, 0], bw = hw * 0.93, tw = hw * (T.van ? 0.9 : 0.74), hgt = k => Math.min(sm(0, T.rake[0], k / MS), sm(0, T.rake[1], 1 - k / MS));
+  const cr = [], MS = 12, pil = T.taxi ? [SIL, 13] : [WH, 0], roofCol = T.taxi ? [SIL, 13] : T.roof ? [WH, 0] : T.van ? [[0.1, 0.4, 0.2], 9] : [WH, 0], bw = hw * 0.93, tw = hw * (T.van ? 0.9 : 0.74), hgt = k => Math.min(sm(0, T.rake[0], k / MS), sm(0, T.rake[1], 1 - k / MS));
   for (let k = 0; k <= MS; k++) { const z = lerp(c0, c1, k / MS), hg = hgt(k), top = belt - 0.03 + T.ch * hg, wd = lerp(bw, tw, hg), yb = belt - 0.05; cr.push([[0, yb, z], [bw * 0.9, yb, z], [lerp(bw, wd, 0.5), lerp(yb, top, 0.55), z], [wd, lerp(yb, top, 0.9), z], [wd * 0.8, top, z], [0, top + 0.02 * hg, z], [-wd * 0.8, top, z], [-wd, lerp(yb, top, 0.9), z], [-lerp(bw, wd, 0.5), lerp(yb, top, 0.55), z], [-bw * 0.9, yb, z]]); }
   const flat = k => hgt(k) > 0.985;
-  loft(o, cr, (si, ri) => { if (ri === 0 || ri === 9) return null; const a = flat(si), b = flat(si + 1); if (ri >= 3 && ri <= 6) return a && b ? roofCol : [G, 12]; if (a !== b) return pil; if (a && b && (T.van ? si % 3 === 1 : si === Math.round(MS * 0.52))) return pil; return [G, 12]; }, null);
+  loft(o, cr, (si, ri) => { if (ri === 0 || ri === 9) return null; if (T.open && si < MS - 4) return null;      /* 敞篷：只留挡风玻璃 */ const a = flat(si), b = flat(si + 1); if (ri >= 3 && ri <= 6) return a && b ? roofCol : [G, 12]; if (a !== b) return pil; if (a && b && (T.van ? si % 3 === 1 : si === Math.round(MS * 0.52))) return pil; return [G, 12]; }, null);
   const wr = T.van || T.suv ? 0.4 : T.len < 4 ? 0.31 : 0.34; for (const sx of [-1, 1]) for (const z of [hl - 0.92 - (T.van ? 0.3 : 0), -hl + 0.95 + (T.van ? 0.5 : 0)]) { wheel(sx * (hw + 0.005), z, wr, 0.24, sx); const ax = sx * (hw - 0.012), Ra = wr + 0.075, AK = [0.012, 0.012, 0.014]; for (let k = 0; k < 12; k++) { const a0 = -0.3 + k / 12 * 3.74, a1 = -0.3 + (k + 1) / 12 * 3.74, P0 = [ax, wr + Math.sin(a0) * Ra, z + Math.cos(a0) * Ra], P1 = [ax, wr + Math.sin(a1) * Ra, z + Math.cos(a1) * Ra], Cn = [ax, wr, z]; for (const q of (sx < 0 ? [P0, P1, Cn] : [P0, Cn, P1])) o.push(q[0], q[1], q[2], sx, 0, 0, AK[0], AK[1], AK[2], 9); } }
   const ye = belt - 0.2 * (1 + T.body) - (T.van ? 0 : 0.17 * (0.5 + T.body)), fw = hw * 0.7;
   for (const sx of [-1, 1]) { box(o, sx * fw * 0.72 - 0.2, ye - 0.16, hl - 0.07, sx * fw * 0.72 + 0.2, ye - 0.04, hl - 0.005, [1, 0.95, 0.8], 7); box(o, sx * fw * 0.7 - 0.24, belt - 0.42 - 0.1 * T.body, -hl + 0.005, sx * fw * 0.7 + 0.24, belt - 0.3 - 0.1 * T.body, -hl + 0.06, [1, 0.08, 0.04], 7); }
@@ -761,7 +787,7 @@ function routeNext(c) { const ni = c.i + c.di, nj = c.j + c.dj, opts = []; for (
 // 车道上的目标点：沿当前路段走了 s 米时应该在哪。靠左行驶：车道在行进方向的左边
 function lanePoint(c, s) { const rx = -c.dj, rz = c.di; return [XS[c.i] + c.di * s - rx * c.lo, ZS[c.j] + c.dj * s - rz * c.lo]; }
 function randSeg() { for (let k = 0; k < 60; k++) { const horiz = R2() < 0.5, i = (R2() * (GRID + 1)) | 0, j = (R2() * (GRID + 1)) | 0, dir = R2() < 0.5 ? 1 : -1, di = horiz ? dir : 0, dj = horiz ? 0 : dir; if (segOpen(i, j, di, dj)) { const c = {}; newRoute(c, i, j, di, dj); return c; } } return null; }
-function spawnCar(type, x, z, h, ai) { const T = CAR_TYPES[type], c = { type, T, x, z, y: 0, h, vx: 0, vz: 0, steer: 0, ai: ai || null, col: T.truck ? [0.93, 0.93, 0.9] : T.lux ? [[0.03, 0.03, 0.035], [0.62, 0.62, 0.64], [0.12, 0.1, 0.09]][(R2() * 3) | 0] : T.sup ? [[0.85, 0.08, 0.04], [0.95, 0.72, 0.05], [0.95, 0.4, 0.05], [0.9, 0.9, 0.92]][(R2() * 4) | 0] : T.coach ? [[0.9, 0.9, 0.88], [0.15, 0.35, 0.65], [0.75, 0.12, 0.1]][(R2() * 3) | 0] : T.taxi ? [0.62, 0.04, 0.04] : T.cop ? [0.88, 0.88, 0.9] : T.van ? [0.86, 0.82, 0.62] : T.bus ? [[0.7, 0.06, 0.06], [0.85, 0.66, 0.1], [0.86, 0.86, 0.84]][(R2() * 3) | 0] : PAINTS[(R2() * PAINTS.length) | 0], off: T.len / 2 - T.w / 2, rad: T.w / 2 + 0.03, roll: 0, pitch: 0, brake: false, stuck: 0, i: 0, j: 0, di: 1, dj: 0, s: 0, hp: 100, dead: false }; W.cars.push(c); return c; }
+function spawnCar(type, x, z, h, ai) { const T = CAR_TYPES[type], c = { type, T, x, z, y: 0, h, vx: 0, vz: 0, steer: 0, ai: ai || null, col: T.paint ? T.paint.slice() : T.paints ? T.paints[(R2() * T.paints.length) | 0].slice() : T.truck ? [0.93, 0.93, 0.9] : T.lux ? [[0.03, 0.03, 0.035], [0.62, 0.62, 0.64], [0.12, 0.1, 0.09]][(R2() * 3) | 0] : T.sup ? [[0.85, 0.08, 0.04], [0.95, 0.72, 0.05], [0.95, 0.4, 0.05], [0.9, 0.9, 0.92]][(R2() * 4) | 0] : T.coach ? [[0.9, 0.9, 0.88], [0.15, 0.35, 0.65], [0.75, 0.12, 0.1]][(R2() * 3) | 0] : T.taxi ? [0.62, 0.04, 0.04] : T.cop ? [0.88, 0.88, 0.9] : T.van ? [0.86, 0.82, 0.62] : T.bus ? [[0.7, 0.06, 0.06], [0.85, 0.66, 0.1], [0.86, 0.86, 0.84]][(R2() * 3) | 0] : PAINTS[(R2() * PAINTS.length) | 0], off: T.len / 2 - T.w / 2, rad: T.w / 2 + 0.03, roll: 0, pitch: 0, brake: false, stuck: 0, i: 0, j: 0, di: 1, dj: 0, s: 0, hp: 100, dead: false }; W.cars.push(c); return c; }
 function spawnTraffic(far) {
   for (let k = 0; k < 30; k++) { const c = randSeg(); if (!c) return; if (c.len < 46) continue; const s = 18 + R2() * (c.len - 36), p = lanePoint(c, s), d = Math.hypot(p[0] - P.x, p[1] - P.z);
     if (d < (far ? 130 : 40) || d > 300 || W.cars.some(o => Math.hypot(o.x - p[0], o.z - p[1]) < 12)) continue; const t = trafficType(), car = spawnCar(t, p[0], p[1], Math.atan2(c.di, c.dj), { mode: 'drive' }); Object.assign(car, { i: c.i, j: c.j, di: c.di, dj: c.dj, lane: c.lane, lo: c.lo, len: c.len, fast: c.fast, s }); car.vx = c.di * 8; car.vz = c.dj * 8; return car; }
@@ -896,6 +922,7 @@ function load() { try { const d = JSON.parse(localStorage.getItem('harborcity.v1
 function newJobPick() { for (let k = 0; k < 50; k++) { const s = City.spots[(R2() * City.spots.length) | 0], d = Math.hypot(s[0] - P.x, s[1] - P.z); if (d > 90 && d < 330) { W.jobPick = { x: s[0], z: s[1] }; return; } } const s = City.spots[0]; W.jobPick = { x: s[0], z: s[1] }; }
 function startJob() { for (let k = 0; k < 80; k++) { const s = City.spots[(R2() * City.spots.length) | 0], d = Math.hypot(s[0] - P.x, s[1] - P.z); if (d > 280 && d < 760) { W.job = { x: s[0], z: s[1], dist: d, t: 22 + d / 9, pay: Math.round((60 + d * 0.5) * jobMul('deliv')) }; W.jobPick = null; toast('接到快递单：送到黄色光柱'); Snd.tone(660, 0.2); return; } } }
 function hud() {
+  planeHud();
   $('cash').textContent = '$' + W.cash.toLocaleString('en-US'); const h = Math.floor(W.time), m = Math.floor((W.time - h) * 60); $('clock').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + wxHud();
   { let nm = ''; const ci = colOf(P.x), cj = rowOf(P.z); for (const i of [ci, ci + 1]) if (Math.abs(P.x - XS[i]) < HX[i] + 2.5 && !City.cv[i][cj]) nm = ST_NS[i]; if (!nm) for (const j of [cj, cj + 1]) if (Math.abs(P.z - ZS[j]) < HZ[j] + 2.5 && !City.ch[j][ci]) nm = ST_EW[j]; $('street').textContent = nm; }
   const st = Math.floor(W.heat); $('stars').textContent = '★'.repeat(st) + (st ? '☆'.repeat(5 - st) : ''); $('tok').textContent = '信标 ' + Object.keys(W.got).length + ' / ' + W.tokens.length;
@@ -903,7 +930,7 @@ function hud() {
   { const w = WEPS[W.wep]; $('hpb').style.width = Math.max(0, W.hp) + '%'; $('hpb').style.background = W.hp < 30 ? '#ff5a4d' : '#4fd86a'; $('arb').style.width = W.armor + '%'; $('wep').textContent = w.name + (w.melee ? '' : ' · ' + W.ammo[w.id] + ' 发'); $('cross').hidden = !!P.car || w.melee; $('bFire').textContent = P.car ? '喇叭' : w.melee ? '打' : '开枪'; $('bWep').textContent = w.name; }
   const j = $('job'); if (W.rob) { j.hidden = false; j.innerHTML = '正在装钱 <b>' + Math.round(W.rob.t / W.rob.need * 100) + '%</b>' + (inHall() ? '' : ' · 回到营业厅里！'); } else if (W.loot > 0) { j.hidden = false; j.innerHTML = '赃款 <b>$' + W.loot.toLocaleString('en-US') + '</b> · 甩掉警察（通缉清零）才算到手'; } else if (W.job) { j.hidden = false; j.innerHTML = '快递：送到黄色光柱 · 还剩 <b>' + Math.max(0, Math.ceil(W.job.t)) + '</b> 秒 · <b>' + Math.round(Math.hypot(W.job.x - P.x, W.job.z - P.z)) + '</b> 米 · 酬劳 <b>$' + W.job.pay + '</b>'; } else j.hidden = true;
   const tip = $('tip'), c = P.car ? null : nearestCar(), nearPick = W.jobPick && Math.hypot(W.jobPick.x - P.x, W.jobPick.z - P.z) < 30; let s = ''; if (c) s = (In.touch ? '点“上车”' : '按 F') + ' 上车 · ' + c.T.name; else if (nearPick && !W.job) s = '走进蓝色光柱接快递单'; { const F = In.touch ? '点“上车”' : '按 F'; if (!P.car) { if (inHall() && !W.rob) s = W.robCd > 0 ? '金库刚被搬空，过一阵再来' : F + ' 抢银行（要先亮出武器）'; else if (Math.hypot(P.x - City.shop.x, P.z - City.shop.z) < 3) s = F + ' 进枪店'; else if (W.peds.some(p => p.hands > 0 && !p.role && !(p.dead > 0) && Math.hypot(p.x - P.x, p.z - P.z) < 2.6)) s = F + ' 让他把钱交出来'; } }
-  s = inTip(econTip(crimeTip(evTip(s)))); srJob(j); econJob(j); crimeJob(j); econHud(); crimeHud(); tip.hidden = !s; tip.textContent = s; $('bUse').textContent = inLab() || (P.car ? (/使用/.test(s) ? '使用' : '下车') : /使用/.test(s) ? '使用' : c ? '上车' : '使用'); $('game').dataset.drive = P.car ? 1 : 0; if (!P.car && (In.gas || In.rev || In.st)) { In.gas = In.rev = false; In.st = 0; } $('bJump').textContent = P.car ? '手刹' : '跳'; $('bBrake').textContent = P.car ? '刹车' : '跑';
+  s = planeTip(inTip(econTip(crimeTip(evTip(s))))); srJob(j); econJob(j); crimeJob(j); econHud(); crimeHud(); tip.hidden = !s; tip.textContent = s; $('bUse').textContent = P.plane ? '下机' : planeNear() ? '上机' : inLab() || (P.car ? (/使用/.test(s) ? '使用' : '下车') : /使用/.test(s) ? '使用' : c ? '上车' : '使用'); $('game').dataset.drive = P.car ? 1 : 0; if (!P.car && (In.gas || In.rev || In.st)) { In.gas = In.rev = false; In.st = 0; } $('bJump').textContent = P.car ? '手刹' : '跳'; $('bBrake').textContent = P.car ? '刹车' : '跑';
 }
 function drawMini() {
   const g = $('mini').getContext('2d'), S = 336, R = 230, k = S / (R * 2), px = P.car ? P.car.x : P.x, pz = P.car ? P.car.z : P.z; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 4, 0, 7); g.clip(); g.fillStyle = '#0e2a3a'; g.fillRect(0, 0, S, S);
@@ -926,8 +953,9 @@ function update(dt) {
   W.t += dt; if (!W.bootOk && W.t > 25) { W.bootOk = true; bootOk(); } W.time = (W.time + dt * 24 / 720 * (In.keys.KeyT ? 60 : 1)) % 24;
   const sinY = Math.sin(Cam.yaw), cosY = Math.cos(Cam.yaw); let mx = (In.keys.KeyD || In.keys.ArrowRight ? 1 : 0) - (In.keys.KeyA || In.keys.ArrowLeft ? 1 : 0) + In.sx, mz = (In.keys.KeyW || In.keys.ArrowUp ? 1 : 0) - (In.keys.KeyS || In.keys.ArrowDown ? 1 : 0) - In.sy; if (P.car) { mx += In.st || 0; mz += (In.gas ? 1 : 0) - (In.rev ? 1 : 0); } mx = clamp(mx, -1, 1); mz = clamp(mz, -1, 1);
   if (W.dying > 0) { W.dying -= dt; P.lie = Math.min(1, (P.lie || 0) + dt * 2); mx = mz = 0; In.use = In.fire = In.jump = false; $('fade').style.opacity = clamp(1.25 - W.dying / 1.6, 0, 1); if (W.dying <= 0) wasted(); } else { P.lie = 0; const fe = $('fade'); if (fe.style.opacity > 0) fe.style.opacity = Math.max(0, fe.style.opacity - dt * 1.5); }
-  if (In.use) { In.use = false; useKey(); } combatStep(dt);
-  if (P.car) {
+  if (P.plane) In.fire = false; if (In.use) { In.use = false; useKey(); } combatStep(dt);
+  if (P.plane) { planeStep(dt); }
+  else if (P.car) {
     const c = P.car, r = playerCarStep(c, mz, -mx, !!In.keys.Space || In.jump || In.brake && false, dt); if (In.brake) { const fx = Math.sin(c.h), fz = Math.cos(c.h), vf = c.vx * fx + c.vz * fz; c.vx -= fx * Math.sign(vf) * Math.min(Math.abs(vf), 24 * dt); c.vz -= fz * Math.sign(vf) * Math.min(Math.abs(vf), 24 * dt); c.brake = true; }
     P.x = c.x; P.z = c.z; P.y = c.y; Snd.engine(Math.abs(r.vf), c.thS || 0, c.T.top / 3.6, c.T); Snd.skid(r.skid); driveFx(c, r, dt); if (r.crash > 4) Snd.crash(Math.min(1, r.crash / 22));
     carCam(c, r, dt);
@@ -978,7 +1006,7 @@ function update(dt) {
   Cam.yaw += In.mx; Cam.pitch = clamp(Cam.pitch + In.my, P.car ? -0.1 : -0.55, 1.25); if (In.mx || In.my) Cam.userT = 2.5; In.mx = In.my = 0;
   const ty = P.y + (P.car ? 1.5 : 1.55); const sh = !P.car && !WEPS[W.wep].melee ? 0.6 : 0; Cam.sh = lerp(Cam.sh || 0, sh, 1 - Math.exp(-dt * 8)); Cam.tx = P.x + Math.cos(Cam.yaw) * Cam.sh; Cam.ty = lerp(Cam.ty, ty + Cam.sh * 0.35, 1 - Math.exp(-dt * 10)); Cam.tz = P.z - Math.sin(Cam.yaw) * Cam.sh; const cp = Math.cos(Cam.pitch), dxn = Math.sin(Cam.yaw) * cp, dyn = Math.sin(Cam.pitch), dzn = Math.cos(Cam.yaw) * cp; let dist = Cam.dist + DRV.camX;
   for (let s = 1; s <= 10; s++) { const d = Cam.dist * s / 10, x = Cam.tx + dxn * d, z = Cam.tz + dzn * d, y = Cam.ty + dyn * d, B = blockAt(x, z); if (B && B.boxes.some(b => !b.down && x > b.x0 - 0.5 && x < b.x1 + 0.5 && z > b.z0 - 0.5 && z < b.z1 + 0.5 && y < b.h + 0.5)) { dist = Math.max(1.2, d - Cam.dist / 10); break; } }
-  Cam.cur = lerp(Cam.cur || dist, dist, 1 - Math.exp(-dt * (dist < (Cam.cur || 99) ? 30 : 4))); Cam.x = Cam.tx + dxn * Cam.cur; Cam.y = Math.max(Cam.ty + dyn * Cam.cur, groundY(Cam.x, Cam.z) + 0.4); Cam.z = Cam.tz + dzn * Cam.cur; inCam(dt);
+  Cam.cur = lerp(Cam.cur || dist, dist, 1 - Math.exp(-dt * (dist < (Cam.cur || 99) ? 30 : 4))); Cam.x = Cam.tx + dxn * Cam.cur; Cam.y = Math.max(Cam.ty + dyn * Cam.cur, groundY(Cam.x, Cam.z) + 0.4); Cam.z = Cam.tz + dzn * Cam.cur; inCam(dt); planeCam(dt);
 }
 function busted() { const st = Math.floor(W.heat), fine = Math.min(W.cash, Math.round((200 + st * 250 + W.cash * 0.25) * (CR.surr ? 0.6 : 1))), lost = W.loot; if (fine) elog('被捕罚款', -fine); econAbort(); W.cash -= fine; W.loot = 0; calm(); toast((CR.surr ? '投降 · ' : '') + (lost ? '被捕 · 赃款 $' + lost.toLocaleString('en-US') + ' 被没收，罚款 $' + fine : '被警察拦下，罚款 $' + fine)); save(); }
 /* ---------- 5b · 武器、血量、警察、银行、路人的反应 ---------- */
@@ -1091,7 +1119,7 @@ const SHOP = [['手枪子弹 ×24', 150, () => { W.ammo.pistol += 24; }], ['冲�
 function openShop() { W.shopOpen = true; In.fire = false; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } const L = $('shopList'); L.textContent = ''; for (const it of SHOP) { if (it[3] && !it[3]()) continue; const b = document.createElement('button'); b.textContent = it[0] + ' · $' + it[1]; b.disabled = W.cash < it[1]; b.onclick = () => { if (W.cash < it[1]) return; W.cash -= it[1]; it[2](); Snd.coin(); save(); hud(); openShop(); }; L.appendChild(b); } $('shopCash').textContent = '现金 $' + W.cash.toLocaleString('en-US'); $('shop').hidden = false; }
 function closeShop() { W.shopOpen = false; $('shop').hidden = true; }
 function mug(p) { p.hands = 0; p.panic = 9; const n = 30 + ((R2() * 20) | 0) * 10; W.drops.push({ x: p.x + Math.sin(p.h) * 0.6, z: p.z + Math.cos(p.h) * 0.6, k: 'cash', n, t: 45 }); addHeat(0.5, '打劫'); toast('对方把钱包丢在地上跑了'); }
-function useKey() { if (W.ca) return; if (inUse()) return; if (evUse()) return; if (crimeUse()) return; if (econUse()) return; if (!P.car) { if (inHall() && !W.rob) { startRob(); return; } if (Math.hypot(P.x - City.shop.x, P.z - City.shop.z) < 3) { openShop(); return; } const m = W.peds.find(p => p.hands > 0 && !p.role && !(p.dead > 0) && Math.hypot(p.x - P.x, p.z - P.z) < 2.6); if (m) { mug(m); return; } } carUse(); }
+function useKey() { if (W.ca) return; if (P.plane) { planeExit(); return; } if (planeBoard()) return; if (inUse()) return; if (evUse()) return; if (crimeUse()) return; if (econUse()) return; if (!P.car) { if (inHall() && !W.rob) { startRob(); return; } if (Math.hypot(P.x - City.shop.x, P.z - City.shop.z) < 3) { openShop(); return; } const m = W.peds.find(p => p.hands > 0 && !p.role && !(p.dead > 0) && Math.hypot(p.x - P.x, p.z - P.z) < 2.6); if (m) { mug(m); return; } } carUse(); }
 // 每帧：出手、威吓、掉落物、回血、特效计时
 function combatStep(dt) {
   if (W.atkT > 0) W.atkT -= dt; if (W.swing > 0) W.swing -= dt; if (W.aimT > 0) W.aimT -= dt; if (W.hurtT > 0) W.hurtT -= dt; if (W.safeT > 0) W.safeT -= dt;
@@ -1201,12 +1229,12 @@ function render() {
       if (p.bag === 3) put(Rn.cube, M4.trs(bx_, by, bz, 0, a * 0.5, 0, 0.06, 0.34, 0.26), p.bagC);
       else if (p.bag === 4) put(Rn.cube, M4.trs(bx_, by - 0.08, bz, 0, a * 0.5, 0, 0.09, 0.3, 0.42), p.bagC);
       else { const C3 = [[0.75, 0.1, 0.1], [0.92, 0.92, 0.9], [0.12, 0.2, 0.55]]; for (let k = 0; k < 3; k++) put(Rn.cube, M4.trs(bx_ - 0.05, by - 0.1 - k * 0.13, bz, 0, a * 0.5, 0, 0.2, 0.13, 0.36), C3[k]); } } };
-  if (!P.car) { const LK = lookPed(); person(Object.assign(LK, { _st: P, x: P.x, y: P.y, z: P.z, h: P.h, phase: P.phase, sp: P.sp / 4.2, fall: 0, flee: 0, aim: !WEPS[W.wep].melee && (W.aimT > 0 || In.fire) ? (W.wep >= 3 ? 2 : 1) : 0, aimE: (0.16 - Cam.pitch) * 0.9, swing: W.swing, held: W.wep, lie: P.lie, fh: P.fh, combo: W.combo || 0, air: !P.onGround && P.y - groundY(P.x, P.z) > 0.15, sink: W.ca ? W.ca.sink || 0 : 0 }), LK.shirt, LK.pants, [0.86, 0.68, 0.55]); }
+  if (!P.car && !P.plane) { const LK = lookPed(); person(Object.assign(LK, { _st: P, x: P.x, y: P.y, z: P.z, h: P.h, phase: P.phase, sp: P.sp / 4.2, fall: 0, flee: 0, aim: !WEPS[W.wep].melee && (W.aimT > 0 || In.fire) ? (W.wep >= 3 ? 2 : 1) : 0, aimE: (0.16 - Cam.pitch) * 0.9, swing: W.swing, held: W.wep, lie: P.lie, fh: P.fh, combo: W.combo || 0, air: !P.onGround && P.y - groundY(P.x, P.z) > 0.15, sink: W.ca ? W.ca.sink || 0 : 0 }), LK.shirt, LK.pants, [0.86, 0.68, 0.55]); }
   for (const p of W.peds) if (Math.hypot(p.x - cam[0], p.z - cam[2]) < 150) person(p, p.shirt, p.pants, p.skin);
   const beam = (x, z, col, hgt, w) => { dyn.push([Rn.cube, M4.trs(x, hgt / 2, z, W.t, 0, 0, w || 1.4, hgt, w || 1.4), [col[0] * 0.5, col[1] * 0.5, col[2] * 0.5], 0, [1, 1, 0], 7, -100]); };
   if (W.job) beam(W.job.x, W.job.z, [1, 0.7, 0.2], 60); else if (W.jobPick) beam(W.jobPick.x, W.jobPick.z, [0.2, 0.6, 1], 40);
   for (const t of W.tokens) if (!W.got[t.id] && Math.hypot(t.x - cam[0], t.z - cam[2]) < 220) dyn.push([Rn.cube, M4.trs(t.x, t.y + 1.2 + Math.sin(W.t * 2 + t.id) * 0.15, t.z, W.t * 1.5, 0.6, 0.6, 0.5, 0.5, 0.5), [0.6, 0.45, 0.1], 0, [1, 1, 0], 7, -100]);
-  beam(City.shop.x, City.shop.z, [1, 0.3, 0.2], 5); econDraw(beam, cam); crimeDraw(dyn, beam, cam, night); inDraw(dyn, cam); srDraw(dyn, beam); wxDraw(dyn, cam, night); driveDraw(dyn, cam); routeDraw(dyn); evDraw(dyn);
+  beam(City.shop.x, City.shop.z, [1, 0.3, 0.2], 5); econDraw(beam, cam); crimeDraw(dyn, beam, cam, night); inDraw(dyn, cam); srDraw(dyn, beam); wxDraw(dyn, cam, night); planeDraw(dyn, cam, night); driveDraw(dyn, cam); routeDraw(dyn); evDraw(dyn);
   for (const o of W.drops) dyn.push([Rn.cube, M4.trs(o.x, groundY(o.x, o.z) + 0.45 + Math.sin(W.t * 3 + o.x) * 0.08, o.z, W.t * 2, 0, 0, o.k === 'cash' ? 0.34 : 0.3, 0.2, 0.2), o.k === 'cash' ? [0.04, 0.2, 0.06] : [0.2, 0.16, 0.06], 0, [1, 1, 0], 7, -100]);      // 掉在地上的钱和弹药
   for (const f of W.sfx) { if (f.k === 0) { const head = Math.min(f.l, f.age * 280), tail = Math.max(0, head - 5.5), len = head - tail; if (len < 0.05) continue; const ux = (f.b[0] - f.a[0]) / f.l, uy = (f.b[1] - f.a[1]) / f.l, uz = (f.b[2] - f.a[2]) / f.l, m = (head + tail) / 2, tx = f.a[0] + ux * m, ty = f.a[1] + uy * m, tz = f.a[2] + uz * m, tw = Math.max(0.012, Math.hypot(tx - Cam.x, ty - Cam.y, tz - Cam.z) * 0.0017); dyn.push([Rn.cube, M4.trs(tx, ty, tz, Math.atan2(ux, uz), -Math.asin(uy), 0, tw, tw, len), f.col, 0, [1, 1, 0], 7, -100]); }
     else if (f.k === 1) { dyn.push([Rn.ball, M4.trs(f.a[0], f.a[1], f.a[2], 0, 0, 0, f.s, f.s, f.s), f.col, 0, [1, 1, 0], 7, -100]); for (let q = 0; q < 2; q++) dyn.push([Rn.cube, M4.trs(f.a[0], f.a[1], f.a[2], f.r + q * 1.57, f.r * 2 + q, 0, f.s * 0.2, f.s * 0.2, f.s * 2.6), f.col, 0, [1, 1, 0], 7, -100]); }
@@ -1250,7 +1278,7 @@ const PROPS = [
   { id: 'park', name: '停车场', price: 65000, inc: 7000 }, { id: 'club', name: '夜总会', price: 110000, inc: 12000 },
   { id: 'home', name: '海景豪宅', price: 180000, inc: 0 }];
 const LVMUL = [0, 1, 1.6, 2.3];
-const DEALS = [[14, 5000], [7, 6000], [0, 9000], [10, 11000], [2, 12000], [3, 14000], [11, 15000], [6, 16000], [12, 38000], [1, 48000], [13, 95000]];          // [车型, 价钱]
+const DEALS = [[14, 5000], [7, 6000], [0, 9000], [10, 11000], [2, 12000], [19, 13000], [3, 14000], [11, 15000], [6, 16000], [18, 17000], [26, 22000], [25, 30000], [12, 38000], [17, 42000], [1, 48000], [16, 52000], [20, 60000], [13, 95000], [21, 150000]];          // [车型, 价钱]
 const money = n => '$' + Math.round(n).toLocaleString('en-US');
 const lvOf = k => Math.min(5, 1 + Math.floor(E.rep[k] / 4)), jobMul = k => 1 + 0.15 * (lvOf(k) - 1);
 const propOf = id => PROPS.find(p => p.id === id), owned = id => (E.props[id] | 0) > 0, homeOwned = () => owned('home');
@@ -1276,7 +1304,7 @@ function econInit() {
   for (let k = 0; k < 5; k++) pick('atm' + k, 'atm', '提款机', null, 80);
   for (let k = 0; k < 3; k++) pick('store' + k, 'store', '便利店', null, 90);
   pick('dealer', 'dealer', '车行', null, 100); pick('garage', 'garage', '修车房', null, 100); pick('race', 'race', '赛车起点', null, 100);
-  E.venues = E.venues.filter(v => v.kind !== 'atm' && v.kind !== 'store'); crimeInit(used); inInit(); modInit(); wxInit(); raceVenuesInit();      // 提款机、便利店换成有模型的（加上金铺、找换店），老的随机点只是为了让其他地点的位置不变
+  E.venues = E.venues.filter(v => v.kind !== 'atm' && v.kind !== 'store'); crimeInit(used); inInit(); modInit(); wxInit(); raceVenuesInit(); planeInit();      // 提款机、便利店换成有模型的（加上金铺、找换店），老的随机点只是为了让其他地点的位置不变
   W.cash = Math.max(W.cash, 300);
 }
 function econSave() { return { bank: E.bank, day: E.day, props: E.props, cars: E.cars, rep: E.rep, log: E.log, earn: E.earn, rec: E.rec, cas: E.cas }; }
@@ -1460,6 +1488,11 @@ function openProp(v) {
   }
   openPanel(p.name + (l ? ' · ' + l + ' 级 · 你的物业' : ''), cashLine() + (l ? '' : '<br>付款时先用现金，不够的从银行扣。'), it, { v, re: () => openProp(v) });
 }
+function freeCar(k) { const rd = roadNear(P.x, P.z); if (!rd || Math.hypot(rd.x - P.x, rd.z - P.z) > 60) { toast('这里车开不进来，走到马路旁边再叫'); return; }
+  if (W.freeCar && W.freeCar !== P.car) { const i = W.cars.indexOf(W.freeCar); if (i >= 0) W.cars.splice(i, 1); }      /* 上一辆免费车收走，免得满街都是 */
+  for (let i = W.cars.length - 1; i >= 0; i--) { const q = W.cars[i]; if (q !== P.car && !q.owned && !q.keep && Math.hypot(q.x - rd.x, q.z - rd.z) < 7) W.cars.splice(i, 1); }      /* 清走挡位的车 */
+  const c = spawnCar(k, rd.x, rd.z, rd.h, { mode: 'parked' }); c.keep = true; c.duty = true; c.free = true; W.freeCar = c;
+  closePanel(); setWp({ x: rd.x, z: rd.z }, '叫来的' + CAR_TYPES[k].name); toast(CAR_TYPES[k].name + ' 到了，就在路边'); Snd.coin(); }
 function spawnMine(type, col, x, z, h) { if (W.myCar && W.myCar !== P.car) { const i = W.cars.indexOf(W.myCar); if (i >= 0) W.cars.splice(i, 1); } const c = spawnCar(type, x, z, h, { mode: 'parked' }); c.col = col.slice(); c.owned = true; W.myCar = c; const e_ = E.cars.find(q => q.type === type); if (e_ && e_.mods) applyMods(c, e_.mods); return c; }
 function openDealer(v) {
   const it = [{ head: '新车' }];
@@ -1501,15 +1534,18 @@ function openPhone() {
     const lv = k => '等级 ' + lvOf(k) + ' · 已完成 ' + E.rep[k] + ' · 酬劳 ×' + jobMul(k).toFixed(2);
     it.push({ t: '快递', d: lv('deliv') + (W.job ? ' · 送货中' : ''), r: W.job ? '' : '导航', on: W.job ? null : () => { if (W.jobPick) setWp(W.jobPick, '快递接单点'); } });
     it.push({ t: '的士', d: lv('taxi') + ' · 开一辆红色的士就会有客人', r: P.car && P.car.T.taxi ? '开工中' : '' });
-    it.push({ t: '计时赛 / 街头赛车', d: lv('race') + ' · 开车到起点按“使用”', r: '导航', on: () => setWp(venue('race')) }); for (const id of ['race2', 'race3', 'track']) { const q = venue(id); if (q) it.push({ t: id === 'track' ? '海滨赛车场（绕圈赛 / 计时单圈）' : q.name + '（' + TRACKS[id][0] + (id === 'race3' ? ' / 直路加速赛' : '') + '）', d: id === 'track' ? '东边海堤路过去 · ' + recLine('lap') : recLine(id), r: '导航', on: () => setWp(q) }); } { const ci = City.ints.find(I => I.kind === 'casino'); if (ci) it.push({ t: '金龙娱乐场（老虎机 / 21 点 / 骰宝 / 轮盘）', d: '弥敦道上 · 走进去按“使用”', r: '导航', on: () => setWp({ x: ci.ox + ci.nx * 3, z: ci.oz + ci.nz * 3 }, ci.name) }); }
+    it.push({ t: '计时赛 / 街头赛车', d: lv('race') + ' · 开车到起点按“使用”', r: '导航', on: () => setWp(venue('race')) }); for (const id of ['race2', 'race3', 'track']) { const q = venue(id); if (q) it.push({ t: id === 'track' ? '海滨赛车场（绕圈赛 / 计时单圈）' : q.name + '（' + TRACKS[id][0] + (id === 'race3' ? ' / 直路加速赛' : '') + '）', d: id === 'track' ? '东边海堤路过去 · ' + recLine('lap2') : recLine(id), r: '导航', on: () => setWp(q) }); } it.push({ t: '启德机场（开客机）', d: '东南边海旁大路一直开过去 · 停机坪有客机', r: '导航', on: () => setWp({ x: 880, z: AP.az1 - 6 }, '启德机场') }); { const ci = City.ints.find(I => I.kind === 'casino'); if (ci) it.push({ t: '金龙娱乐场（老虎机 / 21 点 / 骰宝 / 轮盘）', d: '弥敦道上 · 走进去按“使用”', r: '导航', on: () => setWp({ x: ci.ox + ci.nx * 3, z: ci.oz + ci.nz * 3 }, ci.name) }); }
     it.push({ t: E.bounty ? '放弃悬赏 ' + E.bounty.name : '接悬赏', d: lv('bounty') + (E.bounty ? ' · 赏金 ' + money(E.bounty.reward) + ' · 还剩 ' + Math.ceil(E.bounty.t) + ' 秒' : ' · 打倒通缉犯不会惹警察'), r: E.bounty ? '放弃' : '接单', on: startBounty });
     crimeWork(it);
   } else if (tab === 'car') {
-    if (!E.cars.length) it.push({ t: '你还没有车', d: '去车行买一辆，或者在路上随便开一辆（会被通缉）', r: '导航', on: () => setWp(venue('dealer')) });
-    for (const c of E.cars) { const wrecked = W.myCar && W.myCar.wreck && W.myCar.type === c.type, fee = wrecked ? Math.round(DEALS.find(q => q[0] === c.type)[1] * 0.1) : 150;
-      it.push({ t: CAR_TYPES[c.type].name, d: wrecked ? '上一辆撞毁了，保险理赔' : '送到你身边的路边', r: money(fee), off: E.callCd > 0 || P.car || W.cash + E.bank < fee,
-        on: () => { const rd = roadNear(P.x, P.z); if (!rd || Math.hypot(rd.x - P.x, rd.z - P.z) > 60) { toast('这里车开不进来'); return; } if (!pay(fee)) return; spawnMine(c.type, c.col, rd.x, rd.z, rd.h); E.callCd = 30; setWp({ x: rd.x, z: rd.z }, '你的' + CAR_TYPES[c.type].name); } }); }
+    it.push({ head: '我的车库（叫车免费）' });
+    if (!E.cars.length) it.push({ t: '车库还是空的', d: '去车行买的车可以改装、保存颜色；下面的免费车随叫随到', r: '导航', on: () => setWp(venue('dealer')) });
+    for (const c of E.cars) { const wrecked = W.myCar && W.myCar.wreck && W.myCar.type === c.type, fee = 0;      /* 叫自己的车免费 */
+      it.push({ t: CAR_TYPES[c.type].name, d: (wrecked ? '上一辆撞毁了，免费再送一辆 · ' : '') + '送到你身边的路边', r: '免费', off: !!P.car || !!P.plane,
+        on: () => { const rd = roadNear(P.x, P.z); if (!rd || Math.hypot(rd.x - P.x, rd.z - P.z) > 60) { toast('这里车开不进来'); return; } spawnMine(c.type, c.col, rd.x, rd.z, rd.h); closePanel(); toast('车到了，在路边（看导航）'); setWp({ x: rd.x, z: rd.z }, '你的' + CAR_TYPES[c.type].name); } }); }
     it.push({ t: '修车房', d: '修车；喷漆可以消掉三星以内的通缉', r: '导航', on: () => setWp(venue('garage')) });
+    it.push({ head: '免费叫车 · 任何车型（不算偷车，不会被通缉）' });
+    CAR_TYPES.forEach((T, k) => it.push({ t: T.name, d: '最高 ' + T.top + ' km/h' + (T.cop ? ' · 开这辆不算偷警车' : ''), r: '叫车', off: !!P.car || !!P.plane, on: () => freeCar(k) }));
   } else if (tab === 'gang' || tab === 'police') crimePhone(tab, it);
   else {
     const go = (k, n) => { const v = nearestVenue(k); if (v) it.push({ t: n, d: Math.round(dist(v, P.x, P.z)) + ' 米', r: '导航', on: () => setWp(v) }); };
@@ -1673,6 +1709,18 @@ function riderDraw(dyn, c, CM, shirt, pants) {
 }
 function bikeThrow(c, sev) { if (P.car !== c) return; c.ai = { mode: 'parked' }; c.down = true; P.car = null; P.x = c.x + c.vx * 0.12; P.z = c.z + c.vz * 0.12; pushOut(P, 0.4); P.y = groundY(P.x, P.z); c.vx *= 0.3; c.vz *= 0.3; Cam.dist = 7; hurt(Math.min(60, sev * 2.4)); toast('从电单车上摔了下来！'); }
 function carExtra(T, o) {
+  { const hl = T.len / 2, hw = T.w / 2, ymax = (zlo, zhi, xa) => { let y = 0; for (let i = 0; i < o.length; i += 10) if (o[i + 2] > zlo && o[i + 2] < zhi && Math.abs(o[i]) < xa) y = Math.max(y, o[i + 1]); return y; }, DK = [0.03, 0.03, 0.035], SIL = [0.62, 0.64, 0.66];
+    if (T.open) { const y = ymax(-hl * 0.6, T.cab[0], 0.4); for (const sx of [-1, 1]) { box(o, sx * 0.42 - 0.24, y, -0.55, sx * 0.42 + 0.24, y + 0.12, 0.05, [0.35, 0.18, 0.1], 9); box(o, sx * 0.42 - 0.22, y, -0.62, sx * 0.42 + 0.22, y + 0.55, -0.5, [0.35, 0.18, 0.1], 9); box(o, sx * 0.42 - 0.1, y + 0.55, -0.6, sx * 0.42 + 0.1, y + 0.72, -0.52, [0.35, 0.18, 0.1], 9); } box(o, -0.34 - 0.42, y + 0.25, 0.32, -0.42 + 0.0, y + 0.55, 0.36, DK, 9); }      /* 座椅、軚盘 */
+    if (T.mus) { const y = ymax(T.cab[1] + 0.3, hl - 0.4, 0.35); box(o, -0.28, y - 0.03, T.cab[1] + 0.5, 0.28, y + 0.12, T.cab[1] + 1.15, DK, 9); }      /* 引擎盖进气口 */
+    if (T.bed) { const y = ymax(-hl + 0.2, T.cab[0] - 0.2, hw * 0.6), z1 = T.cab[0] - 0.05, z0 = -hl + 0.06; box(o, -hw + 0.12, y, z0 + 0.1, hw - 0.12, y + 0.02, z1, DK, 9); for (const sx of [-1, 1]) box(o, sx > 0 ? hw - 0.14 : -hw + 0.02, y, z0, sx > 0 ? hw - 0.02 : -hw + 0.14, y + 0.42, z1, [1, 1, 1], 0); box(o, -hw + 0.02, y, z0, hw - 0.02, y + 0.42, z0 + 0.1, [1, 1, 1], 0); box(o, -hw + 0.1, y + 0.02, z1 - 0.12, hw - 0.1, y + 0.75, z1, DK, 9); }      /* 皮卡后斗 */
+    if (T.wag) { const y = ymax(T.cab[0] + 0.3, T.cab[1] - 0.3, 0.4); for (const sx of [-1, 1]) box(o, sx * hw * 0.62 - 0.03, y, T.cab[0] + 0.35, sx * hw * 0.62 + 0.03, y + 0.07, T.cab[1] - 0.4, SIL, 13); }      /* 车顶行李架 */
+    if (T.hyper) { const y = ymax(-hl, -hl + 0.3, hw); box(o, -hw * 0.82, y - 0.14, -hl - 0.01, hw * 0.82, y - 0.09, -hl + 0.04, [1, 0.1, 0.05], 7); box(o, -hw * 0.78, 0.5, hl - 0.2, hw * 0.78, 0.53, hl - 0.03, [0.6, 0.95, 1], 7); box(o, -hw * 0.9, 0.2, -hl - 0.02, hw * 0.9, 0.3, -hl + 0.25, DK, 9); }      /* 贯穿式灯带、扩散器 */
+    if (T.amb || T.fire) { const y = ymax(T.cab[1] - 0.5, T.cab[1], hw), zc = T.cab[1] - 0.35; box(o, -0.6, y, zc - 0.12, -0.04, y + 0.16, zc + 0.12, [1, 0.1, 0.1], 7); box(o, 0.04, y, zc - 0.12, 0.6, y + 0.16, zc + 0.12, T.fire ? [1, 0.1, 0.1] : [0.1, 0.3, 1], 7); }      /* 警示灯 */
+    if (T.amb) { for (const sx of [-1, 1]) { box(o, sx > 0 ? hw - 0.005 : -hw - 0.012, 0.95, -hl + 0.3, sx > 0 ? hw + 0.012 : -hw + 0.005, 1.15, hl - 0.25, [0.9, 0.12, 0.1], 9); box(o, sx > 0 ? hw - 0.005 : -hw - 0.014, 1.55, -0.9, sx > 0 ? hw + 0.014 : -hw + 0.005, 2.15, -0.75, [0.9, 0.12, 0.1], 9); box(o, sx > 0 ? hw - 0.005 : -hw - 0.014, 1.77, -1.12, sx > 0 ? hw + 0.014 : -hw + 0.005, 1.93, -0.53, [0.9, 0.12, 0.1], 9); } box(o, -0.35, 1.55, -hl - 0.014, 0.35, 1.7, -hl + 0.01, [0.9, 0.12, 0.1], 9); box(o, -0.08, 1.4, -hl - 0.014, 0.08, 1.85, -hl + 0.01, [0.9, 0.12, 0.1], 9); }      /* 红十字、红腰线 */
+    if (T.fire) { const y = ymax(-hl, hl, hw); for (const sx of [-1, 1]) { box(o, sx * 0.5 - 0.05, y + 0.08, -hl + 0.2, sx * 0.5 + 0.05, y + 0.22, hl - 1.2, SIL, 13); box(o, sx > 0 ? hw - 0.005 : -hw - 0.012, 0.98, -hl + 0.2, sx > 0 ? hw + 0.012 : -hw + 0.005, 1.12, hl - 0.2, [0.95, 0.9, 0.3], 9); } for (let z = -hl + 0.4; z < hl - 1.3; z += 0.45) box(o, -0.5, y + 0.12, z, 0.5, y + 0.17, z + 0.06, SIL, 13); box(o, -0.15, y, -0.3, 0.15, y + 0.12, 0.3, DK, 9); for (const sx of [-1, 1]) box(o, sx > 0 ? hw - 0.005 : -hw - 0.05, 1.3, -1.6, sx > 0 ? hw + 0.05 : -hw + 0.005, 1.9, -0.8, SIL, 13); }      /* 云梯、反光条、喉辘箱 */
+    if (T.ice) { const y = ymax(-hl, hl, hw); for (const sx of [-1, 1]) { box(o, sx > 0 ? hw - 0.005 : -hw - 0.012, 1.0, -hl + 0.25, sx > 0 ? hw + 0.012 : -hw + 0.005, 1.14, hl - 0.25, [0.95, 0.45, 0.6], 9); box(o, sx > 0 ? hw - 0.005 : -hw - 0.012, 1.0, -hl + 0.25, sx > 0 ? hw + 0.012 : -hw + 0.005, 1.14, hl - 0.25, [0.95, 0.45, 0.6], 9); } box(o, hw - 0.004, 1.35, -1.6, hw + 0.016, 2.05, 0.2, [0.04, 0.05, 0.06], 12); box(o, hw - 0.004, 1.28, -1.7, hw + 0.25, 1.33, 0.3, [0.95, 0.45, 0.6], 9);
+      const cx = 0, cz = -0.6; for (let k = 0; k < 6; k++) { const r = 0.08 + k * 0.06; box(o, cx - r, y + k * 0.12, cz - r, cx + r, y + (k + 1) * 0.12, cz + r, [0.85, 0.6, 0.3], 9); } for (let k = 0; k < 4; k++) { const r = 0.42 - Math.abs(k - 1.2) * 0.12; box(o, cx - r, y + 0.72 + k * 0.13, cz - r, cx + r, y + 0.85 + k * 0.13, cz + r, [1, 0.62, 0.75], 9); } box(o, cx - 0.05, y + 1.24, cz - 0.05, cx + 0.05, y + 1.34, cz + 0.05, [0.8, 0.1, 0.15], 9); }      /* 车顶大雪糕筒、侧面售卖窗 */
+  }
   if (T.truck) { let ty = 0; for (let i = 0; i < o.length; i += 10) ty = Math.max(ty, o[i + 1]); const hw = T.w / 2 + 0.03, hl = T.len / 2; box(o, -hw, 0.62, -hl - 0.02, hw, ty + 0.45, hl * 0.18, [0.94, 0.94, 0.92], 9); box(o, -hw - 0.01, 1.25, -hl + 0.3, hw + 0.01, 1.5, hl * 0.18 - 0.3, [0.1, 0.45, 0.3], 9); box(o, -0.02, 0.7, -hl - 0.05, 0.02, ty + 0.35, -hl - 0.02, [0.5, 0.5, 0.52], 9); return; }
   if (!T.armor && !T.swat) return; let gy0 = 9, gy1 = 0, gx = 0, ty = 0; for (let i = 0; i < o.length; i += 10) { ty = Math.max(ty, o[i + 1]); if ((o[i + 9] | 0) === 12 && o[i + 2] < T.len * 0.2) { gy0 = Math.min(gy0, o[i + 1]); gy1 = Math.max(gy1, o[i + 1]); gx = Math.max(gx, Math.abs(o[i])); } }
   const hl = T.len / 2; if (gy1 > gy0) { const c = T.armor ? [1, 1, 1] : [1, 1, 1]; for (const s of [-1, 1]) box(o, s > 0 ? gx - 0.06 : -gx - 0.03, gy0 - 0.05, -hl + 0.35, s > 0 ? gx + 0.03 : -gx + 0.06, gy1 + 0.05, T.len * 0.18, c, 0); box(o, -gx + 0.1, gy0 - 0.05, -hl - 0.03, gx - 0.1, gy1 + 0.05, -hl + 0.4, c, 0); }
@@ -2398,7 +2446,7 @@ function openMods(v, tab) {
 }
 
 // 街头赛车：报名费放进奖池，跟 3 架对手车沿马路抢检查点。第一名拿 4 倍、第二名拿回报名费
-const SR_TIER = [['入门', 500, [1, 12, 1], 0], ['高手', 2000, [1, 13, 12], 1], ['传奇', 6000, [13, 13, 13], 2]];
+const SR_TIER = [['入门', 500, [1, 12, 1], 0], ['高手', 2000, [1, 13, 12], 1], ['传奇', 6000, [13, 21, 13], 2]];
 function startSR(tier, v, kind) {
   v = v || venue('race'); kind = kind || 'rand'; const c = P.car, Tr = SR_TIER[tier]; if (!c) return; if (!pay(Tr[1])) return toast('报名费要 ' + money(Tr[1])); const rt = kind === 'rand' ? raceRoute() : raceRouteV(v, kind === 'fixed' ? rng(v.id === 'race2' ? 2201 : 3301) : R2, kind === 'drag'); if (rt.pts.length < (kind === 'drag' ? 2 : 5) || rt.len < 250) { W.cash += Tr[1]; return toast('今晚封路，改天再飙'); }
   const ox = v.road.cx, oz = v.road.cz, h0 = Math.atan2(rt.pts[0].x - ox, rt.pts[0].z - oz), fx = Math.sin(h0), fz = Math.cos(h0), rx = fz, rz = -fx, hw = Math.min(2.3, (v.road.h ? HZ[v.road.j] : HX[v.road.i]) - 1.3), slot = (s, b) => ({ x: ox + rx * s * hw / 2.3 + fx * b, z: oz + rz * s * hw / 2.3 + fz * b });      /* 起跑格在马路中线两边 */
@@ -2431,22 +2479,33 @@ function raceAI(c, dt) {
   if (Math.abs(r.vf) < 2 && A.rev <= 0) { A.jam += dt; if (A.jam > 1.8) { A.rev = 1.1; A.jam = 0; A.stuck = (A.stuck || 0) + 1; } } else if (Math.abs(r.vf) > 6) { A.jam = 0; A.stuck = 0; }
   if (A.stuck > 2 && pDist(c) > 60) { const b = A.k ? pts[A.k - 1] : p; c.x = b.x; c.z = b.z; c.h = Math.atan2(p.x - b.x, p.z - b.z); c.vx = c.vz = 0; A.stuck = 0; }      // 真的卡死了：没人看见的时候放回上一个检查点
 }
-function srEnd(msg, n) { const S = E.sr; if (!S) return; for (const q of S.racers) { q.racer = false; q.keep = false; q.ai = { mode: 'parked' }; } E.sr = null; E.wp = null; if (n) { earn(n, '街头赛车'); Snd.coin(); } toast(msg); toastT = 5; save(); }
+function srEnd(msg, n) { const S = E.sr; if (!S) return; if (S.car) S.car.slide = false; for (const q of S.racers) { q.racer = false; q.keep = false; q.ai = { mode: 'parked' }; } E.sr = null; E.wp = null; if (n) { earn(n, '街头赛车'); Snd.coin(); } toast(msg); toastT = 5; save(); }
 function srStep(dt) {
   const S = E.sr; if (!S) return; const c = P.car; if (c !== S.car || c.wreck) return srEnd('你下了车或者车毁了，比赛输了（报名费没了）');
   const t0 = S.t; S.t += dt; if (S.t < 0) { c.vx = c.vz = 0; for (const q of S.racers) q.vx = q.vz = 0; if (Math.ceil(t0) !== Math.ceil(S.t)) { toast(String(Math.ceil(-S.t) || '飙！')); Snd.tone(Math.ceil(S.t) ? 520 : 880, 0.25); } return; }
   if (t0 < 0) { toast('飙！'); Snd.tone(880, 0.35); }
   if (!S.heat && !inTrackArea(c.x, c.z) && Math.hypot(c.vx, c.vz) > 25 && W.cars.some(q => q.T.cop && q !== c && Math.hypot(q.x - c.x, q.z - c.z) < 35)) { S.heat = true; addHeat(1, '街头飙车'); toast('被警察看见飙车！'); }      // 飙车犯法：在警察面前飞过会被通缉
-  const p = S.pts[S.k]; if (Math.hypot(p.x - c.x, p.z - c.z) < 13) { S.k++; Snd.tone(990, 0.12, 0.15); srWp();
-    if (S.k >= S.pts.length) { const nr = S.key && (!E.rec[S.key] || S.t < E.rec[S.key]), old = S.key && E.rec[S.key]; if (nr) E.rec[S.key] = +S.t.toFixed(2); const recT = nr ? ' · 新纪录！' + (old ? '（旧纪录 ' + fmtT(old) + '）' : '') : '';
+  if (S.fmt === 'ckpt') { S.left -= dt; if (S.left <= 0) return srEnd('时间到！跑到第 ' + S.k + ' / ' + S.pts.length + ' 个检查点'); }
+  if (S.fmt === 'drift') { const v = Math.hypot(c.vx, c.vz), q = trackNear(c.x, c.z), on = q && q.d < TRK.hw + 1.2, slip = v > 1 ? Math.abs(angDiff(Math.atan2(c.vx, c.vz), c.h)) : 0, sl = Math.min(slip, 1.3);
+    if (!on) { if (S.chain > 0) { toast('冲出赛道，连击断了'); Snd.tone(220, 0.2); } S.chain = 0; S.mult = 1; S.calm = 0; }
+    else if (v > 9 && sl > 0.09 && sl < 1.25) { S.score += dt * v * sl * 14 * S.mult; S.chain += dt; S.calm = 0; const m = 1 + Math.min(4, Math.floor(S.chain / 1.5)); if (m > S.mult) { S.mult = m; toast('漂移连击 ×' + m); Snd.tone(600 + m * 120, 0.12, 0.12); } }
+    else { S.calm += dt; if (S.calm > 1.6) { S.chain = 0; S.mult = 1; } } }
+  if (S.fmt === 'elim' && S.racers.length) { const per = S.per, alive = [{ me: true, k: S.k, x: c.x, z: c.z }, ...S.racers.filter(q => !q.sr.out && !q.wreck).map(q => ({ q, k: q.sr.k, x: q.x, z: q.z }))], lead = Math.max(...alive.map(a => Math.floor(a.k / per)));
+    if (lead > S.elimDone && lead < S.laps && alive.length > 1) { S.elimDone = lead; let last = alive[0]; for (const a of alive) if (srProg(a.k, a.x, a.z, S) < srProg(last.k, last.x, last.z, S)) last = a;
+      if (last.me) return srEnd('第 ' + lead + ' 圈完：你排最后，被淘汰了（报名费没了）'); const q = last.q; q.sr.out = true; q.racer = false; q.keep = false; q.ai = { mode: 'parked' }; q.vx *= 0.3; q.vz *= 0.3; S.racers = S.racers.filter(o => o !== q); toast(q.sr.name + ' 排最后，淘汰出局！还剩 ' + (alive.length - 1) + ' 架车'); Snd.tone(330, 0.3); }
+    for (const q of S.racers) if (q.wreck && !q.sr.out) { q.sr.out = true; S.racers = S.racers.filter(o => o !== q); } }
+  const p = S.pts[S.k]; if (Math.hypot(p.x - c.x, p.z - c.z) < 13) { S.k++; Snd.tone(990, 0.12, 0.15); srWp(); if (S.fmt === 'ckpt' && S.k < S.pts.length) S.left += 2.2;
+    if (S.k >= S.pts.length) {
+      if (S.fmt === 'drift') { const sc = Math.round(S.score), nr = sc > 0 && (!E.rec.drift || sc > E.rec.drift), old = E.rec.drift; if (nr) E.rec.drift = sc; E.rep.race++; return srEnd('漂移赛完：' + sc + ' 分' + (nr ? ' · 新纪录！' + (old ? '（旧纪录 ' + old + '）' : '') : ''), Math.floor(sc / 1000) * 100); } const nr = S.key && (!E.rec[S.key] || S.t < E.rec[S.key]), old = S.key && E.rec[S.key]; if (nr) E.rec[S.key] = +S.t.toFixed(2); const recT = nr ? ' · 新纪录！' + (old ? '（旧纪录 ' + fmtT(old) + '）' : '') : '';
       if (S.ta) { E.rep.race++; return srEnd('单圈 ' + fmtT(S.t) + recT, nr ? 300 : 0); }
-      const r = 1 + S.fin.length, n = r === 1 ? S.pot * 4 : r === 2 ? S.pot : 0; E.rep.race++; return srEnd((r === 1 ? '第一名！奖池 ' + money(n) : r === 2 ? '第二名，拿回报名费 ' + money(n) : '第 ' + r + ' 名，输了报名费') + ' · 用时 ' + fmtT(S.t) + recT, n); } }
+      if (S.fmt === 'ckpt') { E.rep.race++; return srEnd('挑战成功！还剩 ' + S.left.toFixed(1) + ' 秒 · 用时 ' + fmtT(S.t) + recT, 1500); }
+      const r = 1 + S.fin.length, n = S.fmt === 'elim' ? (r === 1 ? S.pot * 5 : 0) : S.fmt === 'endu' ? (r === 1 ? S.pot * 8 : r === 2 ? S.pot * 4 : r === 3 ? S.pot * 2 : 0) : S.fmt === 'duel' ? (r === 1 ? 20000 : 0) : r === 1 ? S.pot * 4 : r === 2 ? S.pot : 0; E.rep.race++; return srEnd((r === 1 ? '第一名！奖金 ' + money(n) : n ? '第 ' + r + ' 名，拿 ' + money(n) : '第 ' + r + ' 名，输了报名费') + ' · 用时 ' + fmtT(S.t) + recT, n); } }
   if (S.racers.length && S.fin.length >= S.racers.length && S.t - S.racers.reduce((m, q) => Math.max(m, q.sr.fin), 0) > 45) return srEnd('对手全部冲线很久了，你输了');
-  if (S.t > 400) srEnd('太久了，比赛作废');
+  if (S.t > (S.fmt === 'endu' ? 900 : 500)) srEnd('太久了，比赛作废');
 }
 function srJob(j) { const S = E.sr; if (!S || !j.hidden) return; j.hidden = false; const m = Math.floor(Math.max(0, S.t) / 60), s = Math.max(0, S.t) % 60;
-  const nm = S.line ? (S.ta ? '计时单圈' : '绕圈赛') : '街头赛车', lap = S.line ? ' · 第 <b>' + Math.min(S.laps, Math.floor(S.k / S.per) + 1) + ' / ' + S.laps + '</b> 圈' : ' · 检查点 <b>' + S.k + ' / ' + S.pts.length + '</b>';
-  j.innerHTML = S.t < 0 ? nm + ' · 准备……' : nm + (S.racers.length ? ' · 第 <b>' + srRank() + ' / ' + (S.racers.length + 1) + '</b> 名' : '') + lap + ' · ' + m + ':' + s.toFixed(1).padStart(4, '0'); }
+  const nm = S.line ? ({ lap: '计时单圈', circuit: '绕圈赛', elim: '淘汰赛', endu: '耐力赛', duel: '单挑', drift: '漂移赛', ckpt: '倒数计时赛' }[S.fmt] || '绕圈赛') : '街头赛车', lap = S.line ? ' · 第 <b>' + Math.min(S.laps, Math.floor(S.k / S.per) + 1) + ' / ' + S.laps + '</b> 圈' : ' · 检查点 <b>' + S.k + ' / ' + S.pts.length + '</b>';
+  j.innerHTML = S.t < 0 ? nm + ' · 准备……' : nm + (S.racers.length ? ' · 第 <b>' + srRank() + ' / ' + (S.racers.length + 1) + '</b> 名' : '') + lap + ' · ' + m + ':' + s.toFixed(1).padStart(4, '0') + (S.fmt === 'drift' ? ' · <b>' + Math.round(S.score) + '</b> 分' + (S.mult > 1 ? ' <b style="color:#ff5ad2">×' + S.mult + '</b>' : '') : S.fmt === 'ckpt' ? ' · 剩 <b style="color:' + (S.left < 5 ? '#ff5050' : '#ffd34d') + '">' + Math.max(0, S.left).toFixed(1) + '</b> 秒' : ''); }
 function srDraw(dyn, beam) { const S = E.sr; if (!S) return; const p = S.pts[S.k], q = S.pts[S.k + 1]; if (p) beam(p.x, p.z, [1, 0.3, 0.9], 70, 2.4); if (q) beam(q.x, q.z, [0.45, 0.14, 0.4], 30, 1.6); }
 function srMini(dot) { const S = E.sr; if (!S) return; for (const q of S.racers) if (!q.wreck) dot(q.x, q.z, 7, '#ff5ad2'); }
 // 改装的外观：尾翼、底盘霓虹灯
@@ -2539,20 +2598,30 @@ function buildTrack(V, addBox, mark) {
     for (let z = -340; z < -240; z += 8) { box(V, 612, CURB, z, 612.06, 4.5, z + 6, [0.12, 0.13, 0.15], 9); box(V, 612, 4.6, z, 612.08, 5.4, z + 6, [[0.85, 0.12, 0.1], [0.1, 0.35, 0.8], [0.95, 0.75, 0.1], [0.1, 0.6, 0.3]][((z + 340) / 8) % 4], 9); }
     mark('海滨赛车场', 630, -300, 640, -300); }
   // 看台：主直路东边，六级座位 + 顶棚
-  { const x0 = 663, zA = -440, zB = -340; for (let k = 0; k < 6; k++) { box(V, x0 + k * 1.6, CURB, zA, x0 + k * 1.6 + 1.6, CURB + 0.9 + k * 0.9, zB, [0.6, 0.6, 0.62], 9); box(V, x0 + k * 1.6 + 0.2, CURB + 0.9 + k * 0.9, zA, x0 + k * 1.6 + 0.9, CURB + 1.3 + k * 0.9, zB, k % 2 ? [0.1, 0.3, 0.75] : [0.85, 0.15, 0.12], 9); }
-    for (let z = zA; z <= zB; z += 20) tube(V, x0 + 10, CURB, 10.5, z, 0.18, 0.18, 6, [0.5, 0.5, 0.52], 13); box(V, x0 - 1, 10.5, zA - 1, x0 + 11, 10.9, zB + 1, [0.9, 0.9, 0.9], 9); addBox({ x0, z0: zA, x1: x0 + 10, z1: zB, h: 6 }); }
+  { const rs = rng(4242), SHIRT = [[0.85, 0.15, 0.12], [0.1, 0.3, 0.8], [0.95, 0.8, 0.15], [0.95, 0.95, 0.95], [0.1, 0.1, 0.12], [0.2, 0.6, 0.3], [0.95, 0.5, 0.1]];
+    for (const [sx0, sx1, sz0, sz1, f] of TRK.stands) { const alongX = f >= 2, L0 = alongX ? sx0 : sz0, L1 = alongX ? sx1 : sz1, D = alongX ? sz1 - sz0 : sx1 - sx0, rows = Math.max(4, Math.floor(D / 1.6)), rd = D / rows;
+      const crowd = (a0, a1, d0, d1, y0, y1, col) => { let x0, x1, z0, z1; if (alongX) { x0 = a0; x1 = a1; z0 = f === 2 ? sz1 - d1 : sz0 + d0; z1 = f === 2 ? sz1 - d0 : sz0 + d1; } else { z0 = a0; z1 = a1; x0 = f === -1 ? sx1 - d1 : sx0 + d0; x1 = f === -1 ? sx1 - d0 : sx0 + d1; }
+        const Q = (p, n, cl) => { for (const k of [0, 1, 2, 0, 2, 3]) V.push(p[k][0], p[k][1], p[k][2], n[0], n[1], n[2], cl[0], cl[1], cl[2], 9); }, SK = [0.85, 0.66, 0.5];
+        if (f === 1) Q([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0], col); else if (f === -1) Q([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [1, 0, 0], col); else if (f === 2) Q([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], col); else Q([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], [0, 0, -1], col);
+        Q([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], [0, 1, 0], SK); };
+      const B = (a0, a1, d0, d1, y0, y1, col, m) => { if (alongX) { const z0 = f === 2 ? sz1 - d1 : sz0 + d0, z1 = f === 2 ? sz1 - d0 : sz0 + d1; box(V, a0, y0, z0, a1, y1, z1, col, m); } else { const x0 = f === -1 ? sx1 - d1 : sx0 + d0, x1 = f === -1 ? sx1 - d0 : sx0 + d1; box(V, x0, y0, a0, x1, y1, a1, col, m); } };      /* d：从跑道那边往后量 */
+      for (let k = 0; k < rows; k++) { B(L0, L1, k * rd, (k + 1) * rd, CURB, CURB + 0.9 + k * 0.9, [0.6, 0.6, 0.62], 9); B(L0, L1, k * rd + 0.15, k * rd + 0.7, CURB + 0.9 + k * 0.9, CURB + 1.3 + k * 0.9, k % 2 ? [0.1, 0.3, 0.75] : [0.85, 0.15, 0.12], 9);
+        for (let a = L0 + 0.6; a < L1 - 0.6; a += 1.15) { if (rs() < 0.4) continue; const c = SHIRT[(rs() * SHIRT.length) | 0], yb = CURB + 1.3 + k * 0.9, dd = k * rd + 0.75; crowd(a - 0.24, a + 0.24, dd, dd + 0.35, yb - 0.3, yb + 0.55 + rs() * 0.15, c); } }      /* 观众：每人只画对着跑道那面 + 顶面（顶面是头的颜色），省顶点 */
+      const top = CURB + 1.5 + rows * 0.9; for (let a = L0; a <= L1; a += 20) { const p = alongX ? [a, f === 2 ? sz0 + 0.3 : sz1 - 0.3] : [f === -1 ? sx0 + 0.3 : sx1 - 0.3, a]; tube(V, p[0], CURB, top, p[1], 0.18, 0.18, 6, [0.5, 0.5, 0.52], 13); }
+      B(L0 - 1, L1 + 1, -1, D + 1, top, top + 0.4, [0.9, 0.9, 0.9], 9); addBox({ x0: sx0, z0: sz0, x1: sx1, z1: sz1, h: 6 }); } }
   // 广告牌、轮胎墙、照明灯塔
   const AD = [[0.85, 0.12, 0.1], [0.1, 0.35, 0.8], [0.95, 0.75, 0.1], [0.1, 0.6, 0.3], [0.9, 0.9, 0.9]];
-  for (let i = 0; i < N; i += 3) { if (T.curb[i]) continue; if ((i >> 3) % 3) continue; const a = P(i), na = Nn(i), tg = T.t[i % N], o = hw + 6, x = a[0] - na[0] * o, z = a[1] - na[1] * o, c = AD[(i >> 3) % AD.length]; if (onPaddock(x, z) || (x > 660 && x < 676 && z > -442 && z < -338)) continue;
+  for (let i = 0; i < N; i += 3) { if (T.curb[i]) continue; if ((i >> 3) % 3) continue; const a = P(i), na = Nn(i), tg = T.t[i % N], o = hw + 6, x = a[0] - na[0] * o, z = a[1] - na[1] * o, c = AD[(i >> 3) % AD.length]; if (onPaddock(x, z) || TRK.stands.some(S => x > S[0] - 3 && x < S[1] + 3 && z > S[2] - 3 && z < S[3] + 3)) continue;
     const x0 = x - tg[0] * 3, z0 = z - tg[1] * 3, x1 = x + tg[0] * 3, z1 = z + tg[1] * 3; box(V, Math.min(x0, x1) - 0.06, CURB, Math.min(z0, z1) - 0.06, Math.max(x0, x1) + 0.06, CURB + 1.1, Math.max(z0, z1) + 0.06, c, 9); }
+  T.grav = new Uint8Array(N); for (let i = 0; i < N; i++) { if (T.R[i] > 60) continue; const tA = T.t[i], tB = T.t[(i + 3) % N], s = (tB[0] * tA[1] - tB[1] * tA[0]) > 0 ? 1 : -1; T.grav[i] = s > 0 ? 1 : 2; strip(i, s * (hw + 1.1), s * (hw + 13), Y - 0.012, [0.74, 0.67, 0.5], 9); }      /* 弯外碎石地 */
   for (let i = 0; i < N; i++) { if (!T.curb[i] || T.R[i] > 45) continue; const a = P(i), na = Nn(i), tA = T.t[i]; const cross = (T.t[(i + 3) % N][0] * tA[1] - T.t[(i + 3) % N][1] * tA[0]); const s = cross > 0 ? 1 : -1;
-    for (const ss of [s]) { const x = a[0] + na[0] * ss * (hw + 6), z = a[1] + na[1] * ss * (hw + 6); for (let h = 0; h < 3; h++) tube(V, x, CURB + h * 0.32, CURB + h * 0.32 + 0.3, z, 0.42, 0.42, 8, [0.06, 0.06, 0.065], 9); } }
-  T.flood = []; for (let i = 0; i < N; i += Math.floor(N / 10)) { const a = P(i), na = Nn(i), x = a[0] + na[0] * (hw + 14), z = a[1] + na[1] * (hw + 14); if (onPaddock(x, z)) continue; tube(V, x, CURB, 22, z, 0.35, 0.25, 8, [0.45, 0.46, 0.48], 13); box(V, x - 1.6, 22, z - 1.6, x + 1.6, 23.2, z + 1.6, [0.25, 0.26, 0.28], 9); box(V, x - 1.4, 21.85, z - 1.4, x + 1.4, 22, z + 1.4, [1, 1, 0.95], 7); addBox({ x0: x - 0.4, z0: z - 0.4, x1: x + 0.4, z1: z + 0.4, h: 22 }); T.flood.push([x, z]); }
+    for (const ss of [s]) { const x = a[0] + na[0] * ss * (hw + 14), z = a[1] + na[1] * ss * (hw + 14); for (let h = 0; h < 3; h++) tube(V, x, CURB + h * 0.32, CURB + h * 0.32 + 0.3, z, 0.42, 0.42, 8, [0.06, 0.06, 0.065], 9); } }
+  T.flood = []; for (let i = 0; i < N; i += Math.floor(N / 10)) { const a = P(i), na = Nn(i), x = a[0] + na[0] * (hw + 14), z = a[1] + na[1] * (hw + 14); if (onPaddock(x, z) || TRK.stands.some(S => x > S[0] - 3 && x < S[1] + 3 && z > S[2] - 3 && z < S[3] + 3)) continue; tube(V, x, CURB, 22, z, 0.35, 0.25, 8, [0.45, 0.46, 0.48], 13); box(V, x - 1.6, 22, z - 1.6, x + 1.6, 23.2, z + 1.6, [0.25, 0.26, 0.28], 9); box(V, x - 1.4, 21.85, z - 1.4, x + 1.4, 22, z + 1.4, [1, 1, 0.95], 7); addBox({ x0: x - 0.4, z0: z - 0.4, x1: x + 0.4, z1: z + 0.4, h: 22 }); T.flood.push([x, z]); }
 }
 // 草地上开很慢：离开赛道（路肩外面）会被拖慢
 function trackStep(dt) {
   for (const c of W.cars) { if (c.x < TRK.area.x0 - 1 || c.wreck) continue; if (onPaddock(c.x, c.z)) continue; const q = trackNear(c.x, c.z); if (!q || q.d < TRK.hw + 1.1) continue;
-    const k = Math.exp(-dt * 0.6); c.vx *= k; c.vz *= k; if (c === P.car && Math.hypot(c.vx, c.vz) > 6) W.shake = Math.max(W.shake || 0, 0.05); }
+    const T = City.track, gv = q.i >= 0 && T.grav && T.grav[q.i] && q.d < TRK.hw + 13, k = Math.exp(-dt * (gv ? 1.5 : 0.6));      /* 碎石比草地更慢 */ c.vx *= k; c.vz *= k; if (c === P.car && Math.hypot(c.vx, c.vz) > 6) W.shake = Math.max(W.shake || 0, 0.05); }
 }
 
 // ---- 更多赛车点 + 固定路线 + 纪录 ----
@@ -2580,24 +2649,34 @@ function openRaceV(v) {
   if (v.id === 'race3') { it.push({ head: '直路加速赛 · ' + recLine('drag') }); SR_TIER.forEach((T, i) => it.push({ t: T[0] + '局', d: '一条直路斗快，起步和换挡最重要', r: money(T[1]), off: W.cash + E.bank < T[1], on: () => startSR(i, v, 'drag') })); }
   openPanel(v.name, '跟着粉红光柱跑，小地图上有路线。飙车犯法：在警察面前飞过会被通缉。<br>' + cashLine(), it, { v: { x: v.rx, z: v.rz }, car: true });
 }
-const TR_TIER = [['入门', 800, [1, 1, 12], 0], ['高手', 3000, [13, 1, 13], 1], ['传奇', 8000, [13, 13, 13], 2]];
+const TR_TIER = [['入门', 800, [1, 1, 12], 0], ['高手', 3000, [13, 1, 13], 1], ['传奇', 8000, [21, 13, 21], 2]];
 function openTrack(v) {
-  const it = [{ head: '绕圈赛 · 3 圈，跟 3 架对手车 · ' + recLine('circuit') }];
-  TR_TIER.forEach((T, i) => it.push({ t: T[0] + '局', d: '对手：' + T[2].map(k => CAR_TYPES[k].name).join('、') + ' · 第一名拿 ' + money(T[1] * 4) + '，第二名拿回报名费', r: money(T[1]), off: W.cash + E.bank < T[1], on: () => startCircuit(i, 3) }));
-  it.push({ head: '计时单圈 · ' + recLine('lap') }); it.push({ t: '一个人跑一圈', d: '破自己纪录奖 $300', r: '免费', on: () => startCircuit(-1, 1) });
-  openPanel('海滨赛车场', '1.5 公里赛道：长直路、发夹弯、S 弯。冲出路肩跑上草地会慢很多。<br>' + cashLine(), it, { v: { x: v.x, z: v.z }, car: true });
+  const it = [{ head: '绕圈赛 · 2 圈，跟 3 架对手车 · ' + recLine('circuit2') }];
+  TR_TIER.forEach((T, i) => it.push({ t: T[0] + '局', d: '对手：' + T[2].map(k => CAR_TYPES[k].name).join('、') + ' · 第一名拿 ' + money(T[1] * 4) + '，第二名拿回报名费', r: money(T[1]), off: W.cash + E.bank < T[1], on: () => startCircuit(i, 2) }));
+  it.push({ head: '淘汰赛 · 3 圈 4 架车，每圈最后一名出局 · ' + recLine('elim') });
+  TR_TIER.forEach((T, i) => it.push({ t: T[0] + '局', d: '撑到最后一圈再赢 · 赢了拿 ' + money(T[1] * 5), r: money(T[1]), off: W.cash + E.bank < T[1], on: () => startCircuit(i, 3, 'elim') }));
+  it.push({ head: '耐力赛 · 5 圈 6 架车，你从最后一格起步 · ' + recLine('endu') });
+  TR_TIER.forEach((T, i) => it.push({ t: T[0] + '局', d: '5 架对手 · 第一名 ' + money(T[1] * 8) + '，第二名 ' + money(T[1] * 4) + '，第三名拿回报名费', r: money(T[1] * 2), off: W.cash + E.bank < T[1] * 2, on: () => startCircuit(i, 5, 'endu') }));
+  it.push({ head: '单挑 · 1 圈，对手开改满的电动超跑 · ' + recLine('duel') }); it.push({ t: '跟“车王”阿 Ray 一对一', d: '赢了拿 ' + money(20000), r: money(5000), off: W.cash + E.bank < 5000, on: () => startCircuit(9, 1, 'duel') });
+  it.push({ head: '漂移赛 · 1 圈，侧滑越久分越高 · ' + (E.rec.drift ? '最高分 ' + E.rec.drift : '还没有纪录') }); it.push({ t: '一个人漂一圈', d: '比赛时车尾会比平时滑；入弯拉手刹 / 急打方向让车尾滑出去；连续漂移分数会翻倍，冲出赛道会断连击 · 每 1000 分奖 $100', r: '免费', on: () => startCircuit(-1, 1, 'drift') });
+  it.push({ head: '倒数计时赛 · 2 圈，时间到就输 · ' + recLine('ckpt') }); it.push({ t: '跟时间赛跑', d: '一开始只有 20 秒，每过一个检查点加 2.2 秒 · 跑完奖 $1,500', r: '免费', on: () => startCircuit(-1, 2, 'ckpt') });
+  it.push({ head: '计时单圈 · ' + recLine('lap2') }); it.push({ t: '一个人跑一圈', d: '破自己纪录奖 $300', r: '免费', on: () => startCircuit(-1, 1) });
+  openPanel('海滨赛车场', (City.track.len / 1000).toFixed(1) + ' 公里大赛道：800 米主直路、两个发夹弯、S 弯、减速弯。冲出路肩：草地会慢，碎石地更慢。<br>' + cashLine(), it, { v: { x: v.x, z: v.z }, car: true });
 }
 // 赛车场开局：起跑格排在起点线后面
-function startCircuit(tier, laps) {
-  const c = P.car, T = City.track; if (!c) return; const Tr = tier >= 0 ? TR_TIER[tier] : null; if (Tr && !pay(Tr[1])) return toast('报名费要 ' + money(Tr[1]));
+const DUEL = ['单挑', 5000, [21], 2];
+function startCircuit(tier, laps, fmt) {
+  fmt = fmt || (tier >= 0 ? 'circuit' : 'lap'); const c = P.car, T = City.track; if (!c) return; const base = tier === 9 ? DUEL : tier >= 0 ? TR_TIER[tier] : null, fee = base ? (fmt === 'endu' ? base[1] * 2 : base[1]) : 0;
+  const Tr = base && (fmt === 'endu' ? [base[0], fee, [base[2][0], base[2][1], base[2][2], base[2][(tier + 1) % 3], base[2][0]], base[3]] : base); if (Tr && !pay(fee)) return toast('报名费要 ' + money(fee));
   const N = T.n, per = [], step = 20; for (let k = step; k < N; k += step) per.push((T.start + k) % N); per.push(T.start); const pts = []; for (let l = 0; l < laps; l++) for (const i of per) pts.push({ x: T.p[i][0], z: T.p[i][1] });
   const slot = (row, side) => { const i = (T.start - 3 - row * 2 + N) % N, p = T.p[i], nr = T.nr[i]; return { x: p[0] + nr[0] * side * 3, z: p[1] + nr[1] * side * 3, h: Math.atan2(T.t[i][0], T.t[i][1]) }; };
   W.cars = W.cars.filter(q => q === c || q.owned || !inTrackArea(q.x, q.z));
-  const me = Tr ? slot(1, 1) : slot(0, 0); Object.assign(c, { x: me.x, z: me.z, h: me.h, vx: 0, vz: 0 }); const racers = [];
-  if (Tr) [[0, -1], [0, 1], [1, -1]].forEach((s, i) => { const p = slot(s[0], s[1]), q = spawnCar(Tr[2][i], p.x, p.z, p.h, { mode: 'race' }); q.keep = true; q.racer = true; q.col = CARCOL[(R2() * CARCOL.length) | 0][1].slice(); const L = Tr[3];
-    applyMods(q, { eng: L + (i === 0 ? 1 : 0), turbo: L + (R2() < 0.5 ? 1 : 0), tire: L + 1, susp: L, armor: 2, wing: 1, glow: (R2() * GLOWS.length) | 0 }); q.hp = 160;
-    q.sr = { best: 1e9, k: 0, li: (T.start - 3 - s[0] * 2 + N) % N, lane: s[1] * 1.2, skill: 0.9 + R2() * 0.06 + L * 0.02, jam: 0, rev: 0, fin: 0, name: ['“车神”阿杰', '“漂移”Ken', '“夜猫”May', '“鬼火”强', '“快手”Leo'][(R2() * 5) | 0] }; racers.push(q); });
-  E.sr = { pts, k: 0, t: -3.5, racers, tier, pot: Tr ? Tr[1] : 0, fin: [], heat: true, car: c, len: laps * T.len, line: T, laps, per: per.length, key: Tr ? 'circuit' : 'lap', ta: !Tr }; E.race = null; closePanel(); srWp(); toast('3'); Snd.tone(520, 0.2);
+  const GRID_ = fmt === 'endu' ? [[0, -1], [0, 1], [1, -1], [1, 1], [2, -1]] : fmt === 'duel' ? [[0, -1]] : [[0, -1], [0, 1], [1, -1]], mine = fmt === 'endu' ? slot(2, 1) : fmt === 'duel' ? slot(0, 1) : Tr ? slot(1, 1) : slot(0, 0);
+  const me = mine; Object.assign(c, { x: me.x, z: me.z, h: me.h, vx: 0, vz: 0 }); const racers = [];
+  if (Tr) GRID_.forEach((s, i) => { const p = slot(s[0], s[1]), q = spawnCar(Tr[2][i], p.x, p.z, p.h, { mode: 'race' }); q.keep = true; q.racer = true; q.col = CARCOL[(R2() * CARCOL.length) | 0][1].slice(); const L = Tr[3];
+    applyMods(q, { eng: L + (i === 0 || fmt === 'duel' ? 1 : 0), turbo: L + (R2() < 0.5 || fmt === 'duel' ? 1 : 0), tire: L + 1, susp: L, armor: 2, wing: 1, glow: (R2() * GLOWS.length) | 0 }); q.hp = 160;
+    q.sr = { best: 1e9, k: 0, li: (T.start - 3 - s[0] * 2 + N) % N, lane: s[1] * 1.2, skill: fmt === 'duel' ? 0.99 : 0.9 + R2() * 0.06 + L * 0.02, jam: 0, rev: 0, fin: 0, name: fmt === 'duel' ? '“车王”阿 Ray' : ['“车神”阿杰', '“漂移”Ken', '“夜猫”May', '“鬼火”强', '“快手”Leo', '“闪电”Sam'][i % 6] }; racers.push(q); });
+  E.sr = { pts, k: 0, t: -3.5, racers, tier, pot: base ? base[1] : 0, fin: [], heat: true, car: c, len: laps * T.len, line: T, laps, per: per.length, key: { circuit: 'circuit2', lap: 'lap2', drift: null }[fmt] === undefined ? fmt : { circuit: 'circuit2', lap: 'lap2', drift: null }[fmt], ta: fmt === 'lap', fmt, _s: (c.slide = fmt === 'drift'), elimDone: 0, score: 0, mult: 1, chain: 0, calm: 0, left: 20 }; E.race = null; closePanel(); srWp(); toast('3'); Snd.tone(520, 0.2);
 }
 // 对手在赛道上：沿着中线开，看前面的弯有多急来决定刹车
 function lineAI(c, A, S, vf) {
@@ -2607,7 +2686,7 @@ function lineAI(c, A, S, vf) {
   return { tx, tz, want };
 }
 
-function trackMap(g) { const A = TRK.area, T = City.track; g.fillStyle = '#2f6b34'; g.fillRect(A.x0, A.z0, A.x1 - A.x0, A.z1 - A.z0); g.fillStyle = '#3a3f46'; g.fillRect(560, TRK.cz - 5, A.x0 - 560 + 8, 10); g.fillRect(598, -345, 40, 110); if (!T) return; g.strokeStyle = '#3a3f46'; g.lineWidth = 14; g.lineJoin = 'round'; g.beginPath(); T.p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.stroke(); }
+function trackMap(g) { apMap(g); const A = TRK.area, T = City.track; g.fillStyle = '#2f6b34'; g.fillRect(A.x0, A.z0, A.x1 - A.x0, A.z1 - A.z0); g.fillStyle = '#3a3f46'; g.fillRect(560, TRK.cz - 5, A.x0 - 560 + 8, 10); g.fillRect(598, -345, 40, 110); if (!T) return; g.strokeStyle = '#3a3f46'; g.lineWidth = 14; g.lineJoin = 'round'; g.beginPath(); T.p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.stroke(); }
 
 /* ---------- 17 · 金龙娱乐场：老虎机、21 点、骰宝、轮盘 ---------- */
 // 弥敦道上一间可以走进去的赌场。用的是游戏里的钱（现金），跟真钱无关。走到机器 / 赌枱前按“使用”就开始玩
@@ -2942,6 +3021,156 @@ function openBar() {
   openPanel('金龙酒吧', cashLine() + (luckOn() ? '<br><b style="color:#ffd34d">好运中！老虎机赢钱多 15%</b>' : ''), it, { re: openBar });
 }
 
+
+/* ---------- 19 · 启德机场 + 可以开的客机 ---------- */
+// 城市东南边填海：一条 2.5 公里、伸出海面的跑道，滑行道、停机坪、客运大楼、登机桥、控制塔、机库。停机位泊着几架客机，走近按“使用”上机就可以开
+function apGround(x, z) { return (x > AP.L1.x0 && x < AP.L1.x1 && z > AP.L1.z0 && z < AP.L1.z1) || (x >= AP.L1.x1 && x < AP.L2.x1 && z > AP.L2.z0 && z < AP.L2.z1); }
+function isLand(x, z) { if (Math.abs(x) <= HALF + 18 && Math.abs(z) <= HALF + 18) return true; const E_ = City.ext; if (E_ && x >= E_.x0 && x <= E_.x1 && z >= E_.z0 && z <= E_.z1) return true; if (inTrackArea(x, z)) return true; return apGround(x, z); }
+function buildAirport(V, addBox, mark) {
+  const A = AP, Y = CURB + 0.03, L1 = A.L1, L2 = A.L2, rz = A.rwz, rh = A.rwh;
+  const tri = (a, b, c, at, m) => { const cy = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]); const L = cy > 0 ? [a, b, c] : [a, c, b]; for (const q of L) V.push(q[0], q[1], q[2], at[0], at[1], at[2], at[3], at[4], at[5], m); };
+  const flat = (x0, z0, x1, z1, y, col, m, at) => { const a = at || [0, 1, 0, col[0], col[1], col[2]]; tri([x0, y, z0], [x1, y, z0], [x1, y, z1], a, m); tri([x0, y, z0], [x1, y, z1], [x0, y, z1], a, m); };
+  const asph = (x0, z0, x1, z1, y) => flat(x0, z0, x1, z1, y || Y, null, 2, [80, 1, 1, 0, 0, 0]);
+  // 填海地 + 伸出海面的跑道堤
+  box(V, L1.x0, -3, L1.z0, L1.x1, CURB, L1.z1, [0.3, 0.42, 0.22], 4); box(V, L2.x0, -3, L2.z0, L2.x1, CURB, L2.z1, [0.3, 0.42, 0.22], 4);
+  for (const [x0, z0, x1, z1] of [[L1.x0, L1.z1 - 0.3, L1.x1, L1.z1], [L1.x1 - 0.3, L2.z1, L1.x1, L1.z1], [L2.x0, L2.z1 - 0.3, L2.x1, L2.z1], [L2.x0, L2.z0, L2.x1, L2.z0 + 0.3], [L2.x1 - 0.3, L2.z0, L2.x1, L2.z1], [L1.x0, L1.z0, L1.x1, L1.z0 + 0.3], [L1.x1 - 0.3, L1.z0, L1.x1, L2.z0]]) box(V, x0, CURB + 0.95, z0, x1, CURB + 1.05, z1, [0.5, 0.52, 0.54], 13);
+  // 跑道：沥青 + 白色标线（中线虚线、两边白线、头尾斑马格、着陆区）+ 跑道灯
+  asph(A.rx0, rz - rh, A.rx1, rz + rh);
+  for (let x = A.rx0 + 80; x < A.rx1 - 80; x += 50) flat(x, rz - 0.45, x + 30, rz + 0.45, Y + 0.01, [0.85, 0.85, 0.83], 9);
+  for (const s of [-1, 1]) flat(A.rx0, rz + s * (rh - 1.5) - 0.5, A.rx1, rz + s * (rh - 1.5) + 0.5, Y + 0.01, [0.85, 0.85, 0.83], 9);
+  for (const [xa, dir] of [[A.rx0 + 6, 1], [A.rx1 - 6, -1]]) { for (let k = 0; k < 8; k++) for (const s of [-1, 1]) { const z = rz + s * (3 + k * 2.3); flat(Math.min(xa, xa + dir * 40), z - 0.8, Math.max(xa, xa + dir * 40), z + 0.8, Y + 0.01, [0.85, 0.85, 0.83], 9); }
+    for (const d of [150, 300]) for (const s of [-1, 1]) flat(Math.min(xa + dir * d, xa + dir * (d + 45)), rz + s * 6 - 2, Math.max(xa + dir * d, xa + dir * (d + 45)), rz + s * 6 + 2, Y + 0.01, [0.85, 0.85, 0.83], 9); }
+  for (let x = A.rx0; x <= A.rx1; x += 60) for (const s of [-1, 1]) box(V, x - 0.3, CURB, rz + s * (rh + 1) - 0.3, x + 0.3, CURB + 0.45, rz + s * (rh + 1) + 0.3, [1, 0.95, 0.8], 7);
+  for (let k = 1; k < 10; k++) { const x = A.rx1 + k * 30; for (let j = -3; j <= 3; j++) box(V, x - 0.25, -0.6, rz + j * 3 - 0.25, x + 0.25, 1.6, rz + j * 3 + 0.25, [1, 0.95, 0.85], 7); }      // 海上的进场灯
+  for (let k = 0; k < 4; k++) box(V, A.rx1 - 350, CURB, rz - rh - 12 - k * 3, A.rx1 - 349, CURB + 1, rz - rh - 11 - k * 3, k < 2 ? [1, 1, 1] : [1, 0.1, 0.1], 7);      // 进场角度灯
+  // 滑行道（黄线）+ 联络道
+  asph(A.rx0, A.tz - 11, 1500, A.tz + 11); flat(A.rx0, A.tz - 0.2, 1500, A.tz + 0.2, Y + 0.01, [0.9, 0.7, 0.1], 9);
+  for (const x of [A.rx0 + 20, 1100, 1480]) { asph(x - 11, rz + rh, x + 11, A.tz - 11); flat(x - 0.2, rz, x + 0.2, A.tz, Y + 0.012, [0.9, 0.7, 0.1], 9); }
+  // 停机坪（浅色石屎地）+ 每个机位的黄色引导线
+  flat(A.ax0, A.tz + 11, A.ax1, A.az1, Y - 0.005, [0.42, 0.42, 0.41], 9);
+  for (const x of A.stands) { flat(x - 0.2, A.tz, x + 0.2, A.az1 - 8, Y + 0.008, [0.9, 0.7, 0.1], 9); flat(x - 6, A.az1 - 9, x + 6, A.az1 - 8.6, Y + 0.008, [0.9, 0.7, 0.1], 9); }
+  // 客运大楼：一长条玻璃大楼 + 弧形屋顶（用斜面拼）+ 登机桥
+  const T0 = A.az1, T1 = A.az1 + 48, tx0 = A.ax0 + 10, tx1 = A.ax1 - 10, GL = [0.45, 0.6, 0.72];
+  box(V, tx0, CURB, T0, tx1, 16, T1, GL, 6.4, [0.75, 0.75, 0.76], 9); addBox({ x0: tx0, z0: T0, x1: tx1, z1: T1, h: 22 });
+  for (let k = 0; k < 6; k++) { const a0 = k / 6 * Math.PI, a1 = (k + 1) / 6 * Math.PI, zr = (T1 - T0) / 2 + 3, zc = (T0 + T1) / 2, y0 = 16 + Math.sin(a0) * 7, y1 = 16 + Math.sin(a1) * 7, z0 = zc - Math.cos(a0) * zr, z1 = zc - Math.cos(a1) * zr;
+    tri([tx0 - 3, y0, z0], [tx1 + 3, y0, z0], [tx1 + 3, y1, z1], [0, 1, 0, 0.86, 0.87, 0.88], 13); tri([tx0 - 3, y0, z0], [tx1 + 3, y1, z1], [tx0 - 3, y1, z1], [0, 1, 0, 0.86, 0.87, 0.88], 13); }
+  box(V, tx0, 13, T0 - 0.4, tx1, 15.5, T0, [0.12, 0.2, 0.35], 9); mark('启德机场', (tx0 + tx1) / 2, T0 - 4, (tx0 + tx1) / 2, T0 + 20);
+  for (const x of A.stands) { box(V, x - 7, 3.4, T0 - 11, x - 2.6, 6.2, T0, [0.7, 0.72, 0.75], 13); tube(V, x - 5, CURB, 3.4, T0 - 9, 0.35, 0.35, 8, [0.4, 0.42, 0.45], 13); addBox({ x0: x - 5.5, z0: T0 - 9.5, x1: x - 4.5, z1: T0 - 8.5, h: 3.4 }); }
+  // 控制塔、机库
+  { const x = A.ax1 + 22, z = T0 + 10; tube(V, x, CURB, 52, z, 3.2, 2.4, 14, [0.85, 0.85, 0.84], 9); tube(V, x, 52, 54, z, 5.5, 5.5, 14, [0.3, 0.3, 0.32], 9, true); tube(V, x, 54, 58, z, 5.6, 6.2, 14, [0.2, 0.35, 0.45], 6.5); tube(V, x, 58, 59, z, 6.4, 6.4, 14, [0.3, 0.3, 0.32], 9, true); tube(V, x, 59, 66, z, 0.15, 0.1, 6, [0.6, 0.6, 0.6], 13); ball(V, x, 66.2, z, 0.4, 0.4, 0.4, [1, 0.15, 0.1], 7); addBox({ x0: x - 3.3, z0: z - 3.3, x1: x + 3.3, z1: z + 3.3, h: 59 }); }
+  { const x0 = A.rx0 + 6, x1 = x0 + 70, z0 = A.tz + 16, z1 = z0 + 50; box(V, x0, CURB, z0, x1, 22, z1, [0.72, 0.74, 0.76], 13); box(V, x0 + 6, CURB, z0 - 0.1, x1 - 6, 18, z0, [0.3, 0.32, 0.35], 9); addBox({ x0, z0, x1, z1, h: 22 }); }
+  // 由城市过去的路（沿着南边海旁）+ 大楼门口的落客区
+  { const zc = A.road, rhw = 6; flat(560, zc - rhw, L1.x1 - 30, zc + rhw, Y, null, 2, [rhw, 2, 0, 0, 0, 0]);
+    const RQ = (x0, x1) => { for (const [x, z] of [[x0, zc + rhw], [x1, zc + rhw], [x1, zc - rhw], [x0, zc + rhw], [x1, zc - rhw], [x0, zc - rhw]]) V.push(x, (x < 566 ? (x - 560) / 6 * CURB : CURB) + 0.035, z, rhw, 2, 0, z - zc, x - 560 + 30, L1.x1 - 30 - 560 + 60, 2); };
+    for (let x = 560; x < L1.x1 - 30; x += 5) RQ(x, Math.min(L1.x1 - 30, x + 5)); }
+  for (const x of [tx0 + 40, (tx0 + tx1) / 2, tx1 - 40]) { box(V, x - 10, CURB, T1, x + 10, 5, T1 + 0.3, [0.2, 0.22, 0.25], 9); }
+}
+// ---------------- 客机 ----------------
+// 本地坐标：机头朝 +z，右翼 +x，上面 +y。机身长约 40 米，翼展 34 米
+function planeMesh(livery) {
+  const o = [], WH = [0.93, 0.94, 0.96], GR = [0.7, 0.72, 0.75], DKG = [0.25, 0.26, 0.28], L = livery;
+  const loft = (rings, col, seg) => { seg = seg || 18; for (let i = 0; i < rings.length - 1; i++) { const [z0, y0, r0] = rings[i], [z1, y1, r1] = rings[i + 1];
+      for (let k = 0; k < seg; k++) { const a0 = k / seg * Math.PI * 2, a1 = (k + 1) / seg * Math.PI * 2, P_ = (z, y, r, a) => [Math.cos(a) * r, y + Math.sin(a) * r, z], q = [P_(z0, y0, r0, a0), P_(z0, y0, r0, a1), P_(z1, y1, r1, a1), P_(z1, y1, r1, a0)], c = typeof col === 'function' ? col(Math.sin((a0 + a1) / 2)) : col;
+        for (const t of [0, 2, 1, 0, 3, 2]) { const p = q[t], am = t === 1 || t === 2 ? a1 : a0; o.push(p[0], p[1], p[2], Math.cos(am), Math.sin(am), 0, c[0], c[1], c[2], 13); } } } };
+  const fus = s => s < -0.45 ? GR : s > 0.1 && s < 0.35 ? L.stripe : WH;
+  loft([[22.4, 3.0, 0.05], [21.8, 3.05, 0.9], [20.5, 3.1, 1.6], [18.5, 3.15, 2.0], [-12, 3.2, 2.05], [-16, 3.6, 1.7], [-19.5, 4.3, 0.9], [-21, 4.7, 0.25]], fus);
+  for (const s of [-1, 1]) for (let z = -13; z < 15.5; z += 0.95) box(o, s > 0 ? 2.0 : -2.07, 3.55, z, s > 0 ? 2.07 : -2.0, 3.85, z + 0.45, [0.95, 0.82, 0.5], 7);      // 客舱窗（晚上发光）
+  box(o, -1.1, 3.8, 18.6, 1.1, 4.3, 19.9, [0.05, 0.07, 0.1], 9); box(o, -1.9, 2.6, 13.5, -1.95, 4.6, 14.7, [0.6, 0.62, 0.65], 9);      // 驾驶舱窗、机门
+  // 机翼：一段段往后掠、越出越窄
+  for (const s of [-1, 1]) { for (let k = 0; k < 9; k++) { const x0 = 1.8 + k * 1.75, x1 = x0 + 1.8, c = 7.2 - k * 0.6, zf = 3.5 - k * 0.95, y = 2.3 + k * 0.12; box(o, Math.min(s * x0, s * x1), y, zf - c, Math.max(s * x0, s * x1), y + 0.32, zf, GR, 13); }
+    box(o, Math.min(s * 17.4, s * 17.6), 3.2, -6, Math.max(s * 17.4, s * 17.6), 4.6, -4.4, L.tail, 9);      // 翼尖小翼
+  }
+  // 平尾、垂直尾翼
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const x0 = 0.8 + k * 1.5, c = 4 - k * 0.55, zf = -15 - k * 0.7; box(o, Math.min(s * x0, s * (x0 + 1.55)), 4.3, zf - c, Math.max(s * x0, s * (x0 + 1.55)), 4.5, zf, WH, 13); }
+  for (let k = 0; k < 7; k++) { const y0 = 5 + k * 1.05, c = 6 - k * 0.5, zf = -14.5 - k * 0.9; box(o, -0.18, y0, zf - c, 0.18, y0 + 1.1, zf, L.tail, 13); }
+  box(o, -0.2, 6.6, -19.4, 0.2, 8.4, -17.6, [0.95, 0.8, 0.3], 9);      // 尾翼上的标志
+  return o;
+}
+function engineMesh() { const o = [], GR = [0.72, 0.74, 0.77], seg = 16; const rings = [[2.6, 0, 1.15], [2.2, 0, 1.25], [-0.6, 0, 1.15], [-1.6, 0, 0.6]];
+  for (let i = 0; i < rings.length - 1; i++) { const [z0, , r0] = rings[i], [z1, , r1] = rings[i + 1]; for (let k = 0; k < seg; k++) { const a0 = k / seg * 6.283, a1 = (k + 1) / seg * 6.283, q = [[Math.cos(a0) * r0, Math.sin(a0) * r0, z0], [Math.cos(a1) * r0, Math.sin(a1) * r0, z0], [Math.cos(a1) * r1, Math.sin(a1) * r1, z1], [Math.cos(a0) * r1, Math.sin(a0) * r1, z1]];
+      for (const t of [0, 2, 1, 0, 3, 2]) o.push(q[t][0], q[t][1], q[t][2], Math.cos(t === 1 || t === 2 ? a1 : a0), Math.sin(t === 1 || t === 2 ? a1 : a0), 0, GR[0], GR[1], GR[2], 13); } }
+  box(o, -1.0, -1.0, 2.55, 1.0, 1.0, 2.6, [0.08, 0.08, 0.09], 9); box(o, -0.2, 0.9, -0.5, 0.2, 1.6, 2.0, GR, 13); return o; }
+function gearMesh() { const o = [], K = [0.08, 0.08, 0.09], M = [0.6, 0.6, 0.62];
+  const leg = (x, z, h, n) => { box(o, x - 0.12, 0.55, z - 0.12, x + 0.12, h, z + 0.12, M, 13); for (let k = 0; k < n; k++) { const xx = x + (k - (n - 1) / 2) * 0.55; box(o, xx - 0.18, 0.02, z - 0.55, xx + 0.18, 1.1, z + 0.55, K, 9); } };
+  leg(0, 15.5, 2.4, 2); for (const s of [-1, 1]) leg(s * 3.3, -1.2, 2.5, 2); return o; }
+const LIVERY = [{ stripe: [0.75, 0.1, 0.12], tail: [0.75, 0.1, 0.12], name: '香江航空' }, { stripe: [0.08, 0.35, 0.3], tail: [0.08, 0.35, 0.3], name: '翠鸟航空' }, { stripe: [0.12, 0.2, 0.55], tail: [0.12, 0.2, 0.55], name: '东方之珠航空' }];
+const PL = { list: [], ai: null, aiT: 25, view: 0, snd: null };
+function planeInit() {
+  Rn.planes = LIVERY.map(L => Rn.mesh(planeMesh(L))); Rn.engine = Rn.mesh(engineMesh()); Rn.gear = Rn.mesh(gearMesh());
+  AP.stands.forEach((x, i) => { if (i === 2) return; const p = newPlane(i % LIVERY.length, x, AP.az1 - 24, 0); p.box = addCol({ x0: x - 2.2, z0: p.z - 21, x1: x + 2.2, z1: p.z + 22, h: 6 }); PL.list.push(p); });
+}
+function newPlane(liv, x, z, h) { return { liv, x, y: CURB + 0, z, h, p: 0, r: 0, v: 0, thr: 0, gear: 1, onG: true, crash: false, smoke: 0 }; }
+const GEAR_H = 0;      // 机身模型的 y=0 就是地面（轮子着地的位置）
+// 飞行：简化但讲道理的模型——推力、阻力、爬升时重力拉慢；够快才离地；太慢会失速下坠；转弯靠侧倾；着陆太猛、没放起落架、落海就坠毁
+function planeStep(dt) {
+  const p = P.plane; if (!p) return; const k = In.keys, tIn = (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0) + (In.thrV || 0), rollIn = clamp((k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + (In.fx || 0), -1, 1), pitchIn = clamp((k.ArrowUp ? 1 : 0) - (k.ArrowDown ? 1 : 0) + (In.fy || 0), -1, 1), brake = k.Space || In.fBrake;
+  if (In.thrAbs !== undefined) { p.thr = In.thrAbs; } else p.thr = clamp(p.thr + tIn * dt * 0.5, 0, 1);
+  const g = 9.8, Vr = 72, Vs = 58, top = 250; let v = p.v;
+  v += (p.thr * 3.4 - v * v * 3.4 / (top * top) - (p.onG ? 0.25 : 0) - g * Math.sin(p.p)) * dt; if (p.onG && brake) v -= 3.5 * dt; if (!p.onG && p.gear) v -= v * v * 0.6 / (top * top) * dt * 3; v = Math.max(0, v); p.v = v;
+  const fx = Math.sin(p.h), fz = Math.cos(p.h);
+  if (p.onG) { p.r *= Math.exp(-dt * 6); const steer = rollIn * (v < 30 ? 0.5 : 0.12) * clamp(v / 6, 0, 1); p.h -= steer * dt;
+    if (pitchIn > 0.2 && v > Vr - 6) p.p = Math.min(0.22, p.p + 0.12 * dt); else p.p = Math.max(0, p.p - 0.2 * dt);
+    if (v > Vr && p.p > 0.07) { p.onG = false; toast('起飞！按 G 收起落架'); }
+    const nx_ = p.x + fx * v * dt, nz_ = p.z + fz * v * dt, hx = nx_ + fx * 20, hz = nz_ + fz * 20, B = blockAt(hx, hz); let blk = false; if (B) for (const b of B.boxes) if (!b.down && b.h > 2 && b !== p.box && hx > b.x0 - 1 && hx < b.x1 + 1 && hz > b.z0 - 1 && hz < b.z1 + 1) blk = true;      /* 在地上：机头撞到楼 / 别的飞机就停住 */
+    if (blk) { if (v > 12) Snd.crash(0.4); p.v = 0; } else { p.x = nx_; p.z = nz_; } const gy = isLand(p.x, p.z) ? groundY(p.x, p.z) : -0.5; p.y = gy; if (!isLand(p.x, p.z)) return planeCrash('冲出跑道掉进海里！'); }
+  else { const lf = clamp((v - Vs) / 18, 0, 1);
+    p.r += rollIn * 1.1 * dt; if (!rollIn) p.r *= Math.exp(-dt * 0.9); p.r = clamp(p.r, -1.0, 1.0);
+    p.p += pitchIn * 0.5 * dt * clamp(v / 80, 0.3, 1) - (1 - lf) * 0.35 * dt; p.p = clamp(p.p, -0.7, 0.6);
+    p.h -= g * Math.tan(p.r) / clamp(v, 45, 110) * 1.3 * dt;      /* 往右侧倾就往右转 */
+    const cp = Math.cos(p.p); p.x += fx * cp * v * dt; p.z += fz * cp * v * dt; p.y += (v * Math.sin(p.p) - (1 - lf) * 16 - (1 / Math.cos(p.r) - 1) * 4) * dt;
+    p.vs = v * Math.sin(p.p) - (1 - lf) * 16; const land = isLand(p.x, p.z), gy = land ? groundY(p.x, p.z) : -0.5;
+    if (p.y <= gy) { if (!land) return planeCrash('掉进海里了！'); if (!p.gear) return planeCrash('没放起落架就着陆——机腹擦地爆炸！'); if (p.vs < -8 || Math.abs(p.r) > 0.3 || p.p < -0.12) return planeCrash('着陆太猛，坠毁了！');
+      p.y = gy; p.onG = true; p.r = 0; p.p = Math.max(0, p.p); toast(p.vs > -3 ? '完美着陆！' : '着陆了（有点重）'); Snd.crash(0.25); }
+    // 撞楼
+    for (const s of [0, -1, 1]) { const x = p.x + Math.cos(p.h) * s * 15, z = p.z - Math.sin(p.h) * s * 15, B = blockAt(x, z); if (Math.abs(x) < HALF + 20 && Math.abs(z) < HALF + 20 && B) for (const b of B.boxes) if (!b.down && b.h > 3 && p.y + 2 < b.h && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) return planeCrash('撞到大楼了！'); }
+    if (p.y > 3000) p.y = 3000; }
+  if (p.box) { p.box.down = true; p.box = null; }
+  P.x = p.x; P.z = p.z; P.y = p.y + 3; P.h = p.h; W.heat = Math.max(0, W.heat);
+  planeSound(p);
+}
+function planeCrash(msg) { const p = P.plane; P.plane = null; PL.list = PL.list.filter(q => q !== p); const y = Math.max(p.y, isLand(p.x, p.z) ? groundY(p.x, p.z) : 0) + 2;
+  for (let k = 0; k < 10; k++) fxFlash(p.x + (R2() - 0.5) * 20, y + R2() * 6, p.z + (R2() - 0.5) * 20, 6, [1, 0.5, 0.15]); fxPuff(p.x, y, p.z, 60, [1, 0.6, 0.2], 18, true, 1.2); fxPuff(p.x, y, p.z, 40, [0.18, 0.17, 0.16], 8, false, 3, -2);
+  Snd.crash(1); W.shake = 1; toast(msg); P.x = p.x; P.z = p.z; if (!isLand(p.x, p.z)) { P.x = clamp(p.x, -HALF, HALF); P.z = clamp(p.z, -HALF, HALF); } P.y = groundY(P.x, P.z); pushOut(P, 0.4); planeHud(); planeSound(null); W.safeT = 0; hurt(200); }
+function planeBoard() { if (P.car || P.plane) return false; let best = null, bd = 16; for (const p of PL.list) { const d = Math.hypot(p.x - P.x, p.z - P.z); if (p.onG && d < bd) { bd = d; best = p; } } if (!best) return false;
+  P.plane = best; best.thr = 0; Cam.dist = 7; toast('上机了！W 加油门、↑↓ 拉起 / 压低机头、A D 转弯、G 起落架、F 下机（停定才可以）'); planeHud(); return true; }
+function planeExit() { const p = P.plane; if (!p) return false; if (!p.onG || p.v > 3) { toast('要停定在地上才可以下机'); return true; } P.plane = null; p.thr = 0; p.v = 0; P.x = p.x + Math.cos(p.h) * 4; P.z = p.z - Math.sin(p.h) * 4 + 0; P.y = groundY(P.x, P.z); pushOut(P, 0.4); planeHud(); planeSound(null); return true; }
+function planeGear() { const p = P.plane; if (!p) return; if (p.onG) return toast('在地上不可以收起落架'); p.gear = p.gear ? 0 : 1; toast(p.gear ? '放下起落架' : '收起起落架'); Snd.tone(220, 0.4, 0.15); }
+function planeView() { PL.view = (PL.view + 1) % 2; }
+// 镜头：跟在机尾后上方；或者驾驶舱视角
+function planeCam(dt) { const p = P.plane; if (!p) return; const fx = Math.sin(p.h), fz = Math.cos(p.h), cp = Math.cos(p.p), sp = Math.sin(p.p);
+  if (PL.view === 1) { Cam.x = p.x + fx * cp * 23.5; Cam.y = p.y + 4.2 + sp * 23; Cam.z = p.z + fz * cp * 23.5; Cam.tx = Cam.x + fx * cp * 50; Cam.ty = Cam.y + sp * 50 - 3; Cam.tz = Cam.z + fz * cp * 50; Cam.cur = 1; return; }
+  PL.ch = PL.ch === undefined ? p.h : PL.ch + angDiff(p.h, PL.ch) * (1 - Math.exp(-dt * 2.5)); const hx = Math.sin(PL.ch), hz = Math.cos(PL.ch), d = 58;
+  Cam.tx = p.x + fx * 6; Cam.ty = p.y + 5 + sp * 6; Cam.tz = p.z + fz * 6; Cam.x = p.x - hx * d; Cam.y = Math.max(p.y + 13 - sp * 20, (isLand(Cam.x, Cam.z) ? groundY(Cam.x, Cam.z) : 0) + 2); Cam.z = p.z - hz * d; Cam.cur = d; }
+function planeDraw(dyn, cam, night) {
+  const draw = (p, M) => { const lights = [night > 0.3 ? 0.35 : 0.02, 0.2, 0]; dyn.push([Rn.planes[p.liv], M, [1, 1, 1], 0.6, lights, 0, -100]);
+    for (const s of [-1, 1]) dyn.push([Rn.engine, M4.mul(M, M4.trs(s * 6.2, 1.55, 3.4, 0, 0, 0, 1, 1, 1)), [1, 1, 1], 0.6, lights, 0, -100]);
+    if (p.gear) dyn.push([Rn.gear, M, [1, 1, 1], 0.3, lights, 0, -100]);
+    const bl = (W.t * 1.2 + p.x * 0.01) % 1 < 0.08; for (const [x, y, z, c] of [[17.5, 2.6, -5, [1, 0.1, 0.1]], [-17.5, 2.6, -5, [0.1, 1, 0.2]], [0, 4.9, -21, [1, 1, 1]]]) dyn.push([Rn.ball, M4.mul(M, M4.trs(x, y, z, 0, 0, 0, 0.35, 0.35, 0.35)), c.map(v => v * (night > 0.3 ? 1 : 0.5)), 0, [1, 1, 0], 7, -100]);
+    if (bl) dyn.push([Rn.ball, M4.mul(M, M4.trs(0, 0.6, 2, 0, 0, 0, 0.5, 0.5, 0.5)), [1, 1, 1], 0, [1, 1, 0], 7, -100]); };
+  for (const p of PL.list) { if (Math.hypot(p.x - cam[0], p.z - cam[2]) > 3000) continue; draw(p, M4.trs(p.x, p.y, p.z, p.h, -p.p, p.r, 1, 1, 1)); }
+  const a = PL.ai; if (a) draw(a, M4.trs(a.x, a.y, a.z, a.h, -a.p, 0, 1, 1, 1));
+}
+// 背景里的航班：隔一阵就有一架飞机降落或者起飞
+function planeAIStep(dt) {
+  if (!PL.ai) { PL.aiT -= dt; if (PL.aiT > 0) return; PL.aiT = 45 + R2() * 40; const land = R2() < 0.5, A = AP;
+    PL.ai = land ? Object.assign(newPlane((R2() * 3) | 0, A.rx1 + 3200, 175, -Math.PI / 2), { mode: 'land', onG: false, v: 75, gear: 1, p: -0.05 }) : Object.assign(newPlane((R2() * 3) | 0, A.rx0 + 40, A.rwz, Math.PI / 2), { mode: 'takeoff', v: 0 }); PL.ai.z = A.rwz; return; }
+  const a = PL.ai, A = AP;
+  if (a.mode === 'takeoff') { a.v = Math.min(95, a.v + 2.6 * dt); if (a.v > 72) { a.p = Math.min(0.2, a.p + 0.08 * dt); a.y += a.v * Math.sin(a.p) * dt; if (a.y > 40) a.gear = 0; } a.x += a.v * Math.cos(a.p) * dt; if (a.x > A.rx1 + 5000 || a.y > 900) PL.ai = null; }
+  else { const td = A.rx1 - 260; if (a.x > td) { a.y = Math.max(CURB, (a.x - td) * Math.tan(0.052)); a.p = a.y > CURB + 0.5 ? -0.03 : Math.max(-0.0, a.p); } else { a.y = CURB; a.p = 0; a.v = Math.max(12, a.v - 2.6 * dt); if (a.v <= 12.5) PL.ai = null; } a.x -= a.v * dt; }
+}
+// 引擎声：低沉的轰隆 + 尖细的涡轮声，油门越大越响
+function planeSound(p) { if (!Snd.ctx) return; const A = Snd.ctx; if (!PL.snd && p) { const n = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), o = A.createOscillator(), og = A.createGain(); n.buffer = Snd.nb; n.loop = true; f.type = 'lowpass'; f.frequency.value = 500; n.connect(f); f.connect(g); g.connect(A.destination); g.gain.value = 0; o.type = 'sawtooth'; o.frequency.value = 900; o.connect(og); og.connect(A.destination); og.gain.value = 0; n.start(); o.start(); PL.snd = { g, og, o, f }; }
+  if (!PL.snd) return; const t = A.currentTime, on = p && !W.paused ? 1 : 0, th = p ? p.thr : 0; PL.snd.g.gain.setTargetAtTime(on * (0.08 + th * 0.25), t, 0.2); PL.snd.f.frequency.setTargetAtTime(300 + th * 900, t, 0.3); PL.snd.og.gain.setTargetAtTime(on * th * 0.012, t, 0.3); PL.snd.o.frequency.setTargetAtTime(700 + th * 900 + (p ? p.v : 0) * 2, t, 0.3); }
+// 飞行仪表
+function planeHud() { let h = $('fhud'); const p = P.plane; if (!p) { if (h) h.hidden = true; $('game').dataset.fly = 0; return; } $('game').dataset.fly = 1;
+  if (!h) { h = document.createElement('div'); h.id = 'fhud'; h.style.cssText = 'position:absolute;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;gap:14px;padding:8px 14px;border-radius:12px;background:rgba(0,0,0,.45);color:#e8f4ff;font:600 13px/1.25 ui-monospace,monospace;pointer-events:none;z-index:6;text-align:center'; $('game').appendChild(h); }
+  h.hidden = false; const kn = Math.round(p.v * 1.944), alt = Math.max(0, Math.round(p.y - (isLand(p.x, p.z) ? CURB : 0))), vs = p.onG ? 0 : Math.round((p.vs || 0) * 196.85 / 100) * 100, hd = ((Math.round((p.h * 180 / Math.PI) % 360) + 360) % 360);
+  const warn = !p.onG && p.v < 64 ? '<span style="color:#ff5a4d">失速！加油门 / 压低机头</span>' : !p.onG && alt < 120 && !p.gear && p.vs < -1 ? '<span style="color:#ffb648">放下起落架（G）</span>' : p.onG && p.v < 72 && p.thr > 0.5 ? '速度够 140 节就拉起' : '';
+  h.innerHTML = `<div>速度<br><b style="font-size:18px">${kn}</b> 节</div><div>高度<br><b style="font-size:18px">${alt}</b> 米</div><div>油门<br><b style="font-size:18px">${Math.round(p.thr * 100)}</b>%</div><div>爬升<br><b>${vs}</b> 尺/分</div><div>航向<br><b>${hd}°</b></div><div>起落架<br><b style="color:${p.gear ? '#5ee08a' : '#ffb648'}">${p.gear ? '放下' : '收起'}</b></div>${warn ? '<div style="align-self:center;max-width:180px">' + warn + '</div>' : ''}`; }
+
+function planeNear() { if (P.car || P.plane) return false; for (const p of PL.list) if (p.onG && Math.hypot(p.x - P.x, p.z - P.z) < 16) return true; return false; }
+function planeTip(s) { if (s || !planeNear()) return s; return (In.touch ? '点“上机”' : '按 F') + ' 上机开客机'; }
+function apMap(g) { const A = AP; g.fillStyle = '#2f6b34'; g.fillRect(A.L1.x0, A.L1.z0, A.L1.x1 - A.L1.x0, A.L1.z1 - A.L1.z0); g.fillRect(A.L2.x0, A.L2.z0, A.L2.x1 - A.L2.x0, A.L2.z1 - A.L2.z0); g.fillStyle = '#3a3f46'; g.fillRect(A.rx0, A.rwz - A.rwh, A.rx1 - A.rx0, A.rwh * 2); g.fillRect(A.rx0, A.tz - 11, 1500 - A.rx0, 22); g.fillRect(560, A.road - 6, A.L1.x1 - 590, 12); g.fillStyle = '#6a6e72'; g.fillRect(A.ax0, A.tz + 11, A.ax1 - A.ax0, A.az1 - A.tz - 11); g.fillStyle = '#9fb4c8'; g.fillRect(A.ax0 + 10, A.az1, A.ax1 - A.ax0 - 20, 48); }
 const DRV = { marks: null, mk: null, mkN: 0, MAX: 900, last: [null, null], smoke: [], fov: 0, camX: 0, wind: null };
 function playerCarStep(c, thr, steerIn, hand, dt) {
   // 两个轴的轮胎模型：前后轮各自算侧偏角和侧向力，力有上限（抓地极限），加速 / 刹车会把重量移到前后轮。
@@ -2963,7 +3192,7 @@ function playerCarStep(c, thr, steerIn, hand, dt) {
     if (spd < 3 || vf < 0) {      // 低速和倒车：按几何转向，横向速度很快消掉
       const rk = vf * Math.tan(del) / L, bl = clamp((spd - 1.5) / 1.5, 0, 1) * (vf > 0 ? 1 : 0); r = lerp(rk, r, bl * 0.9); vl *= Math.exp(-h * 9); vf += ax * h; if (Math.abs(vf) < 0.05 && thr === 0) vf = 0; c.h += r * h; af = ar = 0; continue; }
     af = Math.atan2(vl + a * r, spd) - del; ar = Math.atan2(vl - b * r, spd);
-    const Nf = m * g * b / L - m * ax * 0.32 / L, Nr = m * g * a / L + m * ax * 0.32 / L, muR = hand ? mu * 0.34 : c.drift && thr > 0.4 && !T.van && !T.bus ? mu * 0.9 : mu, Fx = m * ax, Fxr = Fx > 0 ? Fx * 0.6 : Fx * 0.4, Fxf = Fx - Fxr;
+    const Nf = m * g * b / L - m * ax * 0.32 / L, Nr = m * g * a / L + m * ax * 0.32 / L, muR = (hand ? mu * 0.34 : c.drift && thr > 0.4 && !T.van && !T.bus ? mu * 0.9 : mu) * (c.slide ? 0.72 : 1), Fx = m * ax, Fxr = Fx > 0 ? Fx * 0.6 : Fx * 0.4, Fxf = Fx - Fxr;
     const capF = Math.sqrt(Math.max(0, (mu * Nf) ** 2 - Fxf * Fxf)), capR = Math.sqrt(Math.max(0, (muR * Nr) ** 2 - Fxr * Fxr));
     const Fyf = clamp(-Cf * af, -capF, capF), Fyr = clamp(-Cr * ar, -capR, capR), cd = Math.cos(del);
     vl += ((Fyf * cd + Fyr) / m - vf * r) * h; r += ((a * Fyf * cd - b * Fyr) / Iz) * h; vf += (ax + vl * r) * h; r = clamp(r, -4, 4); c.h += r * h;
@@ -3001,7 +3230,7 @@ function windSound(f) {
   const t = Snd.ctx.currentTime; DRV.wind.g.gain.setTargetAtTime(P.car ? f * f * 0.13 : 0, t, 0.2); DRV.wind.lp.frequency.setTargetAtTime(450 + f * 700, t, 0.2);
 }
 function driveStep(dt) {
-  evStep(dt); inStep(dt); wxStep(dt);
+  evStep(dt); inStep(dt); wxStep(dt); planeAIStep(dt);
   routeStep(dt);
   audioStep(dt);
   for (const c of W.cars) if (c.doorT > 0) c.doorT -= dt;
@@ -3203,7 +3432,7 @@ function boot() {
     const t = 14 + R2() * (len - 28), x = onX ? (sd === 0 ? B.sx0 - 1.15 : B.sx1 + 1.15) : B.x0 + t, z = onX ? B.z0 + t : (sd === 2 ? B.sz0 - 1.15 : B.sz1 + 1.15); if (W.cars.some(o => Math.hypot(o.x - x, o.z - z) < 8)) continue; const q = R2(); spawnCar(q < 0.15 ? 1 : q < 0.3 ? 3 : q < 0.42 ? 2 : q < 0.6 ? 6 : q < 0.75 ? 7 : 0, x, z, onX ? 0 : Math.PI / 2, { mode: 'parked' }); }
   spawnCar(1, P.x + 8, ZS[12] + HZ[12] - 1.25, Math.PI / 2, { mode: 'parked' }).col = [0.55, 0.04, 0.04]; newJobPick();
   // 输入
-  addEventListener('keydown', e => { if (BM.open) { if (e.code === 'Escape' || e.code === 'KeyN') mapOpen(false); return; } if (e.code === 'Escape' || e.code === 'KeyP') { setPaused(!W.paused); return; } if (W.paused) return; In.keys[e.code] = true; if (e.code === 'KeyF' || e.code === 'KeyE') In.use = true; if (e.code === 'KeyQ') cycleWep(); if (e.code === 'KeyM') togglePhone(); if (e.code === 'KeyN') { mapOpen(!BM.open); return; } if (e.code === 'KeyH') surrender(); if (e.code === 'KeyR') radioNext(); if (/^Digit[1-5]$/.test(e.code)) cycleWep(+e.code[5] - 1); if (e.code === 'KeyJ') In.fire = true; if (e.code === 'KeyC') Cam.userT = 0; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
+  addEventListener('keydown', e => { if (BM.open) { if (e.code === 'Escape' || e.code === 'KeyN') mapOpen(false); return; } if (e.code === 'Escape' || e.code === 'KeyP') { setPaused(!W.paused); return; } if (W.paused) return; In.keys[e.code] = true; if (e.code === 'KeyF' || e.code === 'KeyE') In.use = true; if (e.code === 'KeyQ') cycleWep(); if (e.code === 'KeyM') togglePhone(); if (e.code === 'KeyN') { mapOpen(!BM.open); return; } if (e.code === 'KeyH') surrender(); if (e.code === 'KeyR') radioNext(); if (/^Digit[1-5]$/.test(e.code)) cycleWep(+e.code[5] - 1); if (e.code === 'KeyJ') In.fire = true; if (e.code === 'KeyC') { Cam.userT = 0; if (P.plane) planeView(); } if (e.code === 'KeyG') planeGear(); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
   addEventListener('keyup', e => { In.keys[e.code] = false; if (e.code === 'KeyJ') In.fire = false; }); addEventListener('blur', () => { In.keys = {}; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && !W.paused) setPaused(true); });
   const cv = $('cv'); document.addEventListener('mousemove', e => { if (document.pointerLockElement === cv) { In.mx -= e.movementX * 0.0028; In.my += e.movementY * 0.0022; } else if (In.drag) { In.mx -= e.movementX * 0.005; In.my += e.movementY * 0.004; } });
@@ -3221,6 +3450,12 @@ function boot() {
     const end = e => { if (e.pointerId !== id) return; id = null; In.st = 0; kn.style.transform = ''; }; z.addEventListener('pointerup', end); z.addEventListener('pointercancel', end);
     const ped = (bid, k) => { const b = $(bid); let pid = null; b.addEventListener('pointerdown', e => { pid = e.pointerId; try { b.setPointerCapture(pid); } catch (x) { } In[k] = true; b.classList.add('on'); Snd.init(); e.preventDefault(); }); const u = e => { if (e.pointerId !== pid) return; pid = null; In[k] = false; b.classList.remove('on'); }; b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u); };
     ped('bGas', 'gas'); ped('bRev', 'rev'); }      // 踏板：按住就一直踩，手指滑出按钮也不会松开
+  { const z = $('fzone'), kn = z.querySelector('.fk i'); let id = null, x0 = 0, y0 = 0; const set = e => { const dx = clamp((e.clientX - x0) / 80, -1, 1), dy = clamp((e.clientY - y0) / 80, -1, 1); In.fx = Math.abs(dx) < 0.06 ? 0 : dx; In.fy = Math.abs(dy) < 0.06 ? 0 : -dy; kn.style.transform = 'translate(' + dx * 52 + 'px,' + dy * 52 + 'px)'; };      // 飞机摇杆：手指放下的地方是中心
+    z.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; try { z.setPointerCapture(id); } catch (x) { } Snd.init(); set(e); e.preventDefault(); }); z.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
+    const end = e => { if (e.pointerId !== id) return; id = null; In.fx = In.fy = 0; kn.style.transform = ''; }; z.addEventListener('pointerup', end); z.addEventListener('pointercancel', end);
+    const th = $('fthr'), bar = th.querySelector('i'); let tid = null; const tset = e => { const r = th.getBoundingClientRect(), v = clamp(1 - (e.clientY - r.top) / r.height, 0, 1); In.thrAbs = Math.round(v * 20) / 20; bar.style.height = (In.thrAbs * 100) + '%'; };      // 油门推杆：推上去就一直保持
+    th.addEventListener('pointerdown', e => { tid = e.pointerId; try { th.setPointerCapture(tid); } catch (x) { } tset(e); e.preventDefault(); }); th.addEventListener('pointermove', e => { if (e.pointerId === tid) tset(e); }); th.addEventListener('pointerup', () => { tid = null; });
+    $('bGear').onclick = planeGear; $('bFv').onclick = planeView; const fb = $('bFb'); fb.addEventListener('pointerdown', e => { In.fBrake = true; e.preventDefault(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) fb.addEventListener(ev, () => { In.fBrake = false; }); }
   hold('bUse', () => { In.use = true; }); hold('bJump', () => { In.jump = true; In.keys.Space = !!P.car; }, () => { In.keys.Space = false; In.jump = false; }); hold('bBrake', () => { In.brake = true; }, () => { In.brake = false; }); hold('bCam', () => { Cam.dist = Cam.dist > 12 ? 5 : Cam.dist + 4; Cam.userT = 0; });
   const setTouch = v => { if (In.touch !== v) { In.touch = v; $('game').dataset.touch = v ? 1 : 0; } }; if (matchMedia('(pointer: coarse)').matches) setTouch(true); addEventListener('touchstart', () => setTouch(true), { passive: true });
   for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false });
