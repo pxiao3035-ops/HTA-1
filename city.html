@@ -58,7 +58,23 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
 #menu .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } #menu .row > span { color: var(--dim); min-width: 4em; }
 #err { color: var(--red); }
 #hp { width: 150px; height: 9px; background: rgba(0, 0, 0, .45); border: 1px solid var(--line); border-radius: 4px; position: relative; overflow: hidden; justify-self: end; margin-top: 4px; } #hpb { position: absolute; inset: 0 auto 0 0; width: 100%; background: #4fd86a; } #arb { position: absolute; inset: 0 auto auto 0; width: 0; height: 3px; background: #8fd0ff; }
-#wep { font-size: 14px; } #cross { left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border: 2px solid rgba(255, 255, 255, .85); border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
+#wep { font-size: 14px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; } #wep .wi { display: inline-flex; opacity: .95; }
+#tret { position: absolute; inset: 0; pointer-events: none; z-index: 12; }
+#trC { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 15px, #000 16px); mask: radial-gradient(circle, transparent 15px, #000 16px); }
+#tret::before, #tret::after { content: ""; position: absolute; left: 50%; top: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 2px #000; }
+#tret::before { width: 2px; height: 14px; margin: -7px 0 0 -1px; } #tret::after { width: 14px; height: 2px; margin: -1px 0 0 -7px; }
+#trG { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid #ffd34d; box-shadow: 0 0 3px #000; } #trG.ok { border-color: #4fd86a; }
+#trL { position: absolute; } #trL i { position: absolute; width: 46px; height: 46px; left: -23px; top: -23px; border: 2px solid #ff4a3d; transform: rotate(45deg); box-shadow: 0 0 4px #000; }
+#trL b { position: absolute; left: 32px; top: -10px; white-space: nowrap; color: #ff6a5d; font-size: 13px; text-shadow: 0 1px 3px #000; }
+#trI { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); color: #fff; font-size: 13px; background: rgba(0,0,0,.45); padding: 4px 10px; border-radius: 10px; white-space: nowrap; }
+#wwheel { position: absolute; inset: 0; z-index: 40; background: radial-gradient(circle, rgba(0,0,0,.35), rgba(0,0,0,.6)); touch-action: none; }
+#wwRing { position: absolute; left: 50%; top: 50%; width: min(78vmin, 460px); height: min(78vmin, 460px); transform: translate(-50%, -50%); border-radius: 50%; background: rgba(12,16,24,.55); box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+.wwi { position: absolute; width: 22%; height: 22%; transform: translate(-50%, -50%); border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: #f2f2f2; display: flex; align-items: center; justify-content: center; touch-action: none; }
+.wwi i { position: absolute; bottom: 6%; right: 14%; font-style: normal; font-size: 11px; opacity: .55; }
+.wwi.on { background: #ffd34d; color: #111; transform: translate(-50%, -50%) scale(1.12); } .wwi.cur { box-shadow: 0 0 0 2px #4fd86a; } .wwi.no { opacity: .3; }
+#wwMid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; color: #fff; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+#wwMid b { font-size: 18px; } #wwMid span { font-size: 13px; opacity: .8; }
+#shopList button { display: flex; align-items: center; gap: 10px; text-align: left; } #shopList .si { display: inline-flex; width: 44px; justify-content: center; color: #ffd34d; } #cross { left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border: 2px solid rgba(255, 255, 255, .85); border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
 #fade { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #060203; }
 #hurt { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(200, 20, 10, .6) 100%); }
 #shop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; background: rgba(12, 18, 26, .92); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 8px; } #shop h2 { margin: 0; font-size: 20px; } #shop p { margin: 0; color: var(--amber); font-family: var(--f-num); } #shopList { display: grid; gap: 6px; } #shop button { text-align: left; } #shop button:disabled { opacity: .4; }
@@ -123,11 +139,12 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
       <dt>N</dt><dd>大地图（点一下设导航，拖动、缩放）</dd>
       <dt>R</dt><dd>开车时转收音机电台</dd>
       <dt>H</dt><dd>被通缉时向附近的警察投降（罚款少些，赃款没收）</dd>
-      <dt>Q · 1–5</dt><dd>换武器</dd>
+      <dt>Q · 1–7</dt><dd>换武器（6 火箭筒、7 手雷，在枪店买）· 坦克：手机 → 车库 → 免费叫车 → 坦克，鼠标左键 / “开炮”打炮，炮塔跟着镜头转</dd>
       <dt>空格</dt><dd>跳 / 手刹（开车时拉手刹甩尾，再给油反打方向可以一直漂）</dd>
       <dt>T · C · Esc</dt><dd>快进时间 · 镜头回正 · 暂停</dd>
       <dt>触屏</dt><dd>左下摇杆移动，右半屏滑动转视角，右下按钮：武器、打、上车、视角、跑、跳</dd>
     </dl>
+    <div class="row"><span>无限存款</span><div class="seg" id="infSeg"><button data-i="1">开</button><button data-i="0" aria-pressed="true">关</button></div></div>
     <div class="row"><span>驾驶辅助</span><div class="seg" id="aSeg"><button data-a="9">稳</button><button data-a="5" aria-pressed="true">标准</button><button data-a="0">关（硬核）</button></div></div>
     <div class="row"><span>画质</span><div class="seg" id="qSeg"><button data-q="0">流畅</button><button data-q="1" aria-pressed="true">标准</button><button data-q="2">高清</button></div></div>
     <div class="row"><span>时间</span><div class="seg" id="tSeg"><button data-t="8">早晨</button><button data-t="13">正午</button><button data-t="17.3" aria-pressed="true">黄昏</button><button data-t="22">夜晚</button></div></div>
@@ -214,7 +231,7 @@ const TRK = { area: { x0: 590, x1: 1520, z0: -1070, z1: -110 }, cz: -290, cw: 7,
 const inTrackArea = (x, z) => x > TRK.area.x0 - 1 && x < TRK.area.x1 && z > TRK.area.z0 && z < TRK.area.z1;
 const onPaddock = (x, z) => (x > 598 && x < 638 && z > -345 && z < -235) || (x < 600 && Math.abs(z - TRK.cz) < TRK.cw);
 // 可以走进去的铺头：[类型, 街区 i, 街区 j, 朝哪边开门（0 西 1 东 2 北 3 南）, 名字, 招牌字]（全是虚构的店名）
-const IN_PLAN = [['cafe', 3, 11, 3, '华记茶餐厅', '華 記 茶 餐 廳'], ['fashion', 6, 10, 1, '型格时装', '型 格 時 裝'], ['cafe', 7, 7, 0, '好时冰室', '好 時 冰 室'], ['fashion', 3, 9, 1, '潮人服饰', '潮 人 服 飾'], ['cafe', 7, 4, 0, '新港茶餐厅', '新 港 茶 餐 廳'], ['casino', 7, 9, 0, '金龙娱乐场', '金 龍 娛 樂 場']];
+const IN_PLAN = [['cafe', 3, 11, 3, '华记茶餐厅', '華 記 茶 餐 廳'], ['fashion', 6, 10, 1, '型格时装', '型 格 時 裝'], ['cafe', 7, 7, 0, '好时冰室', '好 時 冰 室'], ['fashion', 3, 9, 1, '潮人服饰', '潮 人 服 飾'], ['cafe', 7, 4, 0, '新港茶餐厅', '新 港 茶 餐 廳'], ['casino', 7, 9, 0, '金龙娱乐场', '金 龍 娛 樂 場'], ['guns', 5, 9, 3, '自由枪械行', '★ 自 由 槍 械 ★']];
 function makeAtlas() {
   const c = document.createElement('canvas'); c.width = c.height = 2048; const g = c.getContext('2d'), R = rng(99), font = '"PingFang HK", "PingFang SC", "Noto Sans CJK HK", "Noto Sans CJK SC", "Microsoft JhengHei", "Heiti SC", sans-serif';
   const pal = [['#7a0c12', '#ffe9a8', '#ff5a4d'], ['#0c2a66', '#e6f4ff', '#57c8ff'], ['#0d4a2c', '#f4ffd8', '#58ffa0'], ['#141414', '#ffd34d', '#ff5ad2'], ['#5a0d4a', '#fff0fb', '#ff8ad8'], ['#f2efe6', '#b01218', '#b01218'], ['#082c3a', '#fff', '#3ad6c4'], ['#3a2206', '#ffe0a0', '#ffa030']];
@@ -231,7 +248,7 @@ function makeAtlas() {
   big(0, 1792, 1024, 256, '#1c1606', '#ffd21a', '#ffcf3d', '環 球 找 換', 'MONEY CHANGER · 兌換'); big(1024, 1792, 512, 256, '#0a2a66', '#ffffff', '#57c8ff', 'ATM', '自 動 櫃 員 機');
   { g.fillStyle = '#050505'; g.fillRect(1536, 1792, 512, 256); g.font = '700 40px ui-monospace, Menlo, monospace'; g.textBaseline = 'middle'; g.textAlign = 'left'; const rows = [['USD', '7.78', '7.82'], ['RMB', '1.07', '1.10'], ['JPY', '.051', '.053'], ['EUR', '8.41', '8.55']]; rows.forEach((r, i) => { const y = 1792 + 34 + i * 60; g.fillStyle = '#ffb43a'; g.fillText(r[0], 1556, y); g.fillStyle = '#ff4a3a'; g.fillText(r[1], 1700, y); g.fillStyle = '#3aff6a'; g.fillText(r[2], 1856, y); }); }
   // 走得进去的铺头的招牌、茶餐厅价目表
-  { const PAL = { cafe: [['#0a3420', '#cfe8b4', '#3fbf78'], ['#4e0707', '#e8cf88', '#d8a830']], fashion: [['#121212', '#e6e6e6', '#d84ab0'], ['#17172a', '#e8c548', '#4aa8d8']], casino: [['#240305', '#d49a2a', '#a8306c'], ['#240305', '#d49a2a', '#a8306c']] };
+  { const PAL = { cafe: [['#0a3420', '#cfe8b4', '#3fbf78'], ['#4e0707', '#e8cf88', '#d8a830']], fashion: [['#121212', '#e6e6e6', '#d84ab0'], ['#17172a', '#e8c548', '#4aa8d8']], casino: [['#240305', '#d49a2a', '#a8306c'], ['#240305', '#d49a2a', '#a8306c']], guns: [['#0b1a3a', '#c9d8f0', '#c81a26'], ['#0b1a3a', '#c9d8f0', '#c81a26']] };
     IN_PLAN.forEach((P_, i) => { const pl = PAL[P_[0]][i % 2 ? 1 : 0], x = 1280, y = 1024 + i * 85, w = 768, h = 85; g.fillStyle = pl[0]; g.fillRect(x, y, w, h); g.strokeStyle = pl[2]; g.lineWidth = 5; g.shadowColor = pl[2]; g.shadowBlur = 12; g.strokeRect(x + 8, y + 8, w - 16, h - 16);
       g.fillStyle = pl[1]; g.shadowColor = pl[1]; g.shadowBlur = 8; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 56px ' + font; g.fillText(P_[5], x + w / 2, y + h / 2 + 2); g.shadowBlur = 0; });
     const x = 0, y = 1280; g.fillStyle = '#123524'; g.fillRect(x, y, 256, 256); g.strokeStyle = '#c9a54a'; g.lineWidth = 8; g.strokeRect(x + 4, y + 4, 248, 248); g.fillStyle = '#fff'; g.textBaseline = 'middle';
@@ -274,7 +291,7 @@ const signUV = (vert, k) => vert ? [k * 128 / 2048, 0, (k + 1) * 128 / 2048, 512
   const mark = (name, x, z, cx, cz) => City.marks.push({ name, x, z, cx, cz });
   // ---------- 可以走进去的铺头：楼的地面一层挖空成一间房，门口两边是玻璃橱窗 ----------
   City.ints = []; const inPlan = IN_PLAN.map(p => ({ p, used: false }));
-  const inPick = (g, ax, az, bxx, bz, h) => { if (!/^(mid|down)$/.test(g.kind) || h < 14) return null;
+  const inPick = (g, ax, az, bxx, bz, h) => { if (!/^(mid|down|guns)$/.test(g.kind) || h < 14) return null;
     for (let n = 0; n < inPlan.length; n++) { const Q = inPlan[n], q = Q.p; if (Q.used || q[0] === 'casino' || g.i0 !== q[1] || g.j0 !== q[2]) continue; const f = q[3], onX = f < 2, edge = [ax, bxx, az, bz][f], lim = [g.x0, g.x1, g.z0, g.z1][f]; if (!g.open[f] || Math.abs(edge - lim) > 4) continue;
       const lo = onX ? az : ax, hi = onX ? bz : bxx, D = onX ? bxx - ax : bz - az, c = (lo + hi) / 2, mid = onX ? (g.z0 + g.z1) / 2 : (g.x0 + g.x1) / 2; if (hi - lo < 11 || D < 9 || Math.abs(c - mid) > 26) continue;
       if ([[ax, az], [bxx, az], [ax, bz], [bxx, bz]].some(([x, z]) => hillAt(x, z) > 0.01)) continue; Q.used = true; return { kind: q[0], name: q[4], sign: n, f, lo, hi, D, c, Wr: Math.min(hi - lo - 2, 13), Dr: Math.min(D - 1, 11) }; }
@@ -692,7 +709,7 @@ function initGL() {
   Rn.shFB = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, Rn.shFB); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, Rn.shTex, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   { const o = [], D = [1, 1, 1], M = [1.6, 1.6, 1.7]; box(o, -0.025, 0.02, -0.04, 0.025, 0.075, 0.17, D, 0); box(o, -0.022, -0.1, -0.05, 0.022, 0.025, 0.02, D, 0); box(o, -0.008, -0.03, 0.02, 0.008, -0.02, 0.07, D, 0); box(o, -0.006, 0.075, 0.13, 0.006, 0.09, 0.15, M, 0); Rn.pistol = mesh(o); }      // 手枪：枪身、握把、扳机护圈、准星
   { const o = [], D = [1, 1, 1], W_ = [0.9, 0.75, 0.55]; box(o, -0.032, -0.02, -0.12, 0.032, 0.065, 0.3, D, 0); box(o, -0.013, 0.012, 0.3, 0.013, 0.038, 0.6, D, 0); box(o, -0.026, -0.06, -0.44, 0.026, 0.05, -0.12, W_, 0); box(o, -0.02, -0.17, 0.06, 0.02, -0.02, 0.14, D, 0); box(o, -0.02, -0.13, -0.06, 0.02, -0.02, -0.01, D, 0); box(o, -0.03, -0.035, 0.32, 0.03, 0.015, 0.46, W_, 0); box(o, -0.01, 0.065, 0.0, 0.01, 0.1, 0.06, D, 0); Rn.rifle = mesh(o); }      // 长枪：机匣、枪管、枪托、弹匣、握把、护木、瞄具
-  Rn.cars = CAR_TYPES.map(t => { const o = carMesh(t); carExtra(t, o); return mesh(o); }); Rn.carsB = CAR_TYPES.map(t => { const o = carMesh(t, 'body'); carExtra(t, o); return mesh(o); }); Rn.wheels = CAR_TYPES.map(t => [mesh(carMesh(t, 'wL')), mesh(carMesh(t, 'wR'))]);
+  Rn.cars = CAR_TYPES.map(t => { const o = carMesh(t); carExtra(t, o); return mesh(o); }); Rn.carsB = CAR_TYPES.map(t => { const o = carMesh(t, 'body'); carExtra(t, o); return mesh(o); }); Rn.wheels = CAR_TYPES.map(t => [mesh(carMesh(t, 'wL')), mesh(carMesh(t, 'wR'))]); Rn.turret = mesh(turretMesh()); Rn.barrel = mesh(barrelMesh()); Rn.turretAA = mesh(turretAAMesh()); Rn.barrelAA = mesh(barrelAAMesh()); Rn.turretML = mesh(turretMLMesh()); Rn.barrelML = mesh(barrelMLMesh());
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
 }
 // 画面先画到一张离屏的高动态范围图上（带抗锯齿），再做泛光和调色
@@ -740,6 +757,9 @@ const CAR_TYPES = [
   { name: '雪糕车', len: 5.6, w: 2.0, body: 0.75, cab: [-2.6, 2.4], rake: [0.03, 0.12], ch: 1.4, top: 95, acc: 4, grip: 6, van: 1, ice: 1, paint: [0.98, 0.9, 0.8], roof: 1 },
   { name: '大型电单车', len: 2.35, w: 0.85, body: 0, cab: [0, 0], rake: [0, 0], ch: 0, top: 230, acc: 11, grip: 9, bike: 1 },
   { name: '老爷车', len: 4.5, w: 1.78, body: 0.7, cab: [-1.25, 0.45], rake: [0.22, 0.22], ch: 0.64, top: 120, acc: 4.8, grip: 6.4, paints: [[0.55, 0.75, 0.75], [0.85, 0.82, 0.72], [0.5, 0.08, 0.1], [0.12, 0.2, 0.15]] },
+  { name: '坦克', len: 7.4, w: 3.5, body: 0.9, cab: [0, 0], rake: [0, 0], ch: 0, top: 72, acc: 5.2, grip: 10, tank: 1, paint: [0.33, 0.37, 0.22] },
+  { name: '防空坦克', len: 7.0, w: 3.4, body: 0.9, cab: [0, 0], rake: [0, 0], ch: 0, top: 78, acc: 5.6, grip: 10, tank: 1, aa: 1, paint: [0.4, 0.42, 0.38] },
+  { name: '火箭炮车', len: 7.6, w: 3.4, body: 0.9, cab: [0, 0], rake: [0, 0], ch: 0, top: 70, acc: 5, grip: 10, tank: 1, mlrs: 1, paint: [0.62, 0.55, 0.38] },
 ];
 // 路上车流的比例：[车型, 权重]
 const TRAFFIC = [[3, 18], [5, 9], [2, 9], [1, 4], [6, 12], [7, 11], [0, 16], [10, 8], [11, 6], [12, 5], [13, 2], [14, 7], [15, 4], [16, 2], [17, 2], [18, 6], [19, 5], [20, 3], [21, 1], [22, 2], [23, 1], [24, 1], [25, 2], [26, 2]];
@@ -747,6 +767,7 @@ function trafficType() { let n = 0; for (const t of TRAFFIC) n += t[1]; let q = 
 const PAINTS = [[0.5, 0.05, 0.05], [0.05, 0.12, 0.34], [0.78, 0.78, 0.8], [0.03, 0.03, 0.035], [0.38, 0.4, 0.43], [0.06, 0.24, 0.15], [0.62, 0.62, 0.6], [0.2, 0.22, 0.26], [0.75, 0.74, 0.7], [0.3, 0.08, 0.1]];
 function wheelSpec(T) { const hw = T.w / 2, hl = T.len / 2; if (T.bike) return { r: 0.31, w: 0.12, x: 0, zs: [0.72, -0.68], single: true }; return T.bus ? { r: 0.5, w: 0.3, x: hw - 0.01, zs: [hl - 2.3, -hl + 2.2] } : { r: T.van || T.suv ? 0.4 : T.len < 4 ? 0.31 : 0.34, w: 0.24, x: hw + 0.005, zs: [hl - 0.92 - (T.van ? 0.3 : 0), -hl + 0.95 + (T.van ? 0.5 : 0)] }; }
 function carMesh(T, mode) {
+  if (T.tank) return tankMesh(T, mode);
   const o = [], hw = T.w / 2, hl = T.len / 2, WH = [1, 1, 1], G = [0.02, 0.03, 0.04], K = [0.025, 0.025, 0.03], SIL = [0.62, 0.64, 0.66], sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   // 轮子：胎面 + 胎侧 + 轮辋边 + 五辐轮毂 + 中心盖
   const wheel = (cx, cz, r, w, sx) => { if (mode === 'body') return; const seg = 20, DK = [0.035, 0.035, 0.04], xo = cx + sx * 0.03, xi = cx - sx * w, nn = [sx, 0, 0], P = (a, k, dx) => [xo + sx * (dx || 0), r + Math.sin(a) * r * k, cz + Math.cos(a) * r * k], put = (p, n, cl, m) => o.push(p[0], p[1], p[2], n[0], n[1], n[2], cl[0], cl[1], cl[2], m);
@@ -842,7 +863,7 @@ function carStep(c, thr, steer, hand, dt) {
   // 撞楼、撞树：车头车尾各一个圆
   railHit(c, nfx, nfz);
   let crash = 0; for (const s of [1, -1]) { const o = { x: c.x + nfx * s * c.off, z: c.z + nfz * s * c.off, nx: 0, nz: 0 }, ox = o.x, oz = o.z; if (pushOut(o, c.rad)) { c.x += o.x - ox; c.z += o.z - oz; crash = Math.max(crash, wallImpulse(c, o.x - o.nx * c.rad, o.z - o.nz * c.rad, o.nx, o.nz)); } }
-  if (crash > 7) { c.hp -= (crash - 5) * 0.3 * (c.armor ? 0.4 : 1) * (c.dmgK || 1); c.vx *= 0.7; c.vz *= 0.7; }
+  if (crash > 7) { c.hp -= (crash - 5) * 0.3 * (c.armor ? 0.4 : 1) * (c.dmgK || 1) * (c.T.tank ? 0.05 : 1); c.vx *= 0.7; c.vz *= 0.7; }
   const gy = groundY(c.x, c.z); c.y = lerp(c.y, gy, 1 - Math.exp(-dt * 14)); c.roll = lerp(c.roll, -c.steer * Math.min(Math.abs(vf), 22) * 0.004 - vl * 0.012, 1 - Math.exp(-dt * 8)); c.pitch = lerp(c.pitch, clamp(-thr * 0.02 * (vf < top * 0.8 ? 1 : 0.3), -0.03, 0.04), 1 - Math.exp(-dt * 6));
   return { vf, skid, crash };
 }
@@ -855,12 +876,17 @@ function aiCar(c, dt, ctl) {
   else {
     // 自己在路段上走到哪了：投影到路段方向
     const [nx, nz] = nodePos(c.i, c.j); const nh = c.di ? HX[c.i + c.di] : HZ[c.j + c.dj]; c.s = (c.x - nx) * c.di + (c.z - nz) * c.dj; const stopD = seg - nh - 3 - c.s, red = stopD > 0 && stopD < 40 && !lightGreen(c.i + c.di, c.j + c.dj, !!c.di) && !(stopD < 5 && vf > 6); if (c.s > seg - nh - 3 && !red) routeNext(c);
-    const p = lanePoint(c, Math.min(c.s + 7 + vf * 0.5, seg + 4)); tx = p[0]; tz = p[1]; want = c.s > seg - nh - 16 || c.s < nh + 2 ? 6.5 : (c.fast ? 16 : 12.5) * (c.auto ? AUTO.k : 1); if (c.scared > 0) { c.scared -= dt; want = 24; }      /* 听到枪声的司机会踩油门冲走 */
+    const lo0 = c.lo; if (c.ovT > 0) { c.ovT -= dt; c.lo = c.lo - (c.ovW || 2.6); } const p = lanePoint(c, Math.min(c.s + 7 + vf * 0.5, seg + 4)); c.lo = lo0; tx = p[0]; tz = p[1]; want = c.s > seg - nh - 16 || c.s < nh + 2 ? 6.5 : (c.fast ? 16 : 12.5) * (c.auto ? AUTO.k : 1); if (c.scared > 0) { c.scared -= dt; want = 24; }      /* 听到枪声的司机会踩油门冲走 */
     if (red && !(c.scared > 0) && !c.crim) want = Math.min(want, Math.max(0, (stopD - 1.5) * 1.1));
     if (c.slow) want = Math.min(want, 8); if (c.follow && W.cars.includes(c.follow)) { const L = c.follow, dd = Math.hypot(L.x - c.x, L.z - c.z); tx = L.x - Math.sin(L.h) * 5; tz = L.z - Math.cos(L.h) * 5; want = clamp((dd - 9) * 1.2 + Math.hypot(L.vx, L.vz), 0, 14); }      /* 婚车跟着头车 */
     if (c.halt > 0) { c.halt -= dt; want = 0; if (c.halt < 0.2 && pDist(c) < 60 && R2() < 0.5) { Snd.tone(420, 0.35, 0.12); Snd.tone(530, 0.35, 0.1); } }      // 被撞了先停一停，按喇叭      // 红灯：在停止线前停下
-    const inX = c.s < nh + 4 || stopD < 6, lw = inX ? 3.4 : 2.1, w0 = want; if (c.push > 0) c.push -= dt; else for (const o of W.cars) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z; if (dx > 40 || dx < -40 || dz > 40 || dz < -40) continue; const f = dx * fx + dz * fz, l = dx * fz - dz * fx; if (f > 0 && f < 9 + vf * 0.9 && Math.abs(l) < (c.auto && o.ai && o.ai.mode === 'parked' && !o.T.bus ? 1.0 : lw)) want = Math.min(want, f < 7 ? 0 : (f - 7) * 1.2); }      /* 无人驾驶：路边停着的车只要不正正挡住就绕出去 */      // 在路口里看得更宽，横过来的车也会让
-    if (want < 0.5 && w0 > 3 && !red) { c.wt = (c.wt || 0) + dt; if (c.wt > (c.auto ? 3 : 7)) { c.wt = 0; const hw_ = c.di ? HZ[c.j] : HX[c.i], n_ = lanesOf(hw_); if (c.auto && n_ > 1) { c.lane = (c.lane + 1) % n_; c.lo = (c.lane + 0.5) * (hw_ - 0.45) / n_; c.push = 0.8; } else c.push = 1.6; } } else c.wt = 0;      /* 无人驾驶：前面塞住就转去旁边那条线 */      /* 路口塞死了（大家互相等）：等太久就慢慢挤过去 */
+    const inX = c.s < nh + 4 || stopD < 6, lw = inX ? 3.4 : 2.1, w0 = want; let blk = null, blkL = 0; if (c.push > 0) c.push -= dt; else for (const o of W.cars) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z; if (dx > 40 || dx < -40 || dz > 40 || dz < -40) continue; const f = dx * fx + dz * fz, l = dx * fz - dz * fx, lc = c.ovT > 0 ? l - (c.ovL || 0) : l; if (f > 0 && f < 9 + vf * 0.9 && Math.abs(lc) < (c.auto && o.ai && o.ai.mode === 'parked' && !o.T.bus ? 1.0 : lw)) { const w2 = f < 7 ? 0 : (f - 7) * 1.2; if (w2 < want) { want = w2; blk = o; blkL = l; } } }      /* 无人驾驶：路边停着的车只要不正正挡住就绕出去 */      // 在路口里看得更宽，横过来的车也会让
+    if (want < 0.5 && w0 > 3 && !red) { c.wt = (c.wt || 0) + dt; c.jamT = (c.jamT || 0) + dt;
+      const still = blk && !blk.racer && (blk.wreck || !blk.ai || blk.ai.mode === 'parked' || blk.hazard);
+      if (still && c.wt > (c.auto ? 1.5 : 2.5) && !(c.ovT > 0)) { c.wt = 0; c.ovT = 6; c.ovW = clamp(blk.T.w + 0.9 - (blkL > 0 ? -1 : 1) * 0, 2.2, 3.6); c.ovL = -(c.ovW) * 1; }      /* 前面是停着 / 撞坏 / 塞死的车：打方向从旁边绕过去 */
+      else if (c.wt > (c.auto ? 3 : 7)) { c.wt = 0; const hw_ = c.di ? HZ[c.j] : HX[c.i], n_ = lanesOf(hw_); if (c.auto && n_ > 1) { c.lane = (c.lane + 1) % n_; c.lo = (c.lane + 0.5) * (hw_ - 0.45) / n_; c.push = 0.8; } else c.push = 1.6; } }      /* 路口塞死了（大家互相等）：等太久就慢慢挤过去 */
+    else { c.wt = 0; if (vf > 2) c.jamT = 0; }
+    if ((c.jamT || 0) > 25 && !c.keep && !c.auto && c !== P.car && pDist(c) > 45) { c.gone = true; }      /* 塞太久而且你看不到：让它消失，交通会在别处补车 */      /* 无人驾驶：前面塞住就转去旁边那条线 */      /* 路口塞死了（大家互相等）：等太久就慢慢挤过去 */
     const dx = P.x - c.x, dz = P.z - c.z, f = dx * fx + dz * fz, l = dx * fz - dz * fx; if (!P.car && f > 0 && f < 8 + vf * 0.8 && Math.abs(l) < 1.8) want = 0;
     if (c.auto) for (const q of W.peds) { if (!q || q.dead > 0) continue; const ex = q.x - c.x, ez = q.z - c.z; if (ex > 30 || ex < -30 || ez > 30 || ez < -30) continue; const f2 = ex * fx + ez * fz, l2 = ex * fz - ez * fx; if (f2 > 0 && f2 < 6 + vf * 1.0 && Math.abs(l2) < c.T.w / 2 + 0.9) want = Math.min(want, f2 < 4 ? 0 : (f2 - 4) * 0.8); }      /* 无人驾驶会让行人 */
   }
@@ -935,19 +961,19 @@ const Snd = { ctx: null, init() { if (this.ctx) return; try { const A = this.ctx
 // 街名取自尖沙咀一带（位置只是大致对应，不是实景地图）
 const ST_NS = ['海旁路', '港威徑', '廣東道', '九龍公園徑', '漢口道', '亞士厘道', '樂道', '彌敦道', '加拿芬道', '寶勒巷', '漆咸道南', '科學館道', '麼地道', '康莊道', '紅磡繞道'], ST_EW = ['佐敦道', '寶靈街', '柯士甸道', '山林道', '金巴利道', '加連威老道', '金馬倫道', '海防道', '宜昌街', '北京道', '河內道', '中間道', '梳士巴利道', '星光大道', '海濱長廊'];
 let toastT = 0; function toast(s) { const e = $('toast'); e.textContent = s; e.classList.add('on'); toastT = 2.2; }
-function save() { try { localStorage.setItem('harborcity.v1', JSON.stringify({ cash: W.cash, got: W.got, has: W.has, ammo: W.ammo, armor: W.armor, econ: econSave(), crime: crimeSave() })); } catch (e) { } }
+function save() { try { localStorage.setItem('harborcity.v1', JSON.stringify({ cash: W.inf ? (W.realCash || 0) : W.cash, got: W.got, has: W.has, ammo: W.ammo, armor: W.armor, econ: econSave(), crime: crimeSave() })); } catch (e) { } }
 function load() { try { const d = JSON.parse(localStorage.getItem('harborcity.v1') || 'null'); if (d) { W.cash = d.cash | 0; W.got = d.got || {}; if (d.has) Object.assign(W.has, d.has); if (d.ammo) Object.assign(W.ammo, d.ammo); W.armor = d.armor | 0; econLoad(d); crimeLoad(d); } } catch (e) { } }
 function newJobPick() { for (let k = 0; k < 50; k++) { const s = City.spots[(R2() * City.spots.length) | 0], d = Math.hypot(s[0] - P.x, s[1] - P.z); if (d > 90 && d < 330) { W.jobPick = { x: s[0], z: s[1] }; return; } } const s = City.spots[0]; W.jobPick = { x: s[0], z: s[1] }; }
 function startJob() { for (let k = 0; k < 80; k++) { const s = City.spots[(R2() * City.spots.length) | 0], d = Math.hypot(s[0] - P.x, s[1] - P.z); if (d > 280 && d < 760) { W.job = { x: s[0], z: s[1], dist: d, t: 22 + d / 9, pay: Math.round((60 + d * 0.5) * jobMul('deliv')) }; W.jobPick = null; toast('接到快递单：送到黄色光柱'); Snd.tone(660, 0.2); return; } } }
 function hud() {
   planeHud();
-  $('cash').textContent = '$' + W.cash.toLocaleString('en-US'); const h = Math.floor(W.time), m = Math.floor((W.time - h) * 60); $('clock').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + wxHud();
+  if (W.inf) W.cash = INF_CASH; $('cash').textContent = W.inf ? '$ ∞ 无限' : '$' + W.cash.toLocaleString('en-US'); const h = Math.floor(W.time), m = Math.floor((W.time - h) * 60); $('clock').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + wxHud();
   { let nm = ''; const ci = colOf(P.x), cj = rowOf(P.z); for (const i of [ci, ci + 1]) if (Math.abs(P.x - XS[i]) < HX[i] + 2.5 && !City.cv[i][cj]) nm = ST_NS[i]; if (!nm) for (const j of [cj, cj + 1]) if (Math.abs(P.z - ZS[j]) < HZ[j] + 2.5 && !City.ch[j][ci]) nm = ST_EW[j]; $('street').textContent = nm; }
   const st = Math.floor(W.heat); $('stars').textContent = '★'.repeat(st) + (st ? '☆'.repeat(5 - st) : ''); $('tok').textContent = '信标 ' + Object.keys(W.got).length + ' / ' + W.tokens.length;
   const sp = $('speed'); sp.hidden = !P.car; if (P.car) sp.firstChild.textContent = Math.round(Math.hypot(P.car.vx, P.car.vz) * 3.6);
-  { const w = WEPS[W.wep]; $('hpb').style.width = Math.max(0, W.hp) + '%'; $('hpb').style.background = W.hp < 30 ? '#ff5a4d' : '#4fd86a'; $('arb').style.width = W.armor + '%'; $('wep').textContent = w.name + (w.melee ? '' : ' · ' + W.ammo[w.id] + ' 发'); $('cross').hidden = !!P.car || w.melee; $('bFire').textContent = P.car ? '喇叭' : w.melee ? '打' : '开枪'; $('bWep').textContent = w.name; }
+  { const w = WEPS[W.wep]; $('hpb').style.width = Math.max(0, W.hp) + '%'; $('hpb').style.background = W.hp < 30 ? '#ff5a4d' : '#4fd86a'; $('arb').style.width = W.armor + '%'; { const k_ = w.id + ':' + (w.melee ? '' : W.ammo[w.id]); if ($('wep').dataset.k !== k_) { $('wep').dataset.k = k_; $('wep').innerHTML = '<span class="wi">' + wIcon(w.id, 30) + '</span>' + w.name + (w.melee ? '' : ' · ' + W.ammo[w.id] + ' 发'); } } $('cross').hidden = !!P.car || w.melee; $('bFire').textContent = P.car ? (P.car.T.tank ? '开炮' : '喇叭') : w.melee ? '打' : '开枪'; $('bWep').textContent = w.name; }
   const j = $('job'); if (W.rob) { j.hidden = false; j.innerHTML = '正在装钱 <b>' + Math.round(W.rob.t / W.rob.need * 100) + '%</b>' + (inHall() ? '' : ' · 回到营业厅里！'); } else if (W.loot > 0) { j.hidden = false; j.innerHTML = '赃款 <b>$' + W.loot.toLocaleString('en-US') + '</b> · 甩掉警察（通缉清零）才算到手'; } else if (W.job) { j.hidden = false; j.innerHTML = '快递：送到黄色光柱 · 还剩 <b>' + Math.max(0, Math.ceil(W.job.t)) + '</b> 秒 · <b>' + Math.round(Math.hypot(W.job.x - P.x, W.job.z - P.z)) + '</b> 米 · 酬劳 <b>$' + W.job.pay + '</b>'; } else j.hidden = true;
-  const tip = $('tip'), c = P.car ? null : nearestCar(), nearPick = W.jobPick && Math.hypot(W.jobPick.x - P.x, W.jobPick.z - P.z) < 30; let s = ''; if (c) s = (In.touch ? '点“上车”' : '按 F') + ' 上车 · ' + c.T.name; else if (nearPick && !W.job) s = '走进蓝色光柱接快递单'; { const F = In.touch ? '点“上车”' : '按 F'; if (!P.car) { if (inHall() && !W.rob) s = W.robCd > 0 ? '金库刚被搬空，过一阵再来' : F + ' 抢银行（要先亮出武器）'; else if (Math.hypot(P.x - City.shop.x, P.z - City.shop.z) < 3) s = F + ' 进枪店'; else if (W.peds.some(p => p.hands > 0 && !p.role && !(p.dead > 0) && Math.hypot(p.x - P.x, p.z - P.z) < 2.6)) s = F + ' 让他把钱交出来'; } }
+  const tip = $('tip'), c = P.car ? null : nearestCar(), nearPick = W.jobPick && Math.hypot(W.jobPick.x - P.x, W.jobPick.z - P.z) < 30; let s = ''; if (c) s = (In.touch ? '点“上车”' : '按 F') + ' 上车 · ' + c.T.name; else if (nearPick && !W.job) s = '走进蓝色光柱接快递单'; { const F = In.touch ? '点“上车”' : '按 F'; if (!P.car) { if (inHall() && !W.rob) s = W.robCd > 0 ? '金库刚被搬空，过一阵再来' : F + ' 抢银行（要先亮出武器）'; else if (!City.shop.door && Math.hypot(P.x - City.shop.x, P.z - City.shop.z) < 3) s = F + ' 进枪店'; else if (W.peds.some(p => p.hands > 0 && !p.role && !(p.dead > 0) && Math.hypot(p.x - P.x, p.z - P.z) < 2.6)) s = F + ' 让他把钱交出来'; } }
   s = skyTip(planeTip(inTip(econTip(crimeTip(evTip(s)))))); srJob(j); autoJob(j); econJob(j); crimeJob(j); econHud(); crimeHud(); tip.hidden = !s; tip.textContent = s; $('bUse').textContent = P.plane ? '下机' : planeNear() ? '上机' : skyNear() ? '上楼' : inLab() || (P.car ? (/使用/.test(s) ? '使用' : '下车') : /使用/.test(s) ? '使用' : c ? '上车' : '使用'); $('game').dataset.drive = P.car ? 1 : 0; if (!P.car && (In.gas || In.rev || In.st)) { In.gas = In.rev = false; In.st = 0; } $('bJump').textContent = P.car ? '手刹' : '跳'; $('bBrake').textContent = P.car ? '刹车' : '跑';
 }
 function drawMini() {
@@ -971,7 +997,7 @@ function update(dt) {
   W.t += dt; if (!W.bootOk && W.t > 25) { W.bootOk = true; bootOk(); } W.time = (W.time + dt * 24 / 720 * (In.keys.KeyT ? 60 : 1)) % 24;
   const sinY = Math.sin(Cam.yaw), cosY = Math.cos(Cam.yaw); let mx = (In.keys.KeyD || In.keys.ArrowRight ? 1 : 0) - (In.keys.KeyA || In.keys.ArrowLeft ? 1 : 0) + In.sx, mz = (In.keys.KeyW || In.keys.ArrowUp ? 1 : 0) - (In.keys.KeyS || In.keys.ArrowDown ? 1 : 0) - In.sy; if (P.car) { mx += In.st || 0; mz += (In.gas ? 1 : 0) - (In.rev ? 1 : 0); } mx = clamp(mx, -1, 1); mz = clamp(mz, -1, 1);
   if (W.dying > 0) { W.dying -= dt; P.lie = Math.min(1, (P.lie || 0) + dt * 2); mx = mz = 0; In.use = In.fire = In.jump = false; $('fade').style.opacity = clamp(1.25 - W.dying / 1.6, 0, 1); if (W.dying <= 0) wasted(); } else { P.lie = 0; const fe = $('fade'); if (fe.style.opacity > 0) fe.style.opacity = Math.max(0, fe.style.opacity - dt * 1.5); }
-  if (P.plane) In.fire = false; if (In.use) { In.use = false; useKey(); } combatStep(dt);
+  if (P.plane) In.fire = false; if (In.use) { In.use = false; useKey(); } combatStep(dt); projStep(dt); tankStep(dt); wreckStep(dt);
   if (SKY.on || SKY.ride > 0) { skyStep(dt); }
   else if (P.plane) { planeStep(dt); }
   else if (P.car) {
@@ -987,7 +1013,7 @@ function update(dt) {
     Snd.skid(false);
   }
   // 交通：周围保持约 26 辆车、34 个行人，走远的回收到玩家附近重新出现
-  let nDrive = 0; for (let i = W.cars.length - 1; i >= 0; i--) { const c = W.cars[i]; if (c === P.car || c.owned && c.ai && c.ai.mode === 'parked') continue; const d = Math.hypot(c.x - P.x, c.z - P.z); if (c.ai.mode === 'chase') { if (W.heat < 1 || d > 420) { W.cars.splice(i, 1); continue; } if (!P.car && d < 20 && !c.emptied && Math.hypot(c.vx, c.vz) < 6 && footCops() < 2 + 2 * Math.floor(W.heat)) { c.emptied = true; c.ai = { mode: 'parked' }; copsOut(c); } }      /* 警车追到跟前，警察下车步行追 */ else if (!c.keep && (d > 340 && c.ai.mode !== 'parked' || d > 700)) { W.cars.splice(i, 1); continue; } if (c.ai.mode === 'drive') nDrive++; if (d < 260 || c.racer) aiCar(c, dt); }
+  let nDrive = 0; for (let i = W.cars.length - 1; i >= 0; i--) { const c = W.cars[i]; if (c.gone && c !== P.car) { W.cars.splice(i, 1); continue; } if (c === P.car || c.owned && c.ai && c.ai.mode === 'parked') continue; const d = Math.hypot(c.x - P.x, c.z - P.z); if (c.ai.mode === 'chase') { if (W.heat < 1 || d > 420) { W.cars.splice(i, 1); continue; } if (!P.car && d < 20 && !c.emptied && Math.hypot(c.vx, c.vz) < 6 && footCops() < 2 + 2 * Math.floor(W.heat)) { c.emptied = true; c.ai = { mode: 'parked' }; copsOut(c); } }      /* 警车追到跟前，警察下车步行追 */ else if (!c.keep && (d > 340 && c.ai.mode !== 'parked' || d > 700)) { W.cars.splice(i, 1); continue; } if (c.ai.mode === 'drive') nDrive++; if (d < 260 || c.racer) aiCar(c, dt); }
   if (nDrive < (Rn.lite ? 24 : 36)) spawnTraffic(true); carsCollide(dt);
   const stars = Math.floor(W.heat), cops = W.cars.filter(c => c.ai && c.ai.mode === 'chase'); crimeCops(cops, stars);
   if (W.heat > 0) { W.heatT -= dt; if (W.heatT <= 0) W.heat = Math.max(0, W.heat - dt * 0.12); const sp = P.car ? Math.hypot(P.car.vx, P.car.vz) : P.sp; if (stars > 0 && sp < 2.5 && cops.some(c => Math.hypot(c.x - P.x, c.z - P.z) < 7)) { W.bustT += dt; if (W.bustT > 2.2) busted(); } else W.bustT = 0; }
@@ -1023,8 +1049,8 @@ function update(dt) {
   for (const t of W.tokens) if (!W.got[t.id] && Math.hypot(t.x - P.x, t.z - P.z) < (P.car ? 3 : 1.8)) { W.got[t.id] = 1; W.cash += 100; const n = Object.keys(W.got).length; toast(n === W.tokens.length ? '30 个信标全部找齐！+$5000' : '找到信标 ' + n + ' / ' + W.tokens.length + ' · +$100'); if (n === W.tokens.length) W.cash += 5000; Snd.coin(); save(); }
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
   // 镜头：绕着人或车转，被楼挡住就拉近
-  Cam.yaw += In.mx; Cam.pitch = clamp(Cam.pitch + In.my, P.car ? -0.1 : -0.55, 1.25); if (In.mx || In.my) Cam.userT = 2.5; In.mx = In.my = 0;
-  const ty = P.y + (P.car ? 1.5 : 1.55); const sh = !P.car && !WEPS[W.wep].melee ? 0.6 : 0; Cam.sh = lerp(Cam.sh || 0, sh, 1 - Math.exp(-dt * 8)); Cam.tx = P.x + Math.cos(Cam.yaw) * Cam.sh; Cam.ty = lerp(Cam.ty, ty + Cam.sh * 0.35, 1 - Math.exp(-dt * 10)); Cam.tz = P.z - Math.sin(Cam.yaw) * Cam.sh; const cp = Math.cos(Cam.pitch), dxn = Math.sin(Cam.yaw) * cp, dyn = Math.sin(Cam.pitch), dzn = Math.cos(Cam.yaw) * cp; let dist = Cam.dist + DRV.camX;
+  Cam.yaw += In.mx; Cam.pitch = clamp(Cam.pitch + In.my, P.car ? (P.car.T.tank ? (P.car.T.aa ? -0.95 : -0.45) : -0.1) : -0.55, 1.25);      /* 坦克可以抬头瞄（防空坦克可以望天） */ if (In.mx || In.my) Cam.userT = 2.5; In.mx = In.my = 0;
+  const ty = P.y + (P.car ? (P.car.T.tank ? 4.3 : 1.5) : 1.55);      /* 坦克：镜头对准炮塔上方，准星就在画面正中 */ const sh = !P.car && !WEPS[W.wep].melee ? 0.6 : 0; Cam.sh = lerp(Cam.sh || 0, sh, 1 - Math.exp(-dt * 8)); Cam.tx = P.x + Math.cos(Cam.yaw) * Cam.sh; Cam.ty = lerp(Cam.ty, ty + Cam.sh * 0.35, 1 - Math.exp(-dt * 10)); Cam.tz = P.z - Math.sin(Cam.yaw) * Cam.sh; const cp = Math.cos(Cam.pitch), dxn = Math.sin(Cam.yaw) * cp, dyn = Math.sin(Cam.pitch), dzn = Math.cos(Cam.yaw) * cp; let dist = Cam.dist + DRV.camX;
   for (let s = 1; s <= 10; s++) { const d = Cam.dist * s / 10, x = Cam.tx + dxn * d, z = Cam.tz + dzn * d, y = Cam.ty + dyn * d, B = blockAt(x, z); if (B && B.boxes.some(b => !b.down && x > b.x0 - 0.5 && x < b.x1 + 0.5 && z > b.z0 - 0.5 && z < b.z1 + 0.5 && y < b.h + 0.5)) { dist = Math.max(1.2, d - Cam.dist / 10); break; } }
   Cam.cur = lerp(Cam.cur || dist, dist, 1 - Math.exp(-dt * (dist < (Cam.cur || 99) ? 30 : 4))); Cam.x = Cam.tx + dxn * Cam.cur; Cam.y = Math.max(Cam.ty + dyn * Cam.cur, groundY(Cam.x, Cam.z) + 0.4); Cam.z = Cam.tz + dzn * Cam.cur; inCam(dt); planeCam(dt); skyCam();
 }
@@ -1035,8 +1061,10 @@ const WEPS = [
   { id: 'knife', name: '刀', melee: 1, dmg: 60, rate: 0.5, range: 1.9 },
   { id: 'pistol', name: '手枪', dmg: 36, rate: 0.3, range: 70, spread: 0.004 },
   { id: 'smg', name: '冲锋枪', dmg: 20, rate: 0.09, range: 70, spread: 0.022 },
-  { id: 'shot', name: '霰弹枪', dmg: 17, pellets: 7, rate: 0.85, range: 28, spread: 0.07 }];
-Object.assign(W, { hp: 100, armor: 0, wep: 0, has: { fist: 1, knife: 1, pistol: 1 }, ammo: { pistol: 36, smg: 0, shot: 0 }, atkT: 0, swing: 0, aimT: 0, hurtT: 0, safeT: 0, regenT: 0, loot: 0, rob: null, robCd: 0, alarm: 0, drops: [], sfx: [], seenT: 0, shopOpen: false });
+  { id: 'shot', name: '霰弹枪', dmg: 17, pellets: 7, rate: 0.85, range: 28, spread: 0.07 },
+  { id: 'rpg', name: '火箭筒', proj: 1, rate: 1.4, range: 160 },
+  { id: 'nade', name: '手雷', proj: 1, rate: 0.9, range: 32 }];
+Object.assign(W, { hp: 100, armor: 0, wep: 0, has: { fist: 1, knife: 1, pistol: 1 }, ammo: { pistol: 36, smg: 0, shot: 0, rpg: 0, nade: 0 }, proj: [], atkT: 0, swing: 0, aimT: 0, hurtT: 0, safeT: 0, regenT: 0, loot: 0, rob: null, robCd: 0, alarm: 0, drops: [], sfx: [], seenT: 0, shopOpen: false });
 const GUNC = [0.05, 0.05, 0.06], STEEL = [0.7, 0.72, 0.75];
 // 子弹和视线会不会被楼挡住（矮柜台不算）
 const wallAt = (x, z) => { for (const b of blockAt(x, z).boxes) if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && b.h > 1.6) return true; return false; };
@@ -1069,8 +1097,8 @@ function alarmPeds(x, z, r, strong) {
   for (const c of W.cars) if (c !== P.car && c.ai && c.ai.mode === 'drive' && Math.hypot(c.x - x, c.z - z) < r) c.scared = 7;
 }
 function hitPed(p, dmg, dx, dz, melee) {
-  if (p.dead > 0) return; p.hp = (p.hp === undefined ? 50 : p.hp) - dmg; p.hands = 0; p.cower = 0; p.call = 0; p.wait = 0; const law = p.role === 'cop' || p.role === 'guard';
-  if (p.hp <= 0) { p.dead = 16; p.fh = Math.atan2(dx, dz); p.kv = [dx * (melee ? 1.2 : 2.2), dz * (melee ? 1.2 : 2.2)]; p.panic = 0; p.mad = 0; p.aim = 0; if (law) { addHeat(1.5, '袭警'); W.drops.push({ x: p.x, z: p.z, k: 'ammo', t: 45 }); } else { if (!p.crook) addHeat(1.1, '伤人'); if (!p.role && !p.crook && R2() < 0.7) W.drops.push({ x: p.x, z: p.z, k: 'cash', n: 20 + ((R2() * 12) | 0) * 10, t: 45 }); } return; }
+  if (p.dead > 0) return; p.hp = (p.hp === undefined ? 50 : p.hp) - dmg; p.hands = 0; p.cower = 0; p.call = 0; p.wait = 0; const law = p.role === 'cop' || p.role === 'guard'; if (!melee || dmg > 40) bloodHit(p, dmg > 60 ? 1.3 : 0.8);
+  if (p.hp <= 0) { if (!melee || dmg > 40) bloodDeath(p); p.dead = 16; p.fh = Math.atan2(dx, dz); p.kv = [dx * (melee ? 1.2 : 2.2), dz * (melee ? 1.2 : 2.2)]; p.panic = 0; p.mad = 0; p.aim = 0; if (law) { addHeat(1.5, '袭警'); W.drops.push({ x: p.x, z: p.z, k: 'ammo', t: 45 }); } else { if (!p.crook) addHeat(1.1, '伤人'); if (!p.role && !p.crook && R2() < 0.7) W.drops.push({ x: p.x, z: p.z, k: 'cash', n: 20 + ((R2() * 12) | 0) * 10, t: 45 }); } return; }
   if (law) { p.alert = 20; p.hostile = 25; addHeat(1.2, '袭警'); }
   else if (!p.role) { if (!p.crook) addHeat(0.6, '伤人'); if (melee && dmg < 30 && W.combo === 2) { p.fall = 1.3; p.fh = Math.atan2(dx, dz); p.kv = [dx * 2.6, dz * 2.6]; } else if (melee) { p.flinch = 0.35; p.kv = [dx * 1.8, dz * 1.8]; } else p.flinch = 0.25; if (p.brave) p.mad = 14; else p.panic = 9; }
 }
@@ -1078,7 +1106,7 @@ function mkCiv(x, z, extra) { const p = Object.assign({ x, z, y: groundY(x, z), 
 function toCop(p, alert) { plain(p, { hat: 1 }); return Object.assign(p, { role: 'cop', hp: 90, shirt: [0.5, 0.64, 0.82], pants: [0.08, 0.1, 0.18], hat: [0.08, 0.1, 0.2], skirt: false, shorts: false, sleeve: 0, bag: 0, phone: false, longH: false, brave: false, caller: false, timid: false, alert: alert || 0, atkT: 0.8 + R2(), s: 1.02, w: 1.05, wait: 0, panic: 0 }); }
 const footCops = () => W.peds.reduce((n, p) => n + (p.role === 'cop' && !(p.dead > 0) ? 1 : 0), 0);
 function hitCar(c, dmg, x, z) {
-  c.hp = (c.hp === undefined ? 120 : c.hp) - dmg * (c.armor ? 0.35 : 1) * (c.dmgK || 1); Snd.burst(3200, 0.05, 0.2); if (c === P.car || !c.ai) return;
+  c.hp = (c.hp === undefined ? 120 : c.hp) - dmg * (c.armor ? 0.35 : 1) * (c.dmgK || 1) * (c.T.tank ? 0.03 : 1); Snd.burst(3200, 0.05, 0.2); if (c === P.car || !c.ai) return;
   if (c.ai.mode === 'drive') { c.scared = 8; if (c.hp < 75 && !c.bailed) { c.bailed = true; c.ai = { mode: 'parked' }; const rx = -Math.cos(c.h), rz = Math.sin(c.h); mkCiv(c.x + rx * (c.T.w / 2 + 0.8), c.z + rz * (c.T.w / 2 + 0.8), { panic: 10, phone: false, bag: 0 }); } }
   else if (c.ai.mode === 'chase' && c.hp < 60 && !c.emptied) { c.emptied = true; c.ai = { mode: 'parked' }; copsOut(c); }
   if (c.hp <= 0 && !c.wreck) { c.wreck = true; c.ai = { mode: 'parked' }; c.col = c.col.map(v => v * 0.2); fxFlash(c.x, c.y + 1, c.z, 2.2, [1, 0.5, 0.15]); Snd.crash(1); }
@@ -1088,6 +1116,7 @@ function attack() {
   const w = WEPS[W.wep], fx = -Math.sin(Cam.yaw), fz = -Math.cos(Cam.yaw), fa = Math.atan2(fx, fz); W.atkT = w.rate; W.aimT = 1.4;
   if (w.melee) { W.combo = W.t - (W.lastAtk === undefined ? -9 : W.lastAtk) < 0.75 ? ((W.combo || 0) + 1) % 3 : 0; W.lastAtk = W.t; let best = null, bs = 1.15, bd = 0; for (const p of W.peds) { if (p.dead > 0) continue; const dx = p.x - P.x, dz = p.z - P.z, d = Math.hypot(dx, dz); if (d > w.range || d < 0.01) continue; const sc = Math.abs(angDiff(Math.atan2(dx, dz), fa)); if (sc < bs) { bs = sc; best = p; bd = d; } }
     let ax = fx, az = fz; if (best) { ax = (best.x - P.x) / bd; az = (best.z - P.z) / bd; } P.h = Math.atan2(ax, az); W.swing = 0.3; Snd.burst(w.id === 'knife' ? 3000 : 500, 0.09, 0.25); if (best) { hitPed(best, w.dmg * (W.combo === 2 ? 1.6 : 1), ax, az, true); Snd.burst(280, 0.12, 0.4); fxPuff(best.x, best.y + 1.3, best.z, 4, [0.5, 0.45, 0.4], 2, false, 0.25); alarmPeds(P.x, P.z, 14, false); } return; }
+  if (w.proj) return throwProj(w);
   if (W.ammo[w.id] <= 0) { Snd.tone(1400, 0.04, 0.15); toast('没子弹了'); W.atkT = 0.5; return; }
   W.ammo[w.id]--; const C = [Cam.x, Cam.y, Cam.z]; let D = [Cam.tx - Cam.x, Cam.ty - Cam.y, Cam.tz - Cam.z]; const dl = Math.hypot(D[0], D[1], D[2]) || 1; D = [D[0] / dl, D[1] / dl, D[2] / dl];
   // 瞄哪里：1) 准星正压在人或车身上，就打那一点（压在头上算爆头）；2) 否则找准星左右最近的那个人（只看左右偏多少，不管镜头抬高压低），对准胸口；3) 都没有就沿准星方向平着打出去
@@ -1135,8 +1164,8 @@ function bankStep(dt) {
   if (W.loot > 0 && W.heat < 1 && !W.rob && !CR.reports.length && !CR.job && !CR.vault) { W.cash += W.loot; toast('成功脱身！$' + W.loot.toLocaleString('en-US') + ' 到手'); W.loot = 0; Snd.coin(); save(); }
 }
 // 枪店
-const SHOP = [['手枪子弹 ×24', 150, () => { W.ammo.pistol += 24; }], ['冲锋枪（含 90 发）', 1800, () => { W.has.smg = 1; W.ammo.smg += 90; }, () => !W.has.smg], ['冲锋枪子弹 ×60', 400, () => { W.ammo.smg += 60; }, () => W.has.smg], ['霰弹枪（含 16 发）', 2500, () => { W.has.shot = 1; W.ammo.shot += 16; }, () => !W.has.shot], ['霰弹 ×12', 350, () => { W.ammo.shot += 12; }, () => W.has.shot], ['防弹衣', 600, () => { W.armor = 100; }], ['急救包（回满血）', 200, () => { W.hp = 100; }]];
-function openShop() { W.shopOpen = true; In.fire = false; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } const L = $('shopList'); L.textContent = ''; for (const it of SHOP) { if (it[3] && !it[3]()) continue; const b = document.createElement('button'); b.textContent = it[0] + ' · $' + it[1]; b.disabled = W.cash < it[1]; b.onclick = () => { if (W.cash < it[1]) return; W.cash -= it[1]; it[2](); Snd.coin(); save(); hud(); openShop(); }; L.appendChild(b); } $('shopCash').textContent = '现金 $' + W.cash.toLocaleString('en-US'); $('shop').hidden = false; }
+const SHOP = [['手枪子弹 ×24', 150, () => { W.ammo.pistol += 24; }, null, 'pistol'], ['冲锋枪（含 90 发）', 1800, () => { W.has.smg = 1; W.ammo.smg += 90; }, () => !W.has.smg, 'smg'], ['冲锋枪子弹 ×60', 400, () => { W.ammo.smg += 60; }, () => W.has.smg, 'smg'], ['霰弹枪（含 16 发）', 2500, () => { W.has.shot = 1; W.ammo.shot += 16; }, () => !W.has.shot, 'shot'], ['霰弹 ×12', 350, () => { W.ammo.shot += 12; }, () => W.has.shot, 'shot'], ['防弹衣', 600, () => { W.armor = 100; }], ['急救包（回满血）', 200, () => { W.hp = 100; }], ['火箭筒（含 4 发）', 6000, () => { W.has.rpg = 1; W.ammo.rpg += 4; }, () => !W.has.rpg, 'rpg'], ['火箭弹 ×4', 1200, () => { W.ammo.rpg += 4; }, () => W.has.rpg, 'rpg'], ['手雷 ×5', 800, () => { W.has.nade = 1; W.ammo.nade += 5; }, null, 'nade']];
+function openShop() { W.shopOpen = true; In.fire = false; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } const L = $('shopList'); L.textContent = ''; for (const it of SHOP) { if (it[3] && !it[3]()) continue; const b = document.createElement('button'); b.innerHTML = (it[4] ? '<span class="si">' + wIcon(it[4], 40) + '</span>' : '') + '<span>' + it[0] + ' · $' + it[1].toLocaleString('en-US') + '</span>'; b.disabled = W.cash < it[1]; b.onclick = () => { if (W.cash < it[1]) return; W.cash -= it[1]; it[2](); Snd.coin(); save(); hud(); openShop(); }; L.appendChild(b); } $('shopCash').textContent = '现金 $' + W.cash.toLocaleString('en-US'); $('shop').hidden = false; }
 function closeShop() { W.shopOpen = false; $('shop').hidden = true; }
 function mug(p) { p.hands = 0; p.panic = 9; const n = 30 + ((R2() * 20) | 0) * 10; W.drops.push({ x: p.x + Math.sin(p.h) * 0.6, z: p.z + Math.cos(p.h) * 0.6, k: 'cash', n, t: 45 }); addHeat(0.5, '打劫'); toast('对方把钱包丢在地上跑了'); }
 function useKey() { if (W.ca) return; if (SKY.on) { skyLeave(); return; } if (SKY.ride > 0) return; if (P.plane) { planeExit(); return; } if (planeBoard()) return; if (skyUse()) return; if (inUse()) return; if (evUse()) return; if (crimeUse()) return; if (econUse()) return; if (!P.car) { if (inHall() && !W.rob) { startRob(); return; } if (Math.hypot(P.x - City.shop.x, P.z - City.shop.z) < 3) { openShop(); return; } const m = W.peds.find(p => p.hands > 0 && !p.role && !(p.dead > 0) && Math.hypot(p.x - P.x, p.z - P.z) < 2.6); if (m) { mug(m); return; } } carUse(); }
@@ -1144,12 +1173,12 @@ function useKey() { if (W.ca) return; if (SKY.on) { skyLeave(); return; } if (SK
 function combatStep(dt) {
   if (W.atkT > 0) W.atkT -= dt; if (W.swing > 0) W.swing -= dt; if (W.aimT > 0) W.aimT -= dt; if (W.hurtT > 0) W.hurtT -= dt; if (W.safeT > 0) W.safeT -= dt;
   if (W.shopOpen && (P.car || Math.hypot(P.x - City.shop.x, P.z - City.shop.z) > 5)) closeShop();
-  if (In.fire && W.atkT <= 0 && !W.shopOpen) { if (P.car) { W.atkT = 0.5; Snd.tone(430, 0.25, 0.2); Snd.tone(540, 0.25, 0.15); for (const p of W.peds) if (!p.role && !(p.dead > 0) && Math.hypot(p.x - P.x, p.z - P.z) < 16) p.flee = 2.5; } else attack(); }
+  if (In.fire && P.car && P.car.T.tank) tankFire(); else if (In.fire && W.atkT <= 0 && !W.shopOpen) { if (P.car) { W.atkT = 0.5; Snd.tone(430, 0.25, 0.2); Snd.tone(540, 0.25, 0.15); for (const p of W.peds) if (!p.role && !(p.dead > 0) && Math.hypot(p.x - P.x, p.z - P.z) < 16) p.flee = 2.5; } else attack(); }
   const w = WEPS[W.wep]; if (!P.car && W.wep > 0) { const fa = Math.atan2(-Math.sin(Cam.yaw), -Math.cos(Cam.yaw)), R = w.melee ? 3.5 : 8; for (const p of W.peds) { if (p.role || p.dead > 0 || p.panic > 0 || p.fall > 0 || p.brave || p.cower > 0 || p.call > 0 || p.mad > 0) continue; const dx = p.x - P.x, dz = p.z - P.z, d = Math.hypot(dx, dz); if (d < R && Math.abs(angDiff(Math.atan2(dx, dz), fa)) < 0.5 && los(P.x, P.z, p.x, p.z)) { p.hands = 1.2; p.wait = 0; } } }      // 被武器指着的人会举手站住
   for (let i = W.drops.length - 1; i >= 0; i--) { const o = W.drops[i]; o.t -= dt; if (!P.car && Math.hypot(o.x - P.x, o.z - P.z) < 1.5) { if (o.k === 'cash') { W.cash += o.n; toast('捡到 $' + o.n); } else { W.ammo.pistol += 12; if (W.has.smg) W.ammo.smg += 20; toast('捡到弹药'); } Snd.coin(); W.drops.splice(i, 1); } else if (o.t <= 0) W.drops.splice(i, 1); }
   if (W.regenT > 0) W.regenT -= dt; else if (W.hp < 100) W.hp = Math.min(100, W.hp + dt * 3);
   if (W.seenT > 0) { W.seenT -= dt; if (W.heat >= 1) W.heatT = Math.max(W.heatT, 5); }
-  for (let i = W.sfx.length - 1; i >= 0; i--) { const f = W.sfx[i]; if ((f.t -= dt) <= 0) { W.sfx.splice(i, 1); continue; } if (f.k === 0) f.age += dt; else if (f.k === 2) { f.a[0] += f.v[0] * dt; f.a[1] += f.v[1] * dt; f.a[2] += f.v[2] * dt; f.v[1] -= f.g * dt; const gy = groundY(f.a[0], f.a[2]) + 0.02; if (f.a[1] < gy) { f.a[1] = gy; f.v[0] *= 0.5; f.v[1] *= -0.3; f.v[2] *= 0.5; } } }
+  for (let i = W.sfx.length - 1; i >= 0; i--) { const f = W.sfx[i]; if ((f.t -= dt) <= 0) { W.sfx.splice(i, 1); continue; } if (f.k === 0) f.age += dt; else if (f.k === 3) f.a[1] += dt * 2.5; else if (f.k === 4) { const dr = Math.exp(-dt * (f.drag || 0.6)); f.v[0] *= dr; f.v[2] *= dr; f.v[1] *= Math.exp(-dt * 0.4); f.a[0] += f.v[0] * dt; f.a[1] += f.v[1] * dt; f.a[2] += f.v[2] * dt; } else if (f.k === 2) { f.a[0] += f.v[0] * dt; f.a[1] += f.v[1] * dt; f.a[2] += f.v[2] * dt; f.v[1] -= f.g * dt; const gy = groundY(f.a[0], f.a[2]) + 0.02; if (f.a[1] < gy) { f.a[1] = gy; f.v[0] *= 0.5; f.v[1] *= -0.3; f.v[2] *= 0.5; } } }
   if (W.hitT > 0) W.hitT -= dt; $('cross').style.borderColor = W.hitT > 0 ? '#ff5a4d' : 'rgba(255, 255, 255, .85)'; if (W.kick > 0) { const d = W.kick * (1 - Math.exp(-dt * 7)); Cam.pitch += d; W.kick -= d; if (W.kick < 0.0005) W.kick = 0; }      /* 命中时准星闪红；枪口上跳后慢慢落回 */
   bankStep(dt); econStep(dt); crimeStep(dt); driveStep(dt); $('hurt').style.opacity = Math.max(0, W.hurtT * 1.6) + (W.hp < 30 ? 0.25 : 0);
 }
@@ -1165,11 +1194,12 @@ function render() {
   const useSh = Rn.q > 0 && sun[1] > 0.06 && WX.cloud < 0.7, R = 130, fwd = [tgt[0] - cam[0], 0, tgt[2] - cam[2]], fl = Math.hypot(fwd[0], fwd[2]) || 1, cx = tgt[0] + fwd[0] / fl * 60, cz = tgt[2] + fwd[2] / fl * 60;
   let SVP = IDENT; if (useSh) { const lv = M4.look([cx + sun[0] * 500, sun[1] * 500, cz + sun[2] * 500], [cx, 0, cz], [0, 1, 0]), tex = R * 2 / Rn.SM; lv[12] = Math.round(lv[12] / tex) * tex; lv[13] = Math.round(lv[13] / tex) * tex; SVP = M4.mul(M4.ortho(-R, R, -R, R, 10, 1100), lv); }
   const dyn = [];   // [网格, 矩阵, 颜色, 光泽, 灯]
-  for (const c of W.cars) { const cd = Math.hypot(c.x - cam[0], c.z - cam[2]); if (cd > 420) continue; const lightsOn = night > 0.3 && (!c.ai || c.ai.mode !== 'parked') ? 1 : 0.05, near = cd < 90, bk = c.T.bike, roll = bk ? (c.down ? 1.42 : c === P.car ? c.roll : clamp(-(c.steer || 0) * Math.min(1, Math.hypot(c.vx, c.vz) / 8) * 0.55, -0.6, 0.6) + (c.ai && c.ai.mode === 'parked' ? 0.12 : 0)) : c.roll, CM = M4.trs(c.x, c.y + 0.02 + (c.down ? 0.12 : 0) - (c.low || 0), c.z, c.h, c.pitch, roll, 1, 1, 1);
+  for (const c of W.cars) { const cd = Math.hypot(c.x - cam[0], c.z - cam[2]); if (cd > 420) continue; const lightsOn = night > 0.3 && (!c.ai || c.ai.mode !== 'parked') ? 1 : 0.05, near = cd < 90, bk = c.T.bike, roll = bk ? (c.down ? 1.42 : c === P.car ? c.roll : clamp(-(c.steer || 0) * Math.min(1, Math.hypot(c.vx, c.vz) / 8) * 0.55, -0.6, 0.6) + (c.ai && c.ai.mode === 'parked' ? 0.12 : 0)) : c.roll, CM = c.wp ? M4.mul(M4.trs(c.x, c.wp.y + c.wp.hc * c.wp.sq - (c.wp.air ? 0 : (c.T.ws || wheelSpec(c.T)).r * 0.75 * (Math.abs(c.wp.r) > 2 ? -0.6 : 1)), c.z, c.h, c.wp.p, c.wp.r, 1.02, c.wp.sq, 0.97), M4.trs(0, -c.wp.hc, 0, 0, 0, 0, 1, 1, 1)) : M4.trs(c.x, c.y + 0.02 + (c.down ? 0.12 : 0) - (c.low || 0), c.z, c.h, c.pitch, roll, 1, 1, 1);
     if (bk && !c.down && (c === P.car || (c.ai && c.ai.mode === 'drive')) && cd < 120) { if (!c.rc) c.rc = [[0.2 + R2() * 0.6, 0.2 + R2() * 0.5, 0.2 + R2() * 0.6], [0.1, 0.1, 0.14]]; riderDraw(dyn, c, CM, c === P.car ? (CR.outfit ? CR.outfit[0] : [0.12, 0.13, 0.16]) : c.rc[0], c === P.car ? (CR.outfit ? CR.outfit[1] : [0.2, 0.26, 0.4]) : c.rc[1]); }
-    if (near) { const S = c.T.ws || (c.T.ws = wheelSpec(c.T)), st = clamp(c.steer || 0, -1, 1) * 0.5, WM = Rn.wheels[c.type]; for (const z of S.zs) for (const sx of S.single ? [1] : [-1, 1]) dyn.push([WM[sx > 0 ? 1 : 0], M4.mul(CM, M4.trs(sx * S.x, S.r, z, z > 0 ? st : 0, c.wa || 0, 0, 1, 1, 1)), c.col, 0.3, [0, 0, 0], 0, c.y]); }      // 近处的车：车身和四个轮子分开画，轮子会转
+    if (c.T.tank) { const TM = M4.mul(CM, M4.trs(0, 1.55, -0.3, (c.turY === undefined ? c.h : c.turY) - c.h, 0, 0, 1, 1, 1)); const tm_ = c.T.aa ? Rn.turretAA : c.T.mlrs ? Rn.turretML : Rn.turret, bm_ = c.T.aa ? Rn.barrelAA : c.T.mlrs ? Rn.barrelML : Rn.barrel, bo_ = c.T.aa ? [0, 0.75, 0.9] : c.T.mlrs ? [0, 0.5, 0] : [0, 0.45, 1.2]; dyn.push([tm_, TM, c.col, 1, [0, 0, 0], 0, c.y]); dyn.push([bm_, M4.mul(TM, M4.trs(bo_[0], bo_[1], bo_[2], 0, -(c.barP || 0), 0, 1, 1, 1)), c.col, 1, [0, 0, 0], 0, c.y]); }      /* 坦克炮塔和炮管 */
+    if (near && !c.T.tank && !c.wp) { const S = c.T.ws || (c.T.ws = wheelSpec(c.T)), st = clamp(c.steer || 0, -1, 1) * 0.5, WM = Rn.wheels[c.type]; for (const z of S.zs) for (const sx of S.single ? [1] : [-1, 1]) dyn.push([WM[sx > 0 ? 1 : 0], M4.mul(CM, M4.trs(sx * S.x, S.r, z, z > 0 ? st : 0, c.wa || 0, 0, 1, 1, 1)), c.col, 0.3, [0, 0, 0], 0, c.y]); }      // 近处的车：车身和四个轮子分开画，轮子会转
     { const A = W.ca && W.ca.c === c ? W.ca : null, op = A ? A.door : c.doorT > 0 ? c.doorT / 0.3 : 0; if (op > 0.01 && near) { const sd = A ? A.side : -1, dz = c.T.van ? c.T.len / 2 - 1.25 : 0.3; dyn.push([Rn.cube, M4.mul(CM, M4.mul(M4.trs(sd * (c.T.w / 2 - 0.03), 0.82, dz + 0.55, -sd * op * 1.1, 0, 0, 1, 1, 1), M4.trs(0, 0, -0.52, 0, 0, 0, 0.07, 0.7, 1.04))), c.col, 1, [0, 0, 0], 0, c.y]); } }
-    dyn.push([near ? Rn.carsB[c.type] : Rn.cars[c.type], CM, c.col, 1, [lightsOn, c.T.cop && c.ai && (c.ai.mode === 'chase' || c.rb) ? (Math.sin(W.t * 14) > 0 ? 1.4 : 0.1) : c.hazard ? (Math.sin(W.t * 7) > 0 ? 1.2 : 0.05) : c.brake ? 1 : lightsOn * 0.4, 0], 0, c.y, c.dentA]); modDraw(dyn, c, CM, near, night); }
+    dyn.push([near ? Rn.carsB[c.type] : Rn.cars[c.type], CM, c.col, 1, [lightsOn, c.T.cop && c.ai && (c.ai.mode === 'chase' || c.rb) ? (Math.sin(W.t * 14) > 0 ? 1.4 : 0.1) : c.hazard ? (Math.sin(W.t * 7) > 0 ? 1.2 : 0.05) : c.brake ? 1 : lightsOn * 0.4, 0].map(v => c.wreck ? 0 : v), 0, c.y, c.dentA]); modDraw(dyn, c, CM, near, night); }
   { const fx = Math.sin(W.t * 0.018) * 420, dir = Math.cos(W.t * 0.018) > 0 ? 1 : -1; dyn.push([Rn.ferry, M4.trs(fx, -0.2 + Math.sin(W.t * 0.9) * 0.08, HALF + 250, dir * Math.PI / 2, 0, Math.sin(W.t * 0.7) * 0.015, 1, 1, 1), [1, 1, 1], 0.2, [night > 0.3 ? 1 : 0, 0, 0], 0, -100]); }      // 渡轮在海上来回
   // 行人：高矮胖瘦、发型、长短袖、裙子短裤、背包挎包各不相同；走路时手脚摆动、身体轻微起伏。远处的人省掉小零件
   const person = (p, shirt, pants, skin) => {
@@ -1225,8 +1255,8 @@ function render() {
       seg(S0, E, 0.105, 0.11, armU); seg(E, W2, 0.085, 0.09, armL); if (near) blob(W2[0], W2[1], W2[2], 0.085, 0.09, 0.1, skin); return [E, W2]; };
     const stick = (A, B, len, t, d, col) => { const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], l = Math.hypot(dx, dy, dz) || 1, ux = dx / l, uy = dy / l, uz = dz / l; put(Rn.cube, M4.trs(B[0] + ux * len / 2, B[1] + uy * len / 2, B[2] + uz * len / 2, 0, Math.atan2(uz, uy), Math.asin(clamp(-ux, -1, 1)), t, len, d), col); };
     const aimPose = () => { const e = clamp(p.aimE || 0, -0.5, 0.7), rot = (x, y, z) => { const yy = y - 1.4; return [x, 1.4 + yy * Math.cos(e) + z * Math.sin(e), z * Math.cos(e) - yy * Math.sin(e)]; };
-      if (p.aim > 1) { const G = rot(0.1, 1.3, 0.3), F = rot(0.03, 1.32, 0.62); ik(1, G); ik(-1, F); put(Rn.rifle, M4.trs(G[0], G[1], G[2], -0.04, -e, 0, 1, 1, held === 4 ? 1.15 : 1), GUNC); }
-      else { const G = rot(0.03, 1.4, 0.52); ik(1, G); ik(-1, [G[0] - 0.03, G[1] - 0.03, G[2] - 0.02]); put(Rn.pistol, M4.trs(G[0], G[1], G[2], 0, -e, 0, 1, 1, 1), GUNC); } };
+      if (p.aim > 1) { const G = rot(0.1, 1.3, 0.3), F = rot(0.03, 1.32, 0.62); ik(1, G); ik(-1, F); if (held === 5) { put(Rn.cube, M4.trs(G[0] + 0.02, G[1] + 0.12, G[2] - 0.15, -0.04, -e, 0, 0.15, 0.15, 1.25), [0.28, 0.32, 0.2]); put(Rn.cube, M4.trs(G[0] + 0.02, G[1] + 0.12, G[2] + 0.5, -0.04, -e, 0, 0.11, 0.11, 0.25), [0.18, 0.2, 0.12]); } else put(Rn.rifle, M4.trs(G[0], G[1], G[2], -0.04, -e, 0, 1, 1, held === 4 ? 1.15 : 1), GUNC); }
+      else { const G = rot(0.03, 1.4, 0.52); ik(1, G); ik(-1, [G[0] - 0.03, G[1] - 0.03, G[2] - 0.02]); if (held === 6) put(Rn.ball, M4.trs(G[0], G[1] + 0.04, G[2], 0, 0, 0, 0.07, 0.085, 0.07), [0.2, 0.26, 0.13]); else put(Rn.pistol, M4.trs(G[0], G[1], G[2], 0, -e, 0, 1, 1, 1), GUNC); } };
     if (pn) { arm(-1, 2.75 + wv, 3.05 + wv); arm(1, 2.75 - wv, 3.05 - wv); }
     else if (aim) aimPose();      /* 举手、举枪、出拳 / 挥刀、普通摆臂：同一时间只画一种，所以每个人只有两只手 */
     else if (kn) { const t = clamp(1 - p.swing / 0.3, 0, 1), ext = Math.sin(Math.min(1, t * 1.5) * Math.PI), c = p.combo || 0, G = sx => [sx * 0.13, 1.5, 0.3], L3 = (A, B, k) => [lerp(A[0], B[0], k), lerp(A[1], B[1], k), lerp(A[2], B[2], k)];
@@ -1249,15 +1279,17 @@ function render() {
       if (p.bag === 3) put(Rn.cube, M4.trs(bx_, by, bz, 0, a * 0.5, 0, 0.06, 0.34, 0.26), p.bagC);
       else if (p.bag === 4) put(Rn.cube, M4.trs(bx_, by - 0.08, bz, 0, a * 0.5, 0, 0.09, 0.3, 0.42), p.bagC);
       else { const C3 = [[0.75, 0.1, 0.1], [0.92, 0.92, 0.9], [0.12, 0.2, 0.55]]; for (let k = 0; k < 3; k++) put(Rn.cube, M4.trs(bx_ - 0.05, by - 0.1 - k * 0.13, bz, 0, a * 0.5, 0, 0.2, 0.13, 0.36), C3[k]); } } };
-  if (!P.car && !P.plane && !SKY.on && !(SKY.ride > 0)) { const LK = lookPed(); person(Object.assign(LK, { _st: P, x: P.x, y: P.y, z: P.z, h: P.h, phase: P.phase, sp: P.sp / 4.2, fall: 0, flee: 0, aim: !WEPS[W.wep].melee && (W.aimT > 0 || In.fire) ? (W.wep >= 3 ? 2 : 1) : 0, aimE: (0.16 - Cam.pitch) * 0.9, swing: W.swing, held: W.wep, lie: P.lie, fh: P.fh, combo: W.combo || 0, air: !P.onGround && P.y - groundY(P.x, P.z) > 0.15, sink: W.ca ? W.ca.sink || 0 : 0 }), LK.shirt, LK.pants, [0.86, 0.68, 0.55]); }
-  for (const p of W.peds) if (Math.hypot(p.x - cam[0], p.z - cam[2]) < 150) person(p, p.shirt, p.pants, p.skin);
+  if (!P.car && !P.plane && !SKY.on && !(SKY.ride > 0)) { const LK = lookPed(); person(Object.assign(LK, { _st: P, x: P.x, y: P.y, z: P.z, h: P.h, phase: P.phase, sp: P.sp / 4.2, fall: 0, flee: 0, aim: !WEPS[W.wep].melee && (W.aimT > 0 || In.fire) ? (W.wep >= 3 && W.wep !== 6 ? 2 : 1) : 0, aimE: (0.16 - Cam.pitch) * 0.9, swing: W.swing, held: W.wep, lie: P.lie, fh: P.fh, combo: W.combo || 0, air: !P.onGround && P.y - groundY(P.x, P.z) > 0.15, sink: W.ca ? W.ca.sink || 0 : 0 }), LK.shirt, LK.pants, [0.86, 0.68, 0.55]); }
+  for (const p of W.peds) if (Math.hypot(p.x - cam[0], p.z - cam[2]) < 150) { if (p.burnt) person(p, [0.04, 0.035, 0.03], [0.03, 0.03, 0.03], [0.07, 0.05, 0.04]); else person(p, p.shirt, p.pants, p.skin); }
   const beam = (x, z, col, hgt, w) => { dyn.push([Rn.cube, M4.trs(x, hgt / 2, z, W.t, 0, 0, w || 1.4, hgt, w || 1.4), [col[0] * 0.5, col[1] * 0.5, col[2] * 0.5], 0, [1, 1, 0], 7, -100]); };
   if (W.job) beam(W.job.x, W.job.z, [1, 0.7, 0.2], 60); else if (W.jobPick) beam(W.jobPick.x, W.jobPick.z, [0.2, 0.6, 1], 40);
   for (const t of W.tokens) if (!W.got[t.id] && Math.hypot(t.x - cam[0], t.z - cam[2]) < 220) dyn.push([Rn.cube, M4.trs(t.x, t.y + 1.2 + Math.sin(W.t * 2 + t.id) * 0.15, t.z, W.t * 1.5, 0.6, 0.6, 0.5, 0.5, 0.5), [0.6, 0.45, 0.1], 0, [1, 1, 0], 7, -100]);
-  beam(City.shop.x, City.shop.z, [1, 0.3, 0.2], 5); econDraw(beam, cam); crimeDraw(dyn, beam, cam, night); inDraw(dyn, cam); srDraw(dyn, beam); wxDraw(dyn, cam, night); planeDraw(dyn, cam, night); driveDraw(dyn, cam); routeDraw(dyn); evDraw(dyn);
+  if (City.shop.door) beam(City.shop.door.x, City.shop.door.z, [1, 0.3, 0.2], 3); else beam(City.shop.x, City.shop.z, [1, 0.3, 0.2], 5);      /* 光柱放在枪店门口，不在店里面 */ econDraw(beam, cam); crimeDraw(dyn, beam, cam, night); inDraw(dyn, cam); srDraw(dyn, beam); wxDraw(dyn, cam, night); planeDraw(dyn, cam, night); driveDraw(dyn, cam); routeDraw(dyn); evDraw(dyn); projDraw(dyn); junkDraw(dyn, cam);
   for (const o of W.drops) dyn.push([Rn.cube, M4.trs(o.x, groundY(o.x, o.z) + 0.45 + Math.sin(W.t * 3 + o.x) * 0.08, o.z, W.t * 2, 0, 0, o.k === 'cash' ? 0.34 : 0.3, 0.2, 0.2), o.k === 'cash' ? [0.04, 0.2, 0.06] : [0.2, 0.16, 0.06], 0, [1, 1, 0], 7, -100]);      // 掉在地上的钱和弹药
   for (const f of W.sfx) { if (f.k === 0) { const head = Math.min(f.l, f.age * 280), tail = Math.max(0, head - 5.5), len = head - tail; if (len < 0.05) continue; const ux = (f.b[0] - f.a[0]) / f.l, uy = (f.b[1] - f.a[1]) / f.l, uz = (f.b[2] - f.a[2]) / f.l, m = (head + tail) / 2, tx = f.a[0] + ux * m, ty = f.a[1] + uy * m, tz = f.a[2] + uz * m, tw = Math.max(0.012, Math.hypot(tx - Cam.x, ty - Cam.y, tz - Cam.z) * 0.0017); dyn.push([Rn.cube, M4.trs(tx, ty, tz, Math.atan2(ux, uz), -Math.asin(uy), 0, tw, tw, len), f.col, 0, [1, 1, 0], 7, -100]); }
     else if (f.k === 1) { dyn.push([Rn.ball, M4.trs(f.a[0], f.a[1], f.a[2], 0, 0, 0, f.s, f.s, f.s), f.col, 0, [1, 1, 0], 7, -100]); for (let q = 0; q < 2; q++) dyn.push([Rn.cube, M4.trs(f.a[0], f.a[1], f.a[2], f.r + q * 1.57, f.r * 2 + q, 0, f.s * 0.2, f.s * 0.2, f.s * 2.6), f.col, 0, [1, 1, 0], 7, -100]); }
+    else if (f.k === 3) { const u = 1 - f.t / f.T, s_ = f.s0 * (0.6 + 1.6 * Math.sqrt(Math.max(0, u))), k_ = clamp(f.t / f.T * 2.2, 0, 1.4); dyn.push([Rn.ball, M4.trs(f.a[0], f.a[1], f.a[2], f.t * 3, 0, 0, s_, s_ * 0.9, s_), [f.col[0] * k_ * 1.6, f.col[1] * k_ * 1.4, f.col[2] * k_], 0, [1, 1, 0], 7, -100]); }      /* 火球：一下子胀大再变暗 */
+    else if (f.k === 4) { const u = 1 - f.t / f.T, s_ = lerp(f.s0, f.s1, Math.sqrt(clamp(u, 0, 1))); dyn.push([Rn.ball, M4.trs(f.a[0], f.a[1], f.a[2], f.t, 0, 0, s_, s_ * 0.85, s_), f.col, 0, [0, 0, 0], 0, -100]); }      /* 烟 */
     else dyn.push([Rn.cube, M4.trs(f.a[0], f.a[1], f.a[2], f.t * 9, f.t * 7, 0, f.s, f.s, f.s), f.add ? [f.col[0] * Math.min(1, f.t * 6), f.col[1] * Math.min(1, f.t * 6), f.col[2] * Math.min(1, f.t * 6)] : f.col, 0, f.add ? [1, 1, 0] : [0, 0, 0], f.add ? 7 : 0, -100]); }      // 曳光、枪口火光、碎屑
   // 1) 阴影贴图
   if (useSh) { gl.bindFramebuffer(gl.FRAMEBUFFER, Rn.shFB); gl.viewport(0, 0, Rn.SM, Rn.SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(Rn.depth.p); gl.uniformMatrix4fv(Rn.depth.u.uVP, false, SVP); gl.uniformMatrix4fv(Rn.depth.u.uM, false, IDENT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4); gl.bindVertexArray(Rn.city.vao); gl.drawArrays(gl.TRIANGLES, 0, Rn.city.n); gl.bindVertexArray(Rn.rails.vao); gl.drawArrays(gl.TRIANGLES, 0, Rn.rails.n); for (const d of dyn) { if (d[5]) continue; gl.uniformMatrix4fv(Rn.depth.u.uM, false, d[1]); gl.bindVertexArray(d[0].vao); gl.drawArrays(gl.TRIANGLES, 0, d[0].n); } gl.disable(gl.POLYGON_OFFSET_FILL); }
@@ -1283,7 +1315,7 @@ function render() {
 let last = 0, acc = 0, hudN = 0, slow = 0;
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
-  if (BM.open) mapDraw(); if (W.started && !W.paused && !W.mapOpen && !W.casOpen) { update(dt); if ((hudN++ & 3) === 0) { hud(); drawMini(); } if (dt > 0.03) { if (++slow > 90 && (Rn.auto || 1) > 0.55) { Rn.auto = (Rn.auto || 1) * 0.8; slow = 0; } } else slow = Math.max(0, slow - 2); }
+  if (BM.open) mapDraw(); if (W.started && !W.paused && !W.mapOpen && !W.casOpen) { update(WW.open ? dt * 0.15 : dt); if ((hudN++ & 3) === 0) { hud(); drawMini(); } if (dt > 0.03) { if (++slow > 90 && (Rn.auto || 1) > 0.55) { Rn.auto = (Rn.auto || 1) * 0.8; slow = 0; } } else slow = Math.max(0, slow - 2); }
   else { W.t += dt; Cam.yaw += dt * 0.05; const cp = Math.cos(0.32); Cam.tx = P.x; Cam.ty = 30; Cam.tz = P.z; if (!W.started) { Cam.tx = -120; Cam.tz = 260; Cam.x = Cam.tx + Math.sin(Cam.yaw) * cp * 330; Cam.y = 120; Cam.z = Cam.tz + Math.cos(Cam.yaw) * cp * 330; } }
   render();
 }
@@ -1298,14 +1330,16 @@ const PROPS = [
   { id: 'park', name: '停车场', price: 65000, inc: 7000 }, { id: 'club', name: '夜总会', price: 110000, inc: 12000 },
   { id: 'home', name: '海景豪宅', price: 180000, inc: 0 }];
 const LVMUL = [0, 1, 1.6, 2.3];
-const DEALS = [[14, 5000], [7, 6000], [0, 9000], [10, 11000], [2, 12000], [19, 13000], [3, 14000], [11, 15000], [6, 16000], [18, 17000], [26, 22000], [25, 30000], [12, 38000], [17, 42000], [1, 48000], [16, 52000], [20, 60000], [13, 95000], [21, 150000]];          // [车型, 价钱]
+const DEALS = [[14, 5000], [7, 6000], [0, 9000], [10, 11000], [2, 12000], [19, 13000], [3, 14000], [11, 15000], [6, 16000], [18, 17000], [26, 22000], [25, 30000], [12, 38000], [17, 42000], [1, 48000], [16, 52000], [20, 60000], [13, 95000], [21, 150000], [27, 300000], [28, 320000], [29, 350000]];          // [车型, 价钱]
 const money = n => '$' + Math.round(n).toLocaleString('en-US');
 const lvOf = k => Math.min(5, 1 + Math.floor(E.rep[k] / 4)), jobMul = k => 1 + 0.15 * (lvOf(k) - 1);
 const propOf = id => PROPS.find(p => p.id === id), owned = id => (E.props[id] | 0) > 0, homeOwned = () => owned('home');
 const venue = id => E.venues.find(v => v.id === id);
 function elog(s, n) { E.log.unshift({ d: E.day, s, n: n || 0 }); if (E.log.length > 14) E.log.length = 14; }
 function earn(n, why, toBank) { n = Math.round(n); if (toBank) E.bank += n; else W.cash += n; E.earn += Math.max(0, n); if (why) elog(why, n); }
-function pay(n) { if (W.cash + E.bank < n) return false; const a = Math.min(W.cash, n); W.cash -= a; E.bank -= n - a; return true; }      // 先付现金，不够再从银行扣
+const INF_CASH = 99999999;
+function infSet(on, quiet) { on = !!on; if (on === !!W.inf) return; if (on) { W.realCash = W.cash; W.inf = true; W.cash = INF_CASH; } else { W.inf = false; W.cash = W.realCash || 0; } try { localStorage.setItem('harborcity.inf', on ? '1' : '0'); } catch (e) { } for (const o of $('infSeg').children) o.setAttribute('aria-pressed', o.dataset.i === (on ? '1' : '0')); if (!quiet) toast(on ? '无限存款：开（买什么都不扣钱）' : '无限存款：关（现金回到开之前的 $' + W.cash.toLocaleString('en-US') + '）'); save(); }      /* 关掉时现金恢复到开之前的数目 */
+function pay(n) { if (W.inf) { W.cash = INF_CASH; return true; } if (W.cash + E.bank < n) return false; const a = Math.min(W.cash, n); W.cash -= a; E.bank -= n - a; return true; }      // 先付现金，不够再从银行扣
 function dist(a, x, z) { return Math.hypot(a.x - x, a.z - z); }
 
 // 离 (x, z) 最近的一段能通车的马路，返回路边停车的位置和朝向
@@ -1454,7 +1488,7 @@ function econUse() {
   const x = P.car ? P.car.x : P.x, z = P.car ? P.car.z : P.z;
   if (P.car) { if (carSpeed() > 3) return false;
     const g = venue('garage'); if (dist({ x: g.rx, z: g.rz }, x, z) < 10) { openGarage(g); return true; }
-    if (!E.race && !E.sr) for (const r of E.venues) if ((r.kind === 'race' || r.kind === 'track') && dist({ x: r.rx, z: r.rz }, x, z) < (r.kind === 'track' ? 18 : 12)) { openRaceV(r); return true; }
+    if (!E.race && !E.sr) for (const r of E.venues) if ((r.kind === 'race' || r.kind === 'track') && (dist({ x: r.rx, z: r.rz }, x, z) < (r.kind === 'track' ? 18 : 12) || r.kind === 'track' && trackHere(x, z))) { openRaceV(r); return true; }
     return false; }
   for (const v of E.venues) { if (v.ox !== undefined || dist(v, x, z) > 3.2) continue;
     if (v.kind === 'atm') { openATM(v); return true; }
@@ -1573,7 +1607,7 @@ function openPhone() {
   else {
     const go = (k, n) => { const v = nearestVenue(k); if (v) it.push({ t: n, d: Math.round(dist(v, P.x, P.z)) + ' 米', r: '导航', on: () => setWp(v) }); };
     it.push({ t: '打开大地图', d: '点一下地图任何地方设导航（也可以按 N 或者“地图”键）', r: '打开', on: () => { closePanel(); mapOpen(true); } }); go('atm', '最近的提款机'); go('store', '最近的便利店'); go('gold', '金铺'); go('chg', '找换店'); go('dealer', '车行'); go('garage', '修车房'); go('race', '计时赛起点');
-    it.push({ t: '枪店', r: '导航', on: () => setWp(City.shop, '枪店') });
+    it.push({ t: '枪店', r: '导航', on: () => setWp(City.shop.door || City.shop, '枪店') });
     if (homeOwned()) it.push({ t: '回家（海景豪宅）', r: '导航', on: () => setWp(venue('home')) });
     if (E.wp) it.push({ t: '取消导航', on: () => { E.wp = null; closePanel(); } });
   }
@@ -1585,7 +1619,7 @@ function togglePhone() { if (E.panel && E.panel.phone) closePanel(); else openPh
 // ---------------- 界面：提示、任务栏、小地图、光柱 ----------------
 function econTip(s) {
   if (s) return s; const F = In.touch ? '点“使用”' : '按 F', x = P.car ? P.car.x : P.x, z = P.car ? P.car.z : P.z;
-  if (P.car) { const g = venue('garage'), r = venue('race'); if (dist({ x: g.rx, z: g.rz }, x, z) < 10) return F + ' 进修车房'; if (!E.race && !E.sr) for (const q of E.venues) if ((q.kind === 'race' || q.kind === 'track') && dist({ x: q.rx, z: q.rz }, x, z) < (q.kind === 'track' ? 18 : 12)) return F + ' 报名赛车 · ' + q.name; if (E.taxi && E.taxi.ped && Math.hypot(E.taxi.ped.x - x, E.taxi.ped.z - z) < 16) return '停在客人旁边让他上车'; return ''; }
+  if (P.car) { const g = venue('garage'), r = venue('race'); if (dist({ x: g.rx, z: g.rz }, x, z) < 10) return F + ' 进修车房'; if (!E.race && !E.sr) for (const q of E.venues) if ((q.kind === 'race' || q.kind === 'track') && (dist({ x: q.rx, z: q.rz }, x, z) < (q.kind === 'track' ? 18 : 12) || q.kind === 'track' && trackHere(x, z))) return F + ' 选赛制 · ' + q.name; if (E.taxi && E.taxi.ped && Math.hypot(E.taxi.ped.x - x, E.taxi.ped.z - z) < 16) return '停在客人旁边让他上车'; return ''; }
   for (const v of E.venues) if (v.ox === undefined && dist(v, x, z) < 3.2) { if (v.kind === 'atm') return F + ' 用提款机'; if (v.kind === 'store') return W.wep > 0 ? F + ' 打劫收银台' : F + ' 进便利店'; if (v.kind === 'prop') return F + ' 看看' + v.name + (owned(v.id) ? '（你的）' : ''); if (v.kind === 'dealer') return F + ' 进车行'; }
   return '';
 }
@@ -1810,7 +1844,7 @@ function knockRail(b, c, sp) {
   if (W.debris.length > 90) restoreRail(0);
 }
 function restoreRail(i) { const d = W.debris[i], b = d.b, a = []; box(a, b.x0, CURB, b.z0, b.x1, CURB + 1.05, b.z1, [0.5, 0.52, 0.54], 14); const gl = Rn.gl; gl.bindBuffer(gl.ARRAY_BUFFER, Rn.rails.buf); gl.bufferSubData(gl.ARRAY_BUFFER, b.rail.v0 * 40, new Float32Array(a)); b.down = false; W.debris.splice(i, 1); }
-function carMass(c) { const T = c.T, m = T.bus ? 11000 : T.coach ? 12000 : T.truck ? 5000 : T.bike ? 260 : T.lux ? 1900 : T.armor ? 6500 : T.swat ? 3200 : T.van ? 2300 : T.suv ? 2000 : T.len < 4 ? 1100 : 1400; return c.wreck ? m * 1.5 : c.ai && c.ai.mode === 'parked' && c !== P.car ? m * 2.2 : m; }
+function carMass(c) { const T = c.T, m = T.tank ? 30000 : T.bus ? 11000 : T.coach ? 12000 : T.truck ? 5000 : T.bike ? 260 : T.lux ? 1900 : T.armor ? 6500 : T.swat ? 3200 : T.van ? 2300 : T.suv ? 2000 : T.len < 4 ? 1100 : 1400; return c.wreck ? m * 1.5 : c.ai && c.ai.mode === 'parked' && c !== P.car ? m * 2.2 : m; }
 function carInertia(c, m) { return m * (c.T.len * c.T.len + c.T.w * c.T.w) / 12; }
 // 车撞墙 / 撞树：同样按撞击点算，车角撞上去会被扭一下；返回撞击速度
 function wallImpulse(c, px, pz, nx, nz) {
@@ -1830,13 +1864,18 @@ function crashFx(A, B, px, pz, sev) {
 }
 // 车况：低于 45% 冒白烟，低于 20% 冒黑烟、着小火，归零就烧起来，4 秒后爆炸
 function explodeCar(c) {
-  c.burn = 0; c.wreck = true; c.fire = 20; c.ai = { mode: 'parked' }; c.vx *= 0.3; c.vz *= 0.3; c.col = c.col.map(v => v * 0.2); const y = c.y + 1;
+  const hadDriver = c !== P.car && (c.hadDrv || c.ai && c.ai.mode !== 'parked') && !c.T.bike, bl = clamp(c.blast || 0.35, 0.2, 1);
+  c.burn = 0; c.wreck = true; c.fire = 20; c.ai = { mode: 'parked' }; c.vx *= 0.3; c.vz *= 0.3; c.col = c.col.map(v => v * 0.1 + 0.04); const y = c.y + 1;
+  // 炸飞：往上弹、在空中翻，落地后变成一堆压扁、凹进去、烧焦的废铁
+  const H = (c.T.body || 0.6) + (c.T.ch || 0.5) + 0.45, big = c.T.bus || c.T.coach || c.T.truck || c.T.tank;
+  c.wp = { y: c.y, vy: big ? 2 + bl * 3 : 3.5 + bl * 7.5, p: c.pitch || 0, r: c.roll || 0, vp: (R2() - 0.5) * (big ? 1 : 3.5) * bl, vr: (R2() - 0.5) * (big ? 1.2 : 6) * bl, hc: H / 2, air: true, sq: 0.78 + R2() * 0.08 };
+  c.dentA = new Float32Array([c.T.len * 0.42, (R2() - 0.5) * 0.4, 0.62, -c.T.len * 0.4, (R2() - 0.5) * 0.4, 0.55, (R2() < 0.5 ? -1 : 1) * c.T.w * 0.48, (R2() - 0.5) * c.T.len * 0.4, 0.6]);
+  for (let i = 0; i < (big ? 9 : 6); i++) junkAdd(c, i);
   for (let k = 0; k < 5; k++) fxFlash(c.x + R2() * 3 - 1.5, y + R2(), c.z + R2() * 3 - 1.5, 2.6, [1, 0.5, 0.15]); fxPuff(c.x, y, c.z, 26, [1, 0.6, 0.2], 9, true, 0.7); fxPuff(c.x, y, c.z, 18, [0.18, 0.17, 0.16], 4, false, 2.2, -2);
   if (pDist(c) < 120) Snd.crash(1);
-  if (P.car === c) { P.car = null; const sx = Math.cos(c.h), sz = -Math.sin(c.h); P.x = c.x - sx * (c.T.w / 2 + 1.3); P.z = c.z - sz * (c.T.w / 2 + 1.3); pushOut(P, 0.4); P.y = groundY(P.x, P.z); Cam.dist = 7; hurt(55); toast('车爆炸了！'); }
-  else if (!P.car && Math.hypot(P.x - c.x, P.z - c.z) < 6) hurt(40);
-  for (const p of W.peds) if (!(p.dead > 0) && Math.hypot(p.x - c.x, p.z - c.z) < 6) npcHit(p, 90, c);
-  for (const o of W.cars) if (o !== c && !o.wreck && Math.hypot(o.x - c.x, o.z - c.z) < 5) o.hp = (o.hp === undefined ? 100 : o.hp) - 35;
+  if (P.car === c) { P.car = null; const sx = Math.cos(c.h), sz = -Math.sin(c.h); P.x = c.x - sx * (c.T.w / 2 + 1.3); P.z = c.z - sz * (c.T.w / 2 + 1.3); pushOut(P, 0.4); P.y = groundY(P.x, P.z); Cam.dist = 7; W.safeT = 0; W.armor = 0; hurt(999); P.burnt = 1; toast('车在你身边爆炸，来不及下车……'); }      /* 人还在车里：活不了 */
+  if (hadDriver) { const sx = Math.cos(c.h), sz = -Math.sin(c.h), q = mkCiv(c.x - sx * (c.T.w / 2 + 0.8), c.z - sz * (c.T.w / 2 + 0.8)); if (q) { npcHit(q, 999, { x: c.x, z: c.z }); q.dead = 60; q.burnt = 1; q.kv = [-sx * 3, -sz * 3]; } }      /* 车里的司机烧死了，被炸出车外 */
+  explode(c.x, c.y + 0.8, c.z, big ? 11 : 8.5, 170, !!c.lastByP, big, c);      /* 车爆炸本身也是一次爆炸：旁边的人、车都会受伤，够近的车会跟着连环爆 */
 }
 function carCond(dt) {
   for (const c of W.cars) { const d = pDist(c); if (d > 160 && c !== P.car) continue; const fx = c.x + Math.sin(c.h) * (c.T.len / 2 - 0.6), fz = c.z + Math.cos(c.h) * (c.T.len / 2 - 0.6), hy = c.y + (c.T.van ? 1.5 : 1.0);
@@ -1853,8 +1892,8 @@ function carCond(dt) {
 // ---------------- 小工具：报警、NPC 之间互相开枪 ----------------
 function report(x, z, s, t, why) { CR.reports.push({ x, z, s, t, why }); }
 function npcHit(t, dmg, f) {
-  if (!t || t.dead > 0) return; t.hp = (t.hp === undefined ? 50 : t.hp) - dmg; t.flinch = 0.25; fxPuff(t.x, t.y + 1.2, t.z, 4, [0.35, 0.05, 0.05], 2, false, 0.3);
-  if (t.hp <= 0) { const dx = f ? t.x - f.x : 0, dz = f ? t.z - f.z : 1, l = Math.hypot(dx, dz) || 1; t.dead = 16; t.byNpc = true; t.fh = Math.atan2(dx, dz); t.kv = [dx / l * 2, dz / l * 2]; t.aim = 0; t.mad = 0; t.panic = 0; t.hands = 0; return; }
+  if (!t || t.dead > 0) return; t.hp = (t.hp === undefined ? 50 : t.hp) - dmg; t.flinch = 0.25; fxPuff(t.x, t.y + 1.2, t.z, 4, [0.35, 0.05, 0.05], 2, false, 0.3); bloodHit(t, 0.7);
+  if (t.hp <= 0) { bloodDeath(t); const dx = f ? t.x - f.x : 0, dz = f ? t.z - f.z : 1, l = Math.hypot(dx, dz) || 1; t.dead = 16; t.byNpc = true; t.fh = Math.atan2(dx, dz); t.kv = [dx / l * 2, dz / l * 2]; t.aim = 0; t.mad = 0; t.panic = 0; t.hands = 0; return; }
   if (f && (t.crim === 'gang' || t.role === 'cop') && !t.tgt) t.tgt = f;
   if (!t.role && !t.crim) t.panic = 8;
 }
@@ -2340,13 +2379,13 @@ function fashionMesh(I, seed) {
 }
 
 function inInit() { lookSync();
-  for (const I of City.ints) { I.M = M4.trs(I.ox, CURB, I.oz, I.ry, 0, 0, 1, 1, 1); const m = I.kind === 'cafe' ? cafeMesh(I, 900 + I.sign) : I.grand ? grandMesh(I, 900 + I.sign) : I.kind === 'casino' ? casinoMesh(I, 900 + I.sign) : fashionMesh(I, 900 + I.sign);
-    I.mesh = Rn.mesh(m.o); I.glass = Rn.mesh(m.g); Object.assign(I, { seats: m.seats, staff: m.staff, way: m.way, fans: m.fans, use: m.use, st: m.st, stand: m.stand, dealers: m.dealers, dancers: m.dancers || [], guards: m.guards || [], wheel: m.wheel }); if (m.wheelMesh) I.wmesh = Rn.mesh(m.wheelMesh); I.peds = null; }
+  for (const I of City.ints) { I.M = M4.trs(I.ox, CURB, I.oz, I.ry, 0, 0, 1, 1, 1); const m = I.kind === 'cafe' ? cafeMesh(I, 900 + I.sign) : I.kind === 'guns' ? gunsMesh(I, 900 + I.sign) : I.grand ? grandMesh(I, 900 + I.sign) : I.kind === 'casino' ? casinoMesh(I, 900 + I.sign) : fashionMesh(I, 900 + I.sign);
+    I.mesh = Rn.mesh(m.o); I.glass = Rn.mesh(m.g); Object.assign(I, { seats: m.seats, staff: m.staff, way: m.way, fans: m.fans, use: m.use, st: m.st, stand: m.stand, dealers: m.dealers, dancers: m.dancers || [], guards: m.guards || [], wheel: m.wheel }); if (m.wheelMesh) I.wmesh = Rn.mesh(m.wheelMesh); I.peds = null; if (I.kind === 'guns') { const u = I2W(I, m.use[0], m.use[1]); City.shop = { x: u.x, z: u.z, door: { x: I.ox + I.nx * 1.5, z: I.oz + I.nz * 1.5 } }; } }
   { const o = [], C = [0.88, 0.88, 0.85]; tube(o, 0, -0.4, 0, 0, 0.018, 0.018, 6, C, 13); tube(o, 0, -0.5, -0.36, 0, 0.13, 0.1, 10, C, 9, true); box(o, -0.78, -0.47, -0.07, 0.78, -0.45, 0.07, C, 9); box(o, -0.07, -0.47, -0.78, 0.07, -0.45, 0.78, C, 9); Rn.fan = Rn.mesh(o); }      // 吊扇
 }
 function inSpawn(I) {
   I.peds = []; const mk = (s, q, hl, ex) => { const w = I2W(I, s, q), p = mkCiv(w.x, w.z, Object.assign({ inr: I, keep: true, fixed: true, fx: w.x, fz: w.z, h: I.ry + hl, wait: 0, sp: 0, phone: false }, ex)); p.y = CURB; p.hands = 0; I.peds.push(p); return p; };
-  const st = I.staff; mk(st[0], st[1], st[2], I.kind === 'cafe' ? { inRole: 'staff', shirt: [0.92, 0.92, 0.9], pants: [0.1, 0.1, 0.12], bag: 0 } : { inRole: 'staff', shirt: [0.08, 0.08, 0.09], pants: [0.08, 0.08, 0.09], bag: 0, gl: 1 });
+  const st = I.staff; mk(st[0], st[1], st[2], I.kind === 'guns' ? { inRole: 'staff', shirt: [0.62, 0.12, 0.1], pants: [0.3, 0.27, 0.2], vest: [0.28, 0.3, 0.2], hat: [0.12, 0.14, 0.1], hk: 1, bag: 0, s: 1.06, w: 1.18 } : I.kind === 'cafe' ? { inRole: 'staff', shirt: [0.92, 0.92, 0.9], pants: [0.1, 0.1, 0.12], bag: 0 } : { inRole: 'staff', shirt: [0.08, 0.08, 0.09], pants: [0.08, 0.08, 0.09], bag: 0, gl: 1 });
   if (I.kind === 'cafe') { const w = I.way[0]; mk(w[0], w[1], 0, { inRole: 'walker', shirt: [0.92, 0.92, 0.9], pants: [0.06, 0.06, 0.07], vest: null, k: 1, wsp: 1.3, bag: 0 });
     const free = I.seats.slice(); for (let n = 0, N = 5 + ((R2() * 5) | 0); n < N && free.length; n++) { const s = free.splice((R2() * free.length) | 0, 1)[0]; const p = mk(s[0], s[1], s[2], { inRole: 'diner', sit: true, eat: R2() < 0.7, bag: 0 }); p.hat = p.hk === 3 ? null : p.hat; } }
   else if (I.kind === 'casino') { for (const d of I.dealers) mk(d[0], d[1], d[2], { inRole: 'staff', shirt: [0.92, 0.92, 0.9], pants: [0.06, 0.06, 0.07], tie: [0.5, 0.05, 0.08], bag: 0 });      // 荷官、赌客
@@ -2393,9 +2432,9 @@ function inDraw(dyn, cam) {
 // 离镜头最近的几间铺：室内灯光的范围交给着色器
 function inLights() { const a = new Float32Array(16); City.ints.map(I => [Math.hypot(I.ox - Cam.x, I.oz - Cam.z), I]).sort((p, q) => p[0] - q[0]).slice(0, 4).forEach(([d, I], k) => { if (d < 260) a.set(I.rect, k * 4); }); return a; }
 function inMini(dot, px, pz) { for (const I of City.ints) if (Math.hypot(I.ox - px, I.oz - pz) < 260) dot(I.ox + I.nx * 2, I.oz + I.nz * 2, 7, I.kind === 'cafe' ? '#ffe2a8' : I.kind === 'casino' ? '#ffd34d' : '#ff8ad8'); }
-const inLab = () => { const I = INS.at; if (!I) return null; if (I.kind === 'casino') { const s = casStation(I); return s ? CAS_NAME[s.k] : '赌场'; } return I.kind === 'cafe' ? '点餐' : '试衫'; };
-function inTip(s) { if (s || !INS.at) return s; const F = In.touch ? '点“' + inLab() + '”按钮' : '按 F'; if (INS.at.kind === 'casino') { const st = casStation(INS.at); return F + (st ? ' ' + (st.k === 'cage' ? '去收银台（换筹码、领返水）' : '玩' + CAS_NAME[st.k]) : ' 进赌场（走近机器 / 赌枱更方便）'); } return F + (INS.at.kind === 'cafe' ? ' 点餐（回血）' : ' 试衫 · 换发型'); }
-function inUse() { const I = INS.at; if (!I || P.car) return false; if (I.kind === 'cafe') openCafe(I); else if (I.kind === 'casino') { const st = casStation(I); casOpen(st ? st.k : 'slots'); } else openWard(I); return true; }
+const inLab = () => { const I = INS.at; if (!I) return null; if (I.kind === 'casino') { const s = casStation(I); return s ? CAS_NAME[s.k] : '赌场'; } return I.kind === 'guns' ? '买枪' : I.kind === 'cafe' ? '点餐' : '试衫'; };
+function inTip(s) { if (s || !INS.at) return s; const F = In.touch ? '点“' + inLab() + '”按钮' : '按 F'; if (INS.at.kind === 'casino') { const st = casStation(INS.at); return F + (st ? ' ' + (st.k === 'cage' ? '去收银台（换筹码、领返水）' : '玩' + CAS_NAME[st.k]) : ' 进赌场（走近机器 / 赌枱更方便）'); } if (INS.at.kind === 'guns') return Math.hypot(P.x - City.shop.x, P.z - City.shop.z) < 3.2 ? F + ' 跟店员买武器' : '走到柜台前面买武器'; return F + (INS.at.kind === 'cafe' ? ' 点餐（回血）' : ' 试衫 · 换发型'); }
+function inUse() { const I = INS.at; if (!I || P.car) return false; if (I.kind === 'guns') { if (Math.hypot(P.x - City.shop.x, P.z - City.shop.z) > 3.2) return false; openShop(); } else if (I.kind === 'cafe') openCafe(I); else if (I.kind === 'casino') { const st = casStation(I); casOpen(st ? st.k : 'slots'); } else openWard(I); return true; }
 
 // 茶餐厅的餐牌
 const MENU = [['港式奶茶', 18, 12], ['冻柠茶', 20, 12], ['菠萝油', 16, 18], ['西多士', 28, 30], ['餐蛋面', 38, 45], ['常餐（餐蛋面 + 牛油多士 + 热饮）', 52, 100]];
@@ -2673,6 +2712,13 @@ function openRaceV(v) {
   openPanel(v.name, '跟着粉红光柱跑，小地图上有路线。飙车犯法：在警察面前飞过会被通缉。<br>' + cashLine(), it, { v: { x: v.rx, z: v.rz }, car: true });
 }
 const TR_TIER = [['入门', 800, [1, 1, 12], 0], ['高手', 3000, [13, 1, 13], 1], ['传奇', 8000, [21, 13, 21], 2]];
+function trackHere(x, z) { const c = P.car; return !!c && inTrackArea(x, z) && Math.hypot(c.vx, c.vz) < 4; }      /* 在赛车场里停下车，随时可以开赛制菜单 */
+// 传送到赛车场：直接坐进车里、停在起点线前，马上弹出赛制菜单
+function trackArrive() { const T = City.track, N = T.n, i = (T.start - 8 + N) % N, p = T.p[i], t = T.t[i], h = Math.atan2(t[0], t[1]);
+  let c; const mine = E.cars.slice().sort((a, b) => CAR_TYPES[b.type].top - CAR_TYPES[a.type].top)[0];
+  if (mine && CAR_TYPES[mine.type].top >= 200) c = spawnMine(mine.type, mine.col, p[0], p[1], h); else { if (W.freeCar && W.freeCar !== P.car) { const k = W.cars.indexOf(W.freeCar); if (k >= 0) W.cars.splice(k, 1); } c = spawnCar(13, p[0], p[1], h, { mode: 'parked' }); c.keep = true; c.duty = true; c.free = true; W.freeCar = c; }
+  c.vx = c.vz = 0; c.ai = null; c.down = false; P.car = c; P.x = c.x; P.z = c.z; Cam.dist = 5 + c.T.len; Cam.yaw = h + Math.PI; Cam.pitch = 0.2; Cam.userT = 0; Cam.cur = 0; Snd.door();
+  setTimeout(() => { if (P.car === c && !E.sr) openTrack(venue('track')); }, 350); toast('已经帮你坐进' + c.T.name + (mine && c.owned ? '（你的车）' : '') + '，停在起点线前 · 选一个赛制吧'); }
 function openTrack(v) {
   const it = [{ head: '绕圈赛 · 2 圈，跟 3 架对手车 · ' + recLine('circuit2') }];
   TR_TIER.forEach((T, i) => it.push({ t: T[0] + '局', d: '对手：' + T[2].map(k => CAR_TYPES[k].name).join('、') + ' · 第一名拿 ' + money(T[1] * 4) + '，第二名拿回报名费', r: money(T[1]), off: W.cash + E.bank < T[1], on: () => startCircuit(i, 2) }));
@@ -2684,7 +2730,8 @@ function openTrack(v) {
   it.push({ head: '漂移赛 · 1 圈，侧滑越久分越高 · ' + (E.rec.drift ? '最高分 ' + E.rec.drift : '还没有纪录') }); it.push({ t: '一个人漂一圈', d: '比赛时车尾会比平时滑；入弯拉手刹 / 急打方向让车尾滑出去；连续漂移分数会翻倍，冲出赛道会断连击 · 每 1000 分奖 $100', r: '免费', on: () => startCircuit(-1, 1, 'drift') });
   it.push({ head: '倒数计时赛 · 2 圈，时间到就输 · ' + recLine('ckpt') }); it.push({ t: '跟时间赛跑', d: '一开始只有 20 秒，每过一个检查点加 2.2 秒 · 跑完奖 $1,500', r: '免费', on: () => startCircuit(-1, 2, 'ckpt') });
   it.push({ head: '计时单圈 · ' + recLine('lap2') }); it.push({ t: '一个人跑一圈', d: '破自己纪录奖 $300', r: '免费', on: () => startCircuit(-1, 1) });
-  openPanel('海滨赛车场', (City.track.len / 1000).toFixed(1) + ' 公里大赛道：800 米主直路、两个发夹弯、S 弯、减速弯。冲出路肩：草地会慢，碎石地更慢。<br>' + cashLine(), it, { v: { x: v.x, z: v.z }, car: true });
+  { const G = []; for (const x of it) { if (x.head) G.push([x]); else G[G.length - 1].push(x); } const free = g => /漂移赛|倒数|计时单圈/.test(g[0].head); it.length = 0; for (const g of [...G.filter(free), ...G.filter(g => !free(g))]) it.push(...g); }      /* 免费的玩法放最前面 */
+  openPanel('海滨赛车场', (City.track.len / 1000).toFixed(1) + ' 公里大赛道：800 米主直路、两个发夹弯、S 弯、减速弯。冲出路肩：草地会慢，碎石地更慢。<br>' + cashLine(), it, { v: P.car && inTrackArea(P.car.x, P.car.z) ? { x: P.car.x, z: P.car.z } : { x: v.x, z: v.z }, car: true });      /* 在赛道哪里停车开菜单都可以 */
 }
 // 赛车场开局：起跑格排在起点线后面
 const DUEL = ['单挑', 5000, [21], 2];
@@ -3307,32 +3354,251 @@ function skyUI(on) { let el = $('sky'); if (!el) { el = document.createElement('
     $('skyX').addEventListener('click', () => skyLeave()); }
   el.hidden = !on; $('game').dataset.sky = on ? 1 : 0; if (!on) { SKY.hl = SKY.hr = false; $('skyRide').hidden = true; } }
 
+/* ---------- 重武器：火箭筒、手雷、坦克炮；爆炸特效（火球、火星、碎片、浓烟、冲击波尘土、地上焦痕、闪光、镜头震动、低沉的爆炸声）；血 ---------- */
+function boomSound(d) { if (!Snd.ctx) return; const v = clamp(1 - d / 260, 0, 1); if (v <= 0) return; const A = Snd.ctx, t = A.currentTime + d / 340;
+  const o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(28, t + 0.9); g.gain.setValueAtTime(0.0001, A.currentTime); g.gain.setValueAtTime(0.9 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2); o.connect(g); g.connect(Snd.master); o.start(t); o.stop(t + 1.3);      /* 低频轰 */
+  const n = A.createBufferSource(), f = A.createBiquadFilter(), g2 = A.createGain(); n.buffer = Snd.nb; f.type = 'lowpass'; f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(180, t + 1.4); g2.gain.setValueAtTime(0.0001, A.currentTime); g2.gain.setValueAtTime(0.85 * v, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 1.6); n.connect(f); f.connect(g2); g2.connect(Snd.master); n.start(t); n.stop(t + 1.7);      /* 爆裂 + 回响 */
+  if (v > 0.4) setTimeout(() => Snd.burst(5000, 0.5, 0.12 * v, 0.4), 250 + d * 3);      /* 碎片落地的沙沙声 */ }
+// 地上的贴花（焦痕、血迹）：借用刹车痕那块缓冲区，一块是两个交叉的正方形（八角形）
+function decal(x, z, r, col, ofs) {
+  if (!DRV.marks) { DRV.marks = new Float32Array(DRV.MAX * 120); DRV.mk = Rn.mesh(DRV.marks); } const gl = Rn.gl, y = groundY(x, z) + 0.034 + (ofs || 0), a0 = R2() * 1.6;
+  for (let q = 0; q < 2; q++) { const slot = DRV.mkN % DRV.MAX, a = DRV.marks, o = slot * 120, an = a0 + q * Math.PI / 4, P4 = [0, 1, 2, 3].map(k => { const t = an + k * Math.PI / 2; return [x + Math.cos(t) * r, y, z + Math.sin(t) * r]; }); let p_ = o;
+    for (const i of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) { const p = P4[i]; a[p_++] = p[0]; a[p_++] = p[1]; a[p_++] = p[2]; a[p_++] = 0; a[p_++] = 1; a[p_++] = 0; a[p_++] = col[0]; a[p_++] = col[1]; a[p_++] = col[2]; a[p_++] = 9; }
+    gl.bindBuffer(gl.ARRAY_BUFFER, DRV.mk.buf); gl.bufferSubData(gl.ARRAY_BUFFER, o * 4, a.subarray(o, o + 120)); DRV.mkN++; } }
+// 血：中枪喷一点；死了身下一滩
+function bloodHit(p, k) { k = k || 1; const y = p.y + 1.15; for (let i = 0; i < 7 * k; i++) W.sfx.push({ k: 2, a: [p.x, y + (R2() - 0.5) * 0.3, p.z], v: [(R2() - 0.5) * 3 * k, 0.8 + R2() * 2.2 * k, (R2() - 0.5) * 3 * k], t: 0.5 + R2() * 0.4, s: 0.03 + R2() * 0.04, col: [0.5 + R2() * 0.15, 0.01, 0.015], add: false, g: 9 });
+  if (R2() < 0.7) decal(p.x + (R2() - 0.5) * 1.2, p.z + (R2() - 0.5) * 1.2, 0.12 + R2() * 0.18 * k, [0.32, 0.01, 0.01], 0.002); }
+function bloodDeath(p, k) { bloodHit(p, 1.6 * (k || 1)); const s = p; setTimeout(() => { if (s && W.peds.includes(s)) { decal(s.x, s.z, 0.55 + R2() * 0.35, [0.28, 0.008, 0.008], 0.004); decal(s.x + (R2() - 0.5) * 0.6, s.z + (R2() - 0.5) * 0.6, 0.4, [0.22, 0.005, 0.005], 0.005); } }, 900); }
+// 爆炸
+function explode(x, y, z, R, dmg, byP, big, self) {
+  const d0 = Math.hypot(x - Cam.x, y - Cam.y, z - Cam.z), gy = groundY(x, z); y = Math.max(y, gy + 0.3);
+  for (let i = 0; i < (big ? 7 : 5); i++) W.sfx.push({ k: 3, a: [x + (R2() - 0.5) * R * 0.35, y + R2() * R * 0.25, z + (R2() - 0.5) * R * 0.35], s0: R * (0.18 + R2() * 0.14), t: 0.45 + R2() * 0.35, T: 0.8, col: [1, 0.55 + R2() * 0.25, 0.15] });      /* 火球 */
+  fxFlash(x, y + 0.5, z, R * 0.8, [1, 0.75, 0.35]); fxPuff(x, y, z, big ? 40 : 28, [1, 0.6, 0.2], R * 2.4, true, 0.6, 9);      /* 火星 */
+  for (let i = 0; i < (big ? 22 : 14); i++) W.sfx.push({ k: 2, a: [x, y, z], v: [(R2() - 0.5) * R * 3, 3 + R2() * R * 2.2, (R2() - 0.5) * R * 3], t: 1.4 + R2(), s: 0.08 + R2() * 0.14, col: [0.1, 0.09, 0.08], add: false, g: 14 });      /* 碎片 */
+  for (let i = 0; i < (big ? 10 : 7); i++) W.sfx.push({ k: 4, a: [x + (R2() - 0.5) * R * 0.5, y + R2() * 1.5, z + (R2() - 0.5) * R * 0.5], v: [(R2() - 0.5) * 1.5, 1.6 + R2() * 2.2, (R2() - 0.5) * 1.5], s0: R * 0.2, s1: R * (0.55 + R2() * 0.35), t: 3 + R2() * 2.5, T: 5, col: [0.16 + R2() * 0.1, 0.15 + R2() * 0.09, 0.14 + R2() * 0.08] });      /* 浓烟往上冒 */
+  for (let i = 0; i < 26; i++) { const a = i / 26 * 6.2832; W.sfx.push({ k: 4, a: [x, gy + 0.4, z], v: [Math.cos(a) * R * 2.2, 0.3, Math.sin(a) * R * 2.2], s0: 0.3, s1: R * 0.28, t: 0.9 + R2() * 0.3, T: 1.2, col: [0.55, 0.52, 0.47], drag: 3 }); }      /* 冲击波扬起的尘土圈 */
+  if (y - gy < 2) { decal(x, z, R * 0.42, [0.04, 0.035, 0.03]); decal(x, z, R * 0.24, [0.015, 0.012, 0.01], 0.002); }      /* 焦痕 */
+  WX.flash = Math.max(WX.flash || 0, clamp(1 - d0 / 120, 0, 0.7) * (big ? 1 : 0.75)); W.shake = Math.max(W.shake || 0, clamp(1.15 - d0 / 55, 0, 1) * (big ? 1 : 0.8)); boomSound(d0);
+  // 伤害和冲击
+  let hitSomeone = false;
+  for (const p of W.peds) { if (!p || p.dead > 0) continue; const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); if (d > R || Math.abs(p.y - y) > R) continue; const f = 1 - d / R, ux = d > 0.1 ? dx / d : R2() - 0.5, uz = d > 0.1 ? dz / d : R2() - 0.5;
+    if (byP) { hitPed(p, dmg * (0.35 + 0.65 * f), ux, uz); hitSomeone = true; } else npcHit(p, dmg * (0.35 + 0.65 * f), { x, z });
+    if (p.dead > 0) { p.kv = [ux * (6 + 10 * f), uz * (6 + 10 * f)]; p.fh = Math.atan2(ux, uz); bloodDeath(p, 1.3); } else { p.fall = 2.2; p.fh = Math.atan2(ux, uz); p.kv = [ux * 7 * f, uz * 7 * f]; } }
+  for (const c of W.cars) { if (c === self) continue; const dx = c.x - x, dz = c.z - z, d = Math.hypot(dx, dz) - c.rad * 0.5; if (d > R * 1.2) continue; if (byP) c.lastByP = true; const f = clamp(1 - d / (R * 1.2), 0, 1), ux = dx / (Math.hypot(dx, dz) || 1), uz = dz / (Math.hypot(dx, dz) || 1), m = carMass(c);
+    if (c.T.tank) { c.hp = (c.hp === undefined ? 100 : c.hp) - dmg * f * 0.12; continue; }
+    c.vx += ux * 26000 * f / m; c.vz += uz * 26000 * f / m; c.spin = clamp((c.spin || 0) + (R2() - 0.5) * 3 * f, -4, 4); c.hp = (c.hp === undefined ? 100 : c.hp) - 170 * f; c.blast = Math.max(c.blast || 0, f * (big ? 1.2 : 1)); if (byP && c !== P.car) hitSomeone = true;
+    if (c.hp <= 0 && !c.wreck) { if (f > 0.45) setTimeout(() => { if (!c.wreck) explodeCar(c); }, 120 + R2() * 250); else if (!(c.burn > 0)) c.burn = 1.5 + R2() * 2; }
+    if (c.ai && c.ai.mode !== 'parked' && c !== P.car) c.hadDrv = true; if (c.ai && c.ai.mode === 'drive') { c.ai = { mode: 'parked' }; c.scared = 8; } }
+  { const pd = Math.hypot(P.x - x, P.z - z); const tank = P.car && P.car.T.tank; if (!tank && pd < R && Math.abs((P.car ? P.car.y : P.y) - y) < R) { const f = 1 - pd / R; hurt(dmg * (0.3 + 0.7 * f) * (P.car ? 0.45 : 1)); if (!P.car) { const ux = (P.x - x) / (pd || 1), uz = (P.z - z) / (pd || 1); P.x += ux * 1.2 * f; P.z += uz * 1.2 * f; pushOut(P, 0.4); } } }
+  alarmPeds(x, z, 90, true); if (byP && hitSomeone) addHeat(1.4, '爆炸');
+}
+// 投射物：火箭、手雷、坦克炮弹
+function projStep(dt) {
+  for (let i = W.proj.length - 1; i >= 0; i--) { const q = W.proj[i]; q.t += dt;
+    if (q.k === 'nade') { const n = 3, h = dt / n; let dead = false; for (let s = 0; s < n; s++) { q.v[1] -= 15 * h; const nx = q.x + q.v[0] * h, nz = q.z + q.v[2] * h, ny = q.y + q.v[1] * h;
+        if (wallAt(nx, nz) && ny < 6) { if (!wallAt(nx, q.z)) q.v[2] *= -0.4; else if (!wallAt(q.x, nz)) q.v[0] *= -0.4; else { q.v[0] *= -0.4; q.v[2] *= -0.4; } Snd.burst(900, 0.05, 0.08); } else { q.x = nx; q.z = nz; }
+        q.y = ny; const g = groundY(q.x, q.z) + 0.07; if (q.y < g) { q.y = g; if (q.v[1] < -2) Snd.burst(1200, 0.04, 0.06); q.v[1] = Math.abs(q.v[1]) * 0.32; q.v[0] *= 0.62; q.v[2] *= 0.62; if (Math.abs(q.v[1]) < 0.6) q.v[1] = 0; } }
+      q.spin = (q.spin || 0) + dt * Math.hypot(q.v[0], q.v[2]) * 3; if (q.t >= q.fuse) { explode(q.x, q.y, q.z, 7, 140, q.byP); W.proj.splice(i, 1); } continue; }
+    // 防空导弹：追着锁定的直升机 / 客机飞
+    if (q.k === 'msl') { const t = q.tgt, live = t && (t.k === 'heli' ? CR.heli === t.o && !t.o.down : PL.ai === t.o); if (live) { t.x = t.o.x; t.y = t.o.y + (t.k === 'heli' ? 1.3 : 0); t.z = t.o.z; }
+      const sp0 = Math.min(140, Math.hypot(q.v[0], q.v[1], q.v[2]) + 120 * dt); let D = live ? [t.x - q.x, t.y - q.y, t.z - q.z] : q.v.slice(); const L = Math.hypot(D[0], D[1], D[2]) || 1; D = D.map(v => v / L); const cv = q.v.map(v => v / (Math.hypot(q.v[0], q.v[1], q.v[2]) || 1)), k = Math.min(1, dt * 4); q.v = [0, 1, 2].map(i => (cv[i] + (D[i] - cv[i]) * k)); const nl = Math.hypot(q.v[0], q.v[1], q.v[2]) || 1; q.v = q.v.map(v => v / nl * sp0);
+      q.x += q.v[0] * dt; q.y += q.v[1] * dt; q.z += q.v[2] * dt; W.sfx.push({ k: 4, a: [q.x, q.y, q.z], v: [0, 0.2, 0], s0: 0.15, s1: 0.9, t: 1.4, T: 1.4, col: [0.85, 0.85, 0.84] }); fxFlash(q.x, q.y, q.z, 0.35, [1, 0.6, 0.2]);
+      if (live && L < 7) { airHit(t, 420); explode(q.x, q.y, q.z, 6, 80, true); W.proj.splice(i, 1); continue; } if (q.t > 9 || q.y < groundY(q.x, q.z)) { explode(q.x, Math.max(q.y, groundY(q.x, q.z)), q.z, 6, 120, true); W.proj.splice(i, 1); } continue; }
+    // 防空炮弹：近炸引信，靠近空中目标就在空中爆
+    if (q.k === 'flak') { let hitA = null; for (const t of airTargets()) if (Math.hypot(t.x - q.x, t.y - q.y, t.z - q.z) < 6) hitA = t; if (hitA) { airHit(hitA, 70); W.sfx.push({ k: 3, a: [q.x, q.y, q.z], s0: 1.4, t: 0.35, T: 0.4, col: [1, 0.6, 0.2] }); W.sfx.push({ k: 4, a: [q.x, q.y, q.z], v: [0, 0.3, 0], s0: 0.5, s1: 2.2, t: 2.2, T: 2.2, col: [0.18, 0.17, 0.16] }); Snd.burst(800, 0.3, 0.25); W.proj.splice(i, 1); continue; }
+      if (q.t > 2.6) { W.sfx.push({ k: 4, a: [q.x, q.y, q.z], v: [0, 0.2, 0], s0: 0.4, s1: 2, t: 2.5, T: 2.5, col: [0.16, 0.15, 0.14] }); W.proj.splice(i, 1); continue; } }
+    // 火箭 / 炮弹：沿直线飞，撞到人、车、楼、地面就爆
+    const sp = Math.hypot(q.v[0], q.v[1], q.v[2]), D = [q.v[0] / sp, q.v[1] / sp, q.v[2] / sp], step = sp * dt; q.v[1] -= (q.g !== undefined ? q.g : q.k === 'shell' ? 2.5 : 1.2) * dt;
+    const hR = rayScene([q.x, q.y, q.z], D, 0, step + 0.6); let hitT = hR.k ? hR.t : -1; for (const p of W.peds) { if (p.dead > 0) continue; const ex = p.x - q.x, ez = p.z - q.z, t = ex * D[0] + ez * D[2]; if (t < 0 || t > step + 0.6) continue; if (Math.hypot(ex - D[0] * t, ez - D[2] * t) < 0.7 && q.y + D[1] * t > p.y && q.y + D[1] * t < p.y + 2) { if (hitT < 0 || t < hitT) hitT = t; } }
+    if (q.from) { const c = q.from; if (Math.hypot(q.x - c.x, q.z - c.z) < c.T.len * 0.6) hitT = -1; }      /* 刚出炮口，别炸到自己 */
+    if (hitT >= 0 || q.t > 5 || q.y < -1) { const t = Math.max(0, hitT); const ex = q.x + D[0] * t, ey = q.y + D[1] * t, ez = q.z + D[2] * t; explode(ex - D[0] * 0.4, ey, ez - D[2] * 0.4, q.R || (q.k === 'shell' ? 13 : 7.5), q.dmg || (q.k === 'shell' ? 330 : 190), q.byP, q.big || q.k === 'shell'); W.proj.splice(i, 1); continue; }
+    q.x += q.v[0] * dt; q.y += q.v[1] * dt; q.z += q.v[2] * dt;
+    if (q.k === 'rocket') { if (R2() < 0.9) W.sfx.push({ k: 4, a: [q.x - D[0] * 0.6, q.y, q.z - D[2] * 0.6], v: [(R2() - 0.5) * 0.4, 0.3, (R2() - 0.5) * 0.4], s0: 0.12, s1: 0.7, t: 1.1, T: 1.1, col: [0.72, 0.72, 0.7] }); fxFlash(q.x - D[0] * 0.55, q.y, q.z - D[2] * 0.55, 0.28, [1, 0.6, 0.2]); }
+    else if (q.k === 'flak') { if (R2() < 0.5) dyn_tr(q); } else if (R2() < 0.4) W.sfx.push({ k: 4, a: [q.x, q.y, q.z], v: [0, 0.2, 0], s0: 0.06, s1: 0.3, t: 0.4, T: 0.4, col: [0.8, 0.78, 0.75] }); }
+}
+function dyn_tr(q) { fxFlash(q.x, q.y, q.z, 0.18, [1, 0.8, 0.4]); }
+function projDraw(dyn) { for (const q of W.proj) { if (q.k === 'nade') { dyn.push([Rn.ball, M4.trs(q.x, q.y, q.z, q.spin || 0, q.spin || 0, 0, 0.075, 0.09, 0.075), [0.18, 0.24, 0.12], 0, [0, 0, 0], 0, -100]); if ((q.fuse - q.t) % 0.5 < 0.12 || q.fuse - q.t < 0.6) dyn.push([Rn.ball, M4.trs(q.x, q.y + 0.1, q.z, 0, 0, 0, 0.03, 0.03, 0.03), [1, 0.1, 0.05], 0, [1, 1, 0], 7, -100]); continue; }
+    const sp = Math.hypot(q.v[0], q.v[1], q.v[2]), yaw = Math.atan2(q.v[0], q.v[2]), pit = -Math.asin(q.v[1] / sp); dyn.push([Rn.cube, M4.trs(q.x, q.y, q.z, yaw, pit, 0, q.k === 'flak' ? 0.05 : q.k === 'shell' ? 0.1 : 0.09, q.k === 'flak' ? 0.05 : q.k === 'shell' ? 0.1 : 0.09, q.k === 'flak' ? 1.2 : q.k === 'shell' ? 0.45 : 0.6), q.k === 'flak' ? [1, 0.85, 0.4] : q.k === 'msl' ? [0.85, 0.85, 0.82] : q.k === 'shell' ? [0.75, 0.6, 0.25] : [0.28, 0.32, 0.2], 0, q.k === 'flak' ? [1, 1, 0] : [0, 0, 0], q.k === 'flak' ? 7 : 0, -100]); } }
+// 玩家发射：火箭筒 / 手雷
+function throwProj(w) {
+  if (W.ammo[w.id] <= 0) { Snd.tone(1400, 0.04, 0.15); toast(w.id === 'rpg' ? '没火箭弹了（枪店有得买）' : '没手雷了（枪店有得买）'); W.atkT = 0.5; return; }
+  W.ammo[w.id]--; W.aimT = 1.4; W.atkT = w.rate; const C = [Cam.x, Cam.y, Cam.z]; let D = [Cam.tx - Cam.x, Cam.ty - Cam.y, Cam.tz - Cam.z]; const dl = Math.hypot(D[0], D[1], D[2]) || 1; D = [D[0] / dl, D[1] / dl, D[2] / dl];
+  const h = rayScene(C, D, dl + 0.6, dl + 160), aim = [C[0] + D[0] * h.t, C[1] + D[1] * h.t, C[2] + D[2] * h.t]; let hx = aim[0] - P.x, hz = aim[2] - P.z; const hl = Math.hypot(hx, hz) || 1; hx /= hl; hz /= hl; P.h = Math.atan2(hx, hz);
+  if (w.id === 'rpg') { const M = [P.x + hx * 0.9 + hz * 0.05, P.y + 1.62, P.z + hz * 0.9 - hx * 0.05]; let B = [aim[0] - M[0], aim[1] - M[1], aim[2] - M[2]]; const bl = Math.hypot(B[0], B[1], B[2]) || 1; B = B.map(v => v / bl * 62);
+    W.proj.push({ k: 'rocket', x: M[0], y: M[1], z: M[2], v: B, t: 0, byP: true }); fxFlash(M[0], M[1], M[2], 0.6, [1, 0.7, 0.3]); fxPuff(P.x - hx * 1.0, P.y + 1.6, P.z - hz * 1.0, 16, [0.7, 0.7, 0.68], 3, false, 0.9, -1);      /* 后喷火 */
+    Snd.burst(1800, 0.4, 0.5); Snd.shot(0.9, true); W.shake = Math.max(W.shake || 0, 0.25); Cam.pitch -= 0.04; alarmPeds(P.x, P.z, 50, true); }
+  else { const fl = clamp(hl, 4, 30) * 0.82, up = 0.6, sp = Math.sqrt(fl * 15 / Math.sin(2 * up)); W.swing = 0.3;      /* 抛物线：大约落在准星指着的地方（滚一下） */
+    W.proj.push({ k: 'nade', x: P.x + hx * 0.5, y: P.y + 1.7, z: P.z + hz * 0.5, v: [hx * sp * Math.cos(up), sp * Math.sin(up), hz * sp * Math.cos(up)], t: 0, fuse: 2.4, byP: true }); Snd.burst(700, 0.1, 0.2); }
+}
+// 坦克：炮塔跟镜头转，开炮
+function turretMesh() { const o = [], WH = [1, 1, 1], DK = [0.08, 0.09, 0.07]; box(o, -1.25, 0, -1.6, 1.25, 0.62, 1.2, WH, 0); box(o, -1.05, 0.62, -1.3, 1.05, 0.82, 0.85, WH, 0); box(o, -0.95, 0.05, 1.2, 0.95, 0.55, 1.55, WH, 0); tube(o, 0.55, 0.82, 1.05, -0.45, 0.32, 0.3, 10, WH, 0); box(o, 0.32, 1.05, -0.68, 0.78, 1.12, -0.22, DK, 9); tube(o, -0.7, 0.82, 2.9, -1.2, 0.025, 0.02, 4, DK, 9); box(o, -1.35, 0.15, -1.45, -1.25, 0.5, 0.9, DK, 9); box(o, 1.25, 0.15, -1.45, 1.35, 0.5, 0.9, DK, 9); box(o, -0.4, 0.62, -1.75, 0.4, 0.95, -1.6, DK, 9); return o; }
+function barrelMesh() { const o = [], WH = [1, 1, 1], DK = [0.08, 0.09, 0.07]; box(o, -0.2, -0.2, 0, 0.2, 0.2, 0.6, WH, 0); box(o, -0.11, -0.11, 0.6, 0.11, 0.11, 4.3, WH, 0); box(o, -0.15, -0.15, 2.2, 0.15, 0.15, 2.7, DK, 9); box(o, -0.17, -0.17, 4.3, 0.17, 0.17, 4.9, DK, 9); return o; }
+function tankMesh(T, mode) { const o = []; if (mode === 'wL' || mode === 'wR') return o; const WH = [1, 1, 1], DK = [0.06, 0.065, 0.06], TR = [0.1, 0.1, 0.09], hl = T.len / 2, hw = T.w / 2;
+  box(o, -hw + 0.75, 0.5, -hl + 0.3, hw - 0.75, 1.55, hl - 0.6, WH, 0); box(o, -hw + 0.05, 1.05, -hl + 0.1, hw - 0.05, 1.5, hl - 0.15, WH, 0);      /* 车身 + 挡泥板 */
+  for (let k = 0; k < 6; k++) { const z0 = hl - 0.6 - k * 0.1, y0 = 1.5 - k * 0.12; box(o, -hw + 0.4, y0 - 0.12, z0, hw - 0.4, y0, hl - 0.05 - k * 0.08, WH, 0); }      /* 斜的前装甲 */
+  for (const s of [-1, 1]) { const xo = s * (hw - 0.38); box(o, xo - 0.36, 0.08, -hl + 0.45, xo + 0.36, 1.02, hl - 0.45, TR, 9); box(o, xo - 0.36, 0.3, hl - 0.6, xo + 0.36, 0.9, hl - 0.05, TR, 9); box(o, xo - 0.36, 0.3, -hl + 0.05, xo + 0.36, 0.9, -hl + 0.6, TR, 9);      /* 履带 */
+    for (let k = 0; k < 6; k++) { const z = -hl + 1.0 + k * (T.len - 2) / 5; ball(o, xo + s * 0.36, 0.45, z, 0.05, 0.31, 0.31, [0.2, 0.22, 0.18], 9); ball(o, xo + s * 0.4, 0.45, z, 0.03, 0.1, 0.1, [0.45, 0.47, 0.42], 13); }
+    for (let z = -hl + 0.6; z < hl - 0.5; z += 0.34) box(o, xo - 0.38, 0.03, z, xo + 0.38, 0.1, z + 0.16, DK, 9); }
+  box(o, -hw + 0.3, 1.5, -hl + 0.2, -hw + 1.1, 1.75, -hl + 1.3, DK, 9); box(o, -0.6, 1.0, -hl - 0.02, 0.6, 1.35, -hl + 0.05, DK, 9);      /* 工具箱、尾部 */
+  for (const s of [-1, 1]) box(o, s * 1.0 - 0.15, 1.1, hl - 0.15, s * 1.0 + 0.15, 1.25, hl - 0.05, [1, 0.95, 0.75], 7);      /* 车灯 */
+  return o; }
+
+// 车炸开飞出来的碎件（车门、轮子、板）：飞、弹、停在地上；最多留 70 块
+function junkAdd(c, i) { if (!W.junk) W.junk = []; const a = R2() * 6.2832, sp = 4 + R2() * 7, wheel = i < 2 && !c.T.tank;
+  W.junk.push({ x: c.x + Math.cos(a) * 0.8, y: c.y + 1, z: c.z + Math.sin(a) * 0.8, vx: Math.cos(a) * sp + c.vx * 0.4, vy: 4 + R2() * 7, vz: Math.sin(a) * sp + c.vz * 0.4, h: R2() * 6, p: R2() * 3, r: R2() * 3, wh: (R2() - 0.5) * 9, wp: (R2() - 0.5) * 9, wheel, type: c.type, sz: [0.5 + R2() * 0.9, 0.05, 0.4 + R2() * 0.7], col: R2() < 0.5 ? c.col.slice() : [0.05, 0.05, 0.05], rest: false });
+  if (W.junk.length > 70) W.junk.shift(); }
+function wreckStep(dt) {
+  for (const c of W.cars) { const w = c.wp; if (!w || !w.air) continue; w.vy -= 18 * dt; w.y += w.vy * dt; w.p += w.vp * dt; w.r += w.vr * dt; const g = groundY(c.x, c.z);
+    if (w.y <= g && w.vy < 0) { if (w.vy < -6 && Math.abs(w.vy) > 4) { w.vy = -w.vy * 0.22; w.vp *= 0.4; w.vr *= 0.4; Snd.crash(0.5); fxPuff(c.x, g + 0.3, c.z, 10, [0.5, 0.48, 0.44], 4, false, 0.7); if (pDist(c) < 30) W.shake = Math.max(W.shake || 0, 0.2); } else { w.air = false; w.y = g; const rr = ((w.r % 6.2832) + 6.2832) % 6.2832; w.r = rr > 2.1 && rr < 4.2 ? Math.PI : (R2() - 0.5) * 0.25; w.p = clamp(((w.p + Math.PI) % 6.2832) - Math.PI, -0.15, 0.15); } } }
+  if (!W.junk) return; for (const j of W.junk) { if (j.rest) continue; j.vy -= 18 * dt; j.x += j.vx * dt; j.y += j.vy * dt; j.z += j.vz * dt; j.h += j.wh * dt; j.p += j.wp * dt; const g = groundY(j.x, j.z) + (j.wheel ? 0.3 : 0.04);
+    if (wallAt(j.x, j.z) && j.y < 5) { j.vx *= -0.3; j.vz *= -0.3; j.x += j.vx * dt * 2; j.z += j.vz * dt * 2; }
+    if (j.y < g) { j.y = g; j.vy = Math.abs(j.vy) * 0.3; j.vx *= 0.55; j.vz *= 0.55; j.wh *= 0.5; j.wp *= 0.5; if (Math.hypot(j.vx, j.vz) < 0.6 && j.vy < 1) { j.rest = true; j.p = j.wheel ? Math.PI / 2 : 0; j.r = 0; } } } }
+function junkDraw(dyn, cam) { if (!W.junk) return; for (const j of W.junk) { if (Math.abs(j.x - cam[0]) > 160 || Math.abs(j.z - cam[2]) > 160) continue;
+  if (j.wheel) dyn.push([Rn.wheels[j.type][0], M4.mul(M4.trs(j.x, j.y, j.z, j.h, j.p, j.r, 1, 1, 1), M4.trs(0, -(CAR_TYPES[j.type].ws || wheelSpec(CAR_TYPES[j.type])).r, 0, 0, 0, 0, 1, 1, 1)), [0.12, 0.12, 0.12], 0.1, [0, 0, 0], 0, -100]);
+  else dyn.push([Rn.cube, M4.trs(j.x, j.y, j.z, j.h, j.p, j.r, j.sz[0], j.sz[1], j.sz[2]), j.col, 0.2, [0, 0, 0], 0, -100]); } }
+/* ---------- 美式枪店：墙上挂满长枪、玻璃柜里摆手枪、火箭筒架、手雷箱、弹药箱、星条旗、靶纸；柜台后面有店员 ---------- */
+function gunsMesh(I, seed) {
+  const o = [], g = [], r = rng(seed), hw = I.Wr / 2, D = I.Dr, zb = -D, cols = [], BLK = [0.05, 0.05, 0.055], OLV = [0.25, 0.28, 0.17], WOOD = [0.42, 0.25, 0.13], TAN = [0.62, 0.52, 0.36], MET = [0.36, 0.37, 0.4];
+  inShell(o, g, I, { wall: [0.2, 0.24, 0.2], wm: 9, back: [0.5, 0.38, 0.26], floor: [0.33, 0.33, 0.35], fm: 9, ceil: [0.2, 0.2, 0.21], frame: [0.1, 0.1, 0.11], fascia: [0.45, 0.05, 0.06], tubes: [-hw + 1.4, 0, hw - 1.4] });
+  // 墙裙（木板）
+  for (const s of [-1, 1]) box(o, s > 0 ? hw - 0.06 : -hw + 0.03, 0.02, zb + 0.03, s > 0 ? hw - 0.03 : -hw + 0.06, 1.0, -0.3, WOOD, 9);
+  // 长枪：枪托、机匣、枪管、弹匣、瞄准镜（沿 x 方向横放）
+  const rifle = (x, y, z, L, col, kind) => { const s0 = x - L / 2, st = kind === 2 ? WOOD : col; box(o, s0, y - 0.06, z, s0 + L * 0.28, y + 0.05, z + 0.05, st, 9); box(o, s0 + L * 0.28, y - 0.03, z, s0 + L * 0.58, y + 0.05, z + 0.06, col, 9); box(o, s0 + L * 0.58, y, z + 0.015, s0 + L, y + 0.025, z + 0.04, BLK, 13);
+    if (kind !== 2) box(o, s0 + L * 0.42, y - 0.16, z + 0.01, s0 + L * 0.48, y - 0.03, z + 0.05, BLK, 9); else box(o, s0 + L * 0.62, y - 0.04, z + 0.005, s0 + L * 0.78, y, z + 0.05, WOOD, 9);      /* 弹匣 / 霰弹枪泵把 */
+    if (kind === 1) box(o, s0 + L * 0.33, y + 0.05, z + 0.015, s0 + L * 0.53, y + 0.1, z + 0.045, BLK, 13);      /* 瞄准镜 */ };
+  const pistol = (x, y, z, col, flat) => { if (flat) { box(o, x - 0.11, y, z - 0.035, x + 0.11, y + 0.025, z + 0.035, col, 13); box(o, x + 0.04, y, z - 0.03, x + 0.09, y + 0.026, z + 0.09, col, 9); } else { box(o, x - 0.11, y, z, x + 0.11, y + 0.06, z + 0.03, col, 13); box(o, x + 0.04, y - 0.11, z, x + 0.1, y, z + 0.03, col, 9); } };
+  // 后墙：一排排长枪挂架
+  box(o, -hw + 0.1, 1.15, zb + 0.03, hw - 0.1, 3.25, zb + 0.06, [0.36, 0.26, 0.17], 9);
+  for (const [k, y] of [1.45, 1.95, 2.45, 2.95].entries()) { box(o, -hw + 0.15, y - 0.2, zb + 0.06, hw - 0.15, y - 0.18, zb + 0.12, MET, 13); for (let x = -hw + 0.9; x < hw - 0.6; x += 1.05) { const t = r(), col = t < 0.4 ? BLK : t < 0.7 ? OLV : TAN; rifle(x, y, zb + 0.08, 0.95, col, ((r() * 3) | 0)); } }
+  // 后墙上面的招牌位：星条旗
+  { const fx0 = -1.6, fx1 = 1.6, fy0 = 3.28 - 0.02, fy1 = 3.38, z = zb + 0.05; }
+  // 左墙：手枪挂板 + 靶纸
+  { const x = -hw + 0.06; box(o, x, 1.2, zb + 2.6, x + 0.03, 2.7, -1.6, [0.75, 0.72, 0.66], 9); for (let y = 1.4; y < 2.6; y += 0.32) for (let z = zb + 2.85; z < -1.8; z += 0.42) { const c = r() < 0.6 ? BLK : r() < 0.5 ? MET : [0.62, 0.6, 0.55]; box(o, x + 0.03, y, z - 0.11, x + 0.06, y + 0.06, z + 0.11, c, 13); box(o, x + 0.03, y - 0.1, z + 0.04, x + 0.06, y, z + 0.1, c, 9); }
+    for (const z of [-1.0]) { box(o, x, 1.3, z - 0.45, x + 0.02, 2.6, z + 0.45, [0.92, 0.9, 0.84], 9); for (const [rr, c] of [[0.38, [0.05, 0.05, 0.05]], [0.3, [0.92, 0.9, 0.84]], [0.22, [0.05, 0.05, 0.05]], [0.14, [0.92, 0.9, 0.84]], [0.06, [0.75, 0.1, 0.08]]]) box(o, x + 0.02, 1.95 - rr, z - rr, x + 0.025 + (0.38 - rr) * 0.01, 1.95 + rr, z + rr, c, 9); } }      /* 人形靶纸 */
+  // 右墙：火箭筒架 + 星条旗 + 下面手雷箱、弹药箱
+  { const x = hw - 0.06; for (const [k, y] of [1.35, 1.75].entries()) { box(o, x - 0.12, y - 0.12, zb + 2.4, x, y - 0.1, -1.8, MET, 13); for (let z = zb + 2.8; z < -2.2; z += 1.6) { box(o, x - 0.16, y - 0.07, z - 0.6, x - 0.03, y + 0.07, z + 0.55, OLV, 9); box(o, x - 0.14, y - 0.05, z + 0.55, x - 0.05, y + 0.05, z + 0.85, [0.18, 0.2, 0.12], 9); box(o, x - 0.13, y - 0.2, z - 0.1, x - 0.06, y - 0.07, z + 0.02, BLK, 9); } }      /* 火箭筒 */
+    const fz0 = zb + 2.4, fz1 = Math.min(-1.6, fz0 + 3.0), fy0 = 2.2, fy1 = 3.2, n = 13; for (let k = 0; k < n; k++) { const y0 = fy1 - (k + 1) * (fy1 - fy0) / n, y1 = fy1 - k * (fy1 - fy0) / n; box(o, x - 0.02, y0, fz0, x, y1, fz1, k % 2 ? [0.95, 0.95, 0.95] : [0.72, 0.06, 0.1], 9); }
+    { const cz1 = fz0 + (fz1 - fz0) * 0.42, cy0 = fy1 - 7 * (fy1 - fy0) / n; box(o, x - 0.025, cy0, fz0, x - 0.005, fy1, cz1, [0.1, 0.15, 0.4], 9); for (let a = 0; a < 4; a++) for (let b = 0; b < 3; b++) box(o, x - 0.03, cy0 + 0.06 + b * 0.13, fz0 + 0.1 + a * (cz1 - fz0 - 0.15) / 4, x - 0.026, cy0 + 0.09 + b * 0.13, fz0 + 0.13 + a * (cz1 - fz0 - 0.15) / 4, [0.95, 0.95, 0.95], 9); }      /* 星条旗 */
+    for (let z = zb + 2.5; z < -2.2; z += 1.15) { box(o, x - 0.75, 0.02, z - 0.45, x - 0.05, 0.42, z + 0.45, OLV, 9); box(o, x - 0.76, 0.42, z - 0.46, x - 0.04, 0.46, z + 0.46, [0.2, 0.22, 0.13], 9); for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) ball(o, x - 0.6 + b * 0.32, 0.53, z - 0.3 + a * 0.3, 0.1, 0.12, 0.1, [0.2, 0.26, 0.13], 9); cols.push([x - 0.76, z - 0.46, x, z + 0.46, 0.6]); }      /* 打开的手雷箱 */
+    for (let k = 0; k < 3; k++) box(o, x - 0.6, 0.02 + k * 0.3, -1.6 + (k & 1) * 0.05, x - 0.05, 0.3 + k * 0.3, -1.1 + (k & 1) * 0.05, [0.3, 0.33, 0.18], 9); cols.push([x - 0.6, -1.65, x, -1.05, 0.9]); }      /* 弹药箱 */
+  // 玻璃柜台：木底座 + 玻璃（手枪摆在红绒布上）
+  { const cz0 = zb + 1.25, cz1 = zb + 1.95, cx0 = -hw + 1.0, cx1 = hw - 2.4; box(o, cx0, 0.02, cz0, cx1, 0.72, cz1, WOOD, 9); box(o, cx0 + 0.03, 0.72, cz0 + 0.03, cx1 - 0.03, 0.76, cz1 - 0.03, [0.45, 0.04, 0.06], 9);
+    for (let x = cx0 + 0.35; x < cx1 - 0.2; x += 0.42) pistol(x, 0.765, cz0 + 0.3 + (r() - 0.5) * 0.1, r() < 0.6 ? BLK : r() < 0.5 ? MET : [0.7, 0.68, 0.62], true);
+    box(g, cx0, 0.76, cz0, cx1, 1.08, cz0 + 0.02, [1, 1, 1], 9); box(g, cx0, 1.06, cz0, cx1, 1.08, cz1, [1, 1, 1], 9); for (const x of [cx0, cx1 - 0.02]) box(o, x, 0.72, cz0, x + 0.02, 1.08, cz1, MET, 13); box(o, cx0, 1.08, cz0, cx1, 1.1, cz0 + 0.03, MET, 13);
+    box(o, cx1 - 0.9, 1.1, cz1 - 0.45, cx1 - 0.45, 1.32, cz1 - 0.1, [0.12, 0.12, 0.14], 9); cols.push([cx0, cz0, cx1, cz1, 1.1]); }      /* 收银机 */
+  // 店中间：竖着摆霰弹枪的展示架
+  { const cx = 0.6, cz = -D * 0.45; box(o, cx - 0.9, 0.02, cz - 0.35, cx + 0.9, 0.35, cz + 0.35, WOOD, 9); for (let x = cx - 0.75; x <= cx + 0.76; x += 0.3) { const c = r() < 0.5 ? BLK : TAN; box(o, x - 0.03, 0.35, cz - 0.05, x + 0.03, 1.55, cz + 0.02, c, 9); box(o, x - 0.04, 0.35, cz - 0.07, x + 0.04, 0.75, cz + 0.06, WOOD, 9); }
+    box(o, cx - 0.9, 1.45, cz + 0.02, cx + 0.9, 1.5, cz + 0.08, MET, 13); cols.push([cx - 0.9, cz - 0.35, cx + 0.9, cz + 0.35, 1.55]); }
+  for (const c of cols) inCol(I, c[0], c[1], c[2], c[3], c[4]);
+  return { o, g, seats: [], staff: [-0.8, zb + 0.75, 0], use: [-0.8, zb + 2.5], way: [[-2.2, -2.6], [2.6, -3.2], [-1.5, zb + 2.6], [2.8, zb + 2.8], [-hw + 1.2, -2.2]], fans: [] };
+}
+// ---------- 武器图标（SVG 剪影） ----------
+const WICON = {
+  fist: '<path d="M18 22c0-5 3-8 7-8h12c4 0 6 2 6 5v2h3c3 0 4 2 4 4v4c0 4-3 6-7 6H26c-5 0-8-3-8-7z"/><path d="M25 14v-3a3 3 0 016 0v3M31 14v-4a3 3 0 016 0v4M37 14v-3a3 3 0 016 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/>',
+  knife: '<path d="M6 22h22l20-7c4-1 6 0 6 2s-2 4-6 5H28v4H6z"/><rect x="4" y="19" width="16" height="10" rx="3"/>',
+  pistol: '<path d="M10 12h40v8H34l-2 4h-6l-3 14h-9l3-14h-7z"/><rect x="48" y="13" width="6" height="3"/>',
+  smg: '<path d="M4 18h10l4-4h30v7h8v3h-8v3H40l-3 3h-5v11h-6V30h-4l-3 5H7l5-9H4z"/>',
+  shot: '<path d="M2 23l14-4h8v-3h38v4H36v3h14v4H34l-4 2H22l-6 6H4l6-8H2z"/>',
+  rpg: '<path d="M8 20h36v8H8z"/><path d="M44 17h8l10 7-10 7h-8z"/><rect x="2" y="19" width="6" height="10"/><path d="M20 28h5v9h-5zM30 28h4v6h-4z"/>',
+  nade: '<ellipse cx="32" cy="29" rx="11" ry="13"/><rect x="27" y="11" width="10" height="7" rx="2"/><path d="M37 13c6 0 10 4 9 12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/>' };
+const wIcon = (id, sz) => '<svg viewBox="0 0 64 48" width="' + (sz || 34) + '" height="' + Math.round((sz || 34) * 0.75) + '" fill="currentColor" aria-hidden="true">' + (WICON[id] || '') + '</svg>';
+// ---------- 武器轮盘：长按换枪键 / 按住 Q（或 Tab）弹出；单点就是下一把 ----------
+const WW = { open: false, hover: -1, hold: 0, t0: 0 };
+function wwBuild() { let el = $('wwheel'); if (el) return el; el = document.createElement('div'); el.id = 'wwheel'; el.hidden = true; el.innerHTML = '<div id="wwRing"></div><div id="wwMid"><div id="wwIcon"></div><b id="wwName"></b><span id="wwAmmo"></span></div>'; $('game').appendChild(el);
+  const ring = $('wwRing'), N = WEPS.length; for (let k = 0; k < N; k++) { const a = -Math.PI / 2 + k / N * Math.PI * 2, b = document.createElement('button'); b.className = 'wwi'; b.dataset.k = k; b.style.left = (50 + Math.cos(a) * 37) + '%'; b.style.top = (50 + Math.sin(a) * 37) + '%'; ring.appendChild(b);
+    b.addEventListener('pointerenter', () => wwHover(k)); b.addEventListener('pointerup', e => { e.stopPropagation(); wwHover(k); wwClose(true); }); }
+  el.addEventListener('pointermove', e => wwAim(e.clientX, e.clientY)); el.addEventListener('pointerup', e => { if (e.target === el) wwClose(WW.hover >= 0); }); return el; }
+function wwOpen() { const el = wwBuild(); WW.open = true; WW.hover = W.wep; el.hidden = false; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } In.fire = false; wwPaint(); }
+function wwPaint() { const N = WEPS.length; for (const b of document.querySelectorAll('.wwi')) { const k = +b.dataset.k, w = WEPS[k], has = !!W.has[w.id]; b.innerHTML = wIcon(w.id, 58) + '<i>' + (k + 1) + '</i>'; b.classList.toggle('on', k === WW.hover); b.classList.toggle('cur', k === W.wep); b.classList.toggle('no', !has); }
+  const w = WEPS[WW.hover >= 0 ? WW.hover : W.wep], has = !!W.has[w.id]; $('wwIcon').innerHTML = wIcon(w.id, 72); $('wwName').textContent = w.name; $('wwAmmo').textContent = !has ? '还没有 · 枪店有卖' : w.melee ? '近身武器' : '弹药 ' + W.ammo[w.id]; }
+function wwHover(k) { if (WW.hover !== k) { WW.hover = k; Snd.tone(900, 0.03, 0.05); wwPaint(); } }
+function wwAim(x, y) { if (!WW.open) return; const r = $('wwRing').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = x - cx, dy = y - cy; if (Math.hypot(dx, dy) < r.width * 0.16) return; const N = WEPS.length; let a = Math.atan2(dy, dx) + Math.PI / 2; a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); wwHover(Math.round(a / (Math.PI * 2) * N) % N); }
+function wwClose(pick) { if (!WW.open) return; WW.open = false; $('wwheel').hidden = true; if (pick && WW.hover >= 0) { if (W.has[WEPS[WW.hover].id]) { if (WW.hover !== W.wep) cycleWep(WW.hover); } else toast(WEPS[WW.hover].name + '：还没有，去枪店买'); } }
+
+/* ---------- 坦克 2.0：瞄准系统（锁定、弹道、准星、装填圈）、防空坦克、火箭炮车 ---------- */
+const TK = { aim: null, lock: null, t: 0 };
+const TKW = { mbt: { name: '主炮', v: 140, g: 2.5, reload: 1.8, R: 13, dmg: 330 }, aa: { name: '双联速射炮', v: 260, g: 1.2, reload: 0.11, R: 3.4, dmg: 60 }, mlrs: { name: '火箭齐射', v: 80, g: 9.8, reload: 7, R: 8.5, dmg: 220 } };
+const tkKind = T => T.aa ? 'aa' : T.mlrs ? 'mlrs' : 'mbt';
+function w2s(x, y, z) { const asp = Rn.w / Rn.h, fov = 1.05 + DRV.fov, VP = M4.mul(M4.persp(fov, asp, 0.4, 3200), M4.look([Cam.x, Cam.y, Cam.z], [Cam.tx, Cam.ty, Cam.tz], [0, 1, 0])), c = [0, 1, 2, 3].map(i => VP[i] * x + VP[4 + i] * y + VP[8 + i] * z + VP[12 + i]); if (c[3] <= 0.5) return null; const r = $('game').getBoundingClientRect(); return [(c[0] / c[3] * 0.5 + 0.5) * r.width, (0.5 - c[1] / c[3] * 0.5) * r.height]; }
+// 空中目标：警察直升机、机场的客机
+function airTargets() { const L = []; const H = CR.heli; if (H && !H.down) L.push({ k: 'heli', o: H, x: H.x, y: H.y + 1.3, z: H.z, name: '警察直升机' }); const A = PL.ai; if (A && !A.onG && A.y > 15) L.push({ k: 'plane', o: A, x: A.x, y: A.y, z: A.z, name: '客机' }); return L; }
+function airHit(t, dmg) { if (t.k === 'heli') { const H = t.o; H.hp -= dmg; W.hitT = 0.14; if (H.hp <= 0 && !H.down) { H.down = true; H.vy = 2; toast('打下了警察直升机！'); } }
+  else if (t.k === 'plane' && PL.ai === t.o) { const A = t.o; A.hp = (A.hp === undefined ? 400 : A.hp) - dmg; if (A.hp <= 0) { for (let k = 0; k < 6; k++) W.sfx.push({ k: 3, a: [A.x + (R2() - 0.5) * 20, A.y + (R2() - 0.5) * 6, A.z + (R2() - 0.5) * 20], s0: 5 + R2() * 4, t: 0.8, T: 1, col: [1, 0.55, 0.15] }); boomSound(Math.hypot(A.x - Cam.x, A.z - Cam.z)); const fx = Math.sin(A.h), fz = Math.cos(A.h); for (let i = 0; i < 12; i++) { if (!W.junk) W.junk = []; W.junk.push({ x: A.x + (R2() - 0.5) * 20, y: A.y, z: A.z + (R2() - 0.5) * 20, vx: fx * A.v * 0.5 + (R2() - 0.5) * 20, vy: R2() * 10, vz: fz * A.v * 0.5 + (R2() - 0.5) * 20, h: R2() * 6, p: R2() * 3, r: R2() * 3, wh: (R2() - 0.5) * 6, wp: (R2() - 0.5) * 6, wheel: false, type: 0, sz: [1.5 + R2() * 4, 0.15, 1 + R2() * 3], col: [0.6, 0.62, 0.65], rest: false }); } PL.ai = null; PL.aiT = 40; toast('把客机打下来了……'); addHeat(3, '击落客机'); } } }
+// 每帧：算准星指着哪里（镜头正中射出去碰到的地方；附近有目标就锁定），炮塔转过去，炮管按弹道抬高
+function tankAim(dt) { const c = P.car; if (!c || !c.T.tank) { TK.aim = TK.lock = null; return; } const K = TKW[tkKind(c.T)];
+  const C = [Cam.x, Cam.y, Cam.z]; let D = [Cam.tx - Cam.x, Cam.ty - Cam.y, Cam.tz - Cam.z]; const dl = Math.hypot(D[0], D[1], D[2]) || 1; D = D.map(v => v / dl);
+  const h = rayScene(C, D, dl + c.T.len * 0.6, 700); let A = [C[0] + D[0] * h.t, C[1] + D[1] * h.t, C[2] + D[2] * h.t]; let best = null, ba = c.T.aa ? 0.09 : 0.055;
+  const cand = []; for (const o of W.cars) if (o !== c && !o.wreck) cand.push({ k: 'car', o, x: o.x, y: o.y + 1, z: o.z, name: o.T.name }); for (const p of W.peds) if (!(p.dead > 0) && Math.hypot(p.x - c.x, p.z - c.z) < 200) cand.push({ k: 'ped', o: p, x: p.x, y: p.y + 1, z: p.z, name: p.role === 'cop' ? '警察' : '行人' }); for (const t of airTargets()) cand.push(t);
+  for (const t of cand) { const vx = t.x - C[0], vy = t.y - C[1], vz = t.z - C[2], L = Math.hypot(vx, vy, vz); if (L < dl + 3 || L > (t.k === 'heli' || t.k === 'plane' ? 900 : 450)) continue; const cs = (vx * D[0] + vy * D[1] + vz * D[2]) / L, a = Math.acos(clamp(cs, -1, 1)), w = t.k === 'heli' || t.k === 'plane' ? ba * 2 : ba; if (a < w && (!best || a / w < best.s)) { const occ = rayScene(C, [vx / L, vy / L, vz / L], dl + 2, L - 2); if (occ.k && occ.t < L - 3) continue; best = Object.assign(t, { s: a / w }); } }
+  TK.lock = best; if (best) A = [best.x, best.y, best.z]; TK.aim = A;
+  const px = c.x - Math.sin(c.h) * 0.3, pz = c.z - Math.cos(c.h) * 0.3, py = c.y + 2.0, ex = A[0] - px, ey = A[1] - py, ez = A[2] - pz, d = Math.hypot(ex, ez), v = K.v, g = K.g, disc = v ** 4 - g * (g * d * d + 2 * ey * v * v);
+  const tgtY = Math.atan2(ex, ez), tgtP = disc > 0 ? Math.atan((v * v - Math.sqrt(disc)) / (g * Math.max(d, 1))) : 0.6;
+  if (c.turY === undefined) c.turY = c.h; if (!(c.barP > -9)) c.barP = 0; c.turY += clamp(angDiff(tgtY, c.turY), -2.4 * dt, 2.4 * dt); const pmax = c.T.aa ? 1.35 : c.T.mlrs ? 0.9 : 0.5; c.barP += clamp(clamp(tgtP, -0.12, pmax) - (c.barP || 0), -1.2 * dt, 1.2 * dt);
+  TK.ok = Math.abs(angDiff(tgtY, c.turY)) < 0.025 && Math.abs(clamp(tgtP, -0.12, pmax) - c.barP) < 0.03; }
+function tankUI() { let el = $('tret'); const c = P.car, on = !!(c && c.T.tank && !W.paused); if (!el) { el = document.createElement('div'); el.id = 'tret'; el.innerHTML = '<div id="trC"></div><div id="trG"></div><div id="trL"><i></i><b></b></div><div id="trI"></div>'; $('game').appendChild(el); } el.hidden = !on; if (!on) return;
+  const K = TKW[tkKind(c.T)], r = $('game').getBoundingClientRect(), fr = c.reload > 0 ? 1 - c.reload / K.reload : 1, C = $('trC'); C.style.background = 'conic-gradient(' + (fr >= 1 ? '#4fd86a' : '#ffd34d') + ' ' + (fr * 360) + 'deg, rgba(255,255,255,.15) 0)';
+  // 炮口实际指向哪里（小圆圈）：跟准星重合就是对准了
+  const L = TK.aim ? Math.hypot(TK.aim[0] - c.x, TK.aim[2] - c.z) : 80, cp = Math.cos(c.barP || 0), px = c.x - Math.sin(c.h) * 0.3 + Math.sin(c.turY) * cp * L, pz = c.z - Math.cos(c.h) * 0.3 + Math.cos(c.turY) * cp * L, K2 = TKW[tkKind(c.T)], tt = L / K2.v, py = c.y + 2 + Math.sin(c.barP || 0) * L - 0.5 * K2.g * tt * tt, s = w2s(px, py, pz), G = $('trG');
+  if (s) { G.hidden = false; G.style.left = s[0] + 'px'; G.style.top = s[1] + 'px'; G.className = TK.ok ? 'ok' : ''; } else G.hidden = true;
+  const Lk = $('trL'); if (TK.lock) { const q = w2s(TK.lock.x, TK.lock.y, TK.lock.z); if (q) { Lk.hidden = false; Lk.style.left = q[0] + 'px'; Lk.style.top = q[1] + 'px'; Lk.querySelector('b').textContent = '锁定 ' + TK.lock.name + ' · ' + Math.round(Math.hypot(TK.lock.x - c.x, TK.lock.z - c.z)) + ' 米'; } else Lk.hidden = true; } else Lk.hidden = true;
+  $('trI').textContent = c.T.name + ' · ' + K.name + (c.T.aa ? (TK.lock && (TK.lock.k === 'heli' || TK.lock.k === 'plane') ? ' + 防空导弹（已锁定空中目标）' : '') : '') + (fr < 1 ? ' · 装填中' : ' · 可以开火'); }
+// 开火
+function tankFire() { const c = P.car; if (c.reload > 0) return; const kind = tkKind(c.T), K = TKW[kind]; c.reload = K.reload; const y0 = c.y + 2.05, fx = Math.sin(c.turY), fz = Math.cos(c.turY), cp = Math.cos(c.barP || 0), sp = Math.sin(c.barP || 0), bx = c.x - Math.sin(c.h) * 0.3, bz = c.z - Math.cos(c.h) * 0.3;
+  if (kind === 'mbt') { const L = 4.9, M = [bx + fx * cp * L, y0 + sp * L, bz + fz * cp * L]; W.proj.push({ k: 'shell', x: M[0], y: M[1], z: M[2], v: [fx * cp * K.v, sp * K.v, fz * cp * K.v], g: K.g, t: 0, byP: true, from: c, R: K.R, dmg: K.dmg, big: true });
+    for (let k = 0; k < 3; k++) fxFlash(M[0] + fx * k * 0.6, M[1], M[2] + fz * k * 0.6, 1.4 - k * 0.3, [1, 0.7, 0.3]); for (let i = 0; i < 5; i++) W.sfx.push({ k: 4, a: [M[0], M[1], M[2]], v: [fx * (2 + R2() * 4) + (R2() - 0.5) * 2, R2() * 1.2, fz * (2 + R2() * 4) + (R2() - 0.5) * 2], s0: 0.2, s1: 0.9, t: 0.9 + R2() * 0.6, T: 1.5, col: [0.75, 0.74, 0.72], drag: 2 });
+    c.vx -= fx * 1.4; c.vz -= fz * 1.4; W.shake = Math.max(W.shake || 0, 0.55); boomSound(8); Snd.shot(1, true); }
+  else if (kind === 'aa') { c.side = -(c.side || 1); const L = 3.2, ox = Math.cos(c.turY) * 0.35 * c.side, oz = -Math.sin(c.turY) * 0.35 * c.side, M = [bx + fx * cp * L + ox, y0 + 0.3 + sp * L, bz + fz * cp * L + oz], j = () => (R2() - 0.5) * 0.012;
+    W.proj.push({ k: 'flak', x: M[0], y: M[1], z: M[2], v: [(fx * cp + j()) * K.v, (sp + j()) * K.v, (fz * cp + j()) * K.v], g: K.g, t: 0, byP: true, from: c, R: K.R, dmg: K.dmg }); fxFlash(M[0], M[1], M[2], 0.5, [1, 0.75, 0.35]); W.shake = Math.max(W.shake || 0, 0.08); Snd.shot(0.6, true);
+    const L2 = TK.lock; if (L2 && (L2.k === 'heli' || L2.k === 'plane') && !(c.msl > 0)) { c.msl = 2.5; W.proj.push({ k: 'msl', x: c.x, y: c.y + 3, z: c.z, v: [0, 40, 0], t: 0, byP: true, from: c, tgt: L2 }); Snd.burst(1500, 0.5, 0.35); toast('防空导弹发射！'); } }
+  else { c.salvo = 8; c.salvoT = 0; }
+  alarmPeds(c.x, c.z, 90, true); }
+function tankStep(dt) { const c = P.car; if (c && c.T.tank) { if (c.reload > 0) c.reload -= dt; if (c.msl > 0) c.msl -= dt; tankAim(dt);
+    if (c.salvo > 0 && (c.salvoT -= dt) <= 0) { c.salvoT = 0.14; c.salvo--; const A = TK.aim || [c.x + Math.sin(c.turY) * 100, c.y, c.z + Math.cos(c.turY) * 100], tx = A[0] + (R2() - 0.5) * 9, tz = A[2] + (R2() - 0.5) * 9, M = [c.x - Math.sin(c.h) * 0.8 + (R2() - 0.5) * 0.8, c.y + 2.8, c.z - Math.cos(c.h) * 0.8], ex = tx - M[0], ez = tz - M[2], d = Math.hypot(ex, ez), v = 80, g = 9.8, ey = A[1] - M[1], disc = v ** 4 - g * (g * d * d + 2 * ey * v * v), th = disc > 0 ? Math.atan((v * v + Math.sqrt(disc)) * 0 + (v * v - Math.sqrt(disc)) / (g * d)) : 0.78, pt = Math.max(th, 0.35), vv = disc > 0 && th === pt ? v : Math.sqrt(g * d / Math.sin(2 * pt));
+      W.proj.push({ k: 'rocket', x: M[0], y: M[1], z: M[2], v: [ex / d * vv * Math.cos(pt), vv * Math.sin(pt), ez / d * vv * Math.cos(pt)], g, t: 0, byP: true, from: c, R: 8.5, dmg: 220 }); fxFlash(M[0], M[1], M[2], 0.8, [1, 0.6, 0.2]); W.sfx.push({ k: 4, a: M.slice(), v: [0, 0.5, 0], s0: 0.4, s1: 2, t: 1.6, T: 1.6, col: [0.8, 0.79, 0.76] }); Snd.burst(1400, 0.35, 0.35); W.shake = Math.max(W.shake || 0, 0.15); } }
+  tankUI(); }
+// 不同坦克的炮塔
+function turretAAMesh() { const o = [], WH = [1, 1, 1], DK = [0.08, 0.09, 0.07]; box(o, -1.2, 0, -1.4, 1.2, 0.9, 1.1, WH, 0); box(o, -0.9, 0.9, -1.0, 0.9, 1.1, 0.7, WH, 0); tube(o, 0, 1.1, 1.6, -0.6, 0.06, 0.05, 6, DK, 9); box(o, -0.75, 1.6, -0.62, 0.75, 1.65, -0.58, DK, 9); for (let k = 0; k < 4; k++) box(o, -0.7 + k * 0.45, 1.6, -0.7, -0.6 + k * 0.45, 2.1, -0.5, DK, 9); box(o, -0.9, 1.95, -0.66, 0.9, 2.05, -0.54, DK, 9); for (const s of [-1, 1]) box(o, s * 1.2 - (s > 0 ? 0 : 0.5), 0.3, -0.6, s * 1.2 + (s > 0 ? 0.5 : 0), 1.0, 0.4, WH, 0); return o; }
+function barrelAAMesh() { const o = [], DK = [0.08, 0.09, 0.07]; for (const s of [-1, 1]) { box(o, s * 0.35 - 0.06, -0.06, 0, s * 0.35 + 0.06, 0.06, 3.2, DK, 9); box(o, s * 0.35 - 0.09, -0.09, 2.9, s * 0.35 + 0.09, 0.09, 3.25, DK, 13); } box(o, -0.45, -0.15, -0.2, 0.45, 0.15, 0.4, [1, 1, 1], 0); return o; }
+function turretMLMesh() { const o = [], WH = [1, 1, 1], DK = [0.08, 0.09, 0.07]; box(o, -0.5, 0, -0.5, 0.5, 0.5, 0.5, DK, 9); return o; }
+function barrelMLMesh() { const o = [], WH = [1, 1, 1], DK = [0.06, 0.06, 0.06]; box(o, -1.1, -0.1, -1.6, 1.1, 1.0, 1.4, WH, 0); for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) box(o, -0.95 + a * 0.5, 0.05 + b * 0.45, 1.39, -0.65 + a * 0.5, 0.35 + b * 0.45, 1.42, DK, 9); return o; }
+
 const DRV = { assist: 5, marks: null, mk: null, mkN: 0, MAX: 900, last: [null, null], smoke: [], fov: 0, camX: 0, wind: null };
 function playerCarStep(c, thr, steerIn, hand, dt) {
+  if (c.T.tank) hand = false;
   // 两个轴的轮胎模型：前后轮各自算侧偏角和侧向力，力有上限（抓地极限），加速 / 刹车会把重量移到前后轮。
   // 这样正常开车是“有一点点滑、有重量”的感觉；过弯太快先是车头往外推（转向不足，好救），拉手刹才会甩尾
   const T = c.T, fx0 = Math.sin(c.h), fz0 = Math.cos(c.h); let vf = c.vx * fx0 + c.vz * fz0, vl = c.vx * fz0 - c.vz * fx0;
   const sIn = Math.sign(steerIn) * Math.pow(Math.min(1, Math.abs(steerIn)), 1.4); c.steer = lerp(c.steer, sIn, 1 - Math.exp(-dt * (Math.abs(sIn) > Math.abs(c.steer) ? 6 : 10)));
   const top = T.top / 3.6 * (c.hp < 30 ? 0.6 : 1), spd0 = Math.abs(vf); c.thS = thr > 0 ? lerp(c.thS || 0, thr, 1 - Math.exp(-dt * 4)) : 0;
+  c.brS = thr < 0 && vf > 0.5 ? Math.min(1, (c.brS || 0) + dt * 1.25) : Math.max(0, (c.brS || 0) - dt * 5);
   let ax = 0;
   if (thr > 0) ax = vf < -0.5 ? 16 * thr : T.acc * 1.2 * c.thS * clamp(1.12 - vf / top, 0, 1) * (0.6 + 0.4 * Math.min(1, spd0 / 5));
-  else if (thr < 0) ax = vf > 0.5 ? -15 * -thr : -T.acc * 0.7 * -thr * clamp(1 + vf / (top * 0.3), 0, 1);
+  else if (thr < 0) ax = vf > 0.5 ? -(2.5 + 12.5 * Math.pow(c.brS, 1.6)) * -thr : -T.acc * 0.7 * -thr * clamp(1 + vf / (top * 0.3), 0, 1);      /* 刹车是渐进的：点一下只是轻轻减速，按住约 0.8 秒才到全力 */
   else ax = -Math.sign(vf) * Math.min(spd0 / dt, 1.2 + spd0 * 0.05);
   ax -= vf * Math.abs(vf) * 0.0009; if (hand) ax -= Math.sign(vf) * Math.min(spd0 / dt, 4);
   c.brake = thr < 0 && vf > 0.5 || hand;
   const m = carMass(c), L = T.len * 0.6, a = L * 0.5, b = L * 0.5, Iz = m * (T.len * T.len + T.w * T.w) / 12, g = 9.8, mu = 1.6 * T.grip / 7 * (1 - 0.12 * WX.wet), Cf = m * 55, Cr = m * 68;
   let r = (c.yr || 0) + (c.spin || 0); c.spin = 0;
+  // 漂移状态：拉手刹（或者车尾已经滑出去）就进入；进入后方向盘直接控制车头摆向哪边，可以左右来回甩；不打方向、车身摆正就自动结束
+  { const sl0 = Math.atan2(vl, Math.max(spd0, 1)); if (hand && spd0 > 8 && !T.bike) c.dr = Math.max(c.dr || 0, 0.5); if (c.dr > 0) { if (spd0 < 6) c.dr = 0; else if (hand || Math.abs(sl0) > 0.12 && Math.abs(c.steer) > 0.15) c.dr = Math.max(c.dr, 0.3); else c.dr -= dt * (Math.abs(c.steer) < 0.15 ? 4 : 1); } }      /* 放开方向盘就收车、自动摆正 */
+  const drifting = c.dr > 0 && DRV.assist > 0;
   const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; let af = 0, ar = 0;
   for (let k = 0; k < n; k++) {
-    const spd = Math.abs(vf), del = c.steer * 0.5 / (1 + spd * 0.03 + spd * spd * 0.0022);
+    if (drifting && vf > 4) {      /* 漂移：车靠惯性继续往前冲，车头可以摆开；速度方向慢慢追上车头，轮胎摩擦只会让速度掉一点；踩油门可以保持速度，放开方向就顺势回正直走 */
+      let S = Math.hypot(vf, vl), sl = Math.atan2(vl, vf); const rT = c.steer * 1.8 * clamp(S / 14, 0.5, 1.1); r += (rT - r) * (1 - Math.exp(-h * (hand ? 3 : 5))); c.h += r * h; sl -= r * h;
+      const G = hand ? 0.7 : thr > 0.3 ? 1.5 : 2.6; sl *= Math.exp(-h * G); sl = clamp(sl, -1.05, 1.05);
+      S += (thr > 0 ? T.acc * 0.85 * thr * clamp(1 - S / top, 0, 1) : thr < 0 ? -12 * -thr : 0) * h - (0.35 + Math.abs(sl) * 1.6 + (hand ? 2.5 : 0)) * h; S = Math.max(S, 0);
+      vf = S * Math.cos(sl); vl = S * Math.sin(sl); ar = sl; af = sl * 0.5; continue; }
+    const spd = Math.abs(vf), del = drifting ? c.steer * 0.55 / (1 + spd * 0.012) : c.steer * 0.5 / (1 + spd * 0.03 + spd * spd * 0.0022);      /* 漂移时方向盘可以打得多一点（反打方向） */
     if (spd < 3 || vf < 0) {      // 低速和倒车：按几何转向，横向速度很快消掉
-      const rk = vf * Math.tan(del) / L, bl = clamp((spd - 1.5) / 1.5, 0, 1) * (vf > 0 ? 1 : 0); r = lerp(rk, r, bl * 0.9); vl *= Math.exp(-h * 9); vf += ax * h; if (Math.abs(vf) < 0.05 && thr === 0) vf = 0; c.h += r * h; af = ar = 0; continue; }
+      const rk = T.tank ? c.steer * 0.85 : vf * Math.tan(del) / L, bl = clamp((spd - 1.5) / 1.5, 0, 1) * (vf > 0 ? 1 : 0); r = lerp(rk, r, bl * 0.9); vl *= Math.exp(-h * 9); vf += ax * h; if (Math.abs(vf) < 0.05 && thr === 0) vf = 0; c.h += r * h; af = ar = 0; continue; }
     af = Math.atan2(vl + a * r, spd) - del; ar = Math.atan2(vl - b * r, spd);
-    const Nf = m * g * b / L - m * ax * 0.32 / L, Nr = m * g * a / L + m * ax * 0.32 / L, muR = (hand ? mu * 0.34 : c.drift && thr > 0.4 && !T.van && !T.bus ? mu * 0.9 : mu) * (c.slide ? 0.72 : 1), Fx = m * ax, Fxr = Fx > 0 ? Fx * 0.6 : Fx * 0.4, Fxf = Fx - Fxr;
+    const Nf = m * g * b / L - m * ax * 0.32 / L, Nr = m * g * a / L + m * ax * 0.32 / L, muR = (hand ? mu * 0.34 : drifting ? mu * (thr > 0.3 ? 0.74 : 0.86) : c.drift && thr > 0.4 && !T.van && !T.bus ? mu * 0.9 : mu) * (c.slide ? 0.72 : 1), Fx = m * ax, Fxr = Fx > 0 ? Fx * 0.6 : Fx * 0.25, Fxf = Fx - Fxr;      /* 刹车主要靠前轮，车尾不会因为刹车甩出去 */
     const capF = Math.sqrt(Math.max(0, (mu * Nf) ** 2 - Fxf * Fxf)), capR = Math.sqrt(Math.max(0, (muR * Nr) ** 2 - Fxr * Fxr));
     const Fyf = clamp(-Cf * af, -capF, capF), Fyr = clamp(-Cr * ar, -capR, capR), cd = Math.cos(del);
     vl += ((Fyf * cd + Fyr) / m - vf * r) * h; r += ((a * Fyf * cd - b * Fyr) / Iz) * h; vf += (ax + vl * r) * h; r = clamp(r, -4, 4);
-    if (!hand && !c.slide && !T.bike && DRV.assist > 0) { const rmax = mu * g * 0.95 / Math.max(spd, 1), rT = clamp(vf * Math.tan(del) / L, -rmax, rmax); r += (rT - r) * (1 - Math.exp(-h * DRV.assist)); vl *= Math.exp(-h * 1.6); }      /* 稳定辅助（ESP）：车身不会左右摆，放开方向自己回正；拉手刹 / 漂移赛照样可以甩尾 */
+    if (drifting) { const rT = c.steer * 1.7 * clamp(spd / 14, 0.5, 1.1); r += (rT - r) * (1 - Math.exp(-h * (hand ? 2.5 : 4.5))); const lim = Math.tan(0.95) * spd; if (Math.abs(vl) > lim) vl = Math.sign(vl) * lim; if (thr > 0 && !hand) vf += h * 5.5 * thr * clamp(1 - vf / top, 0, 1); }      /* 漂移踩油门不会掉速太多 */      /* 漂移：方向盘决定车头往哪边摆，滑的角度有上限，不会原地打转 */
+    else if (!hand && !c.slide && !T.bike && DRV.assist > 0) { const rmax = mu * g * 0.95 / Math.max(spd, 1), rT = clamp(vf * Math.tan(del) / L, -rmax, rmax); r += (rT - r) * (1 - Math.exp(-h * (DRV.assist + (thr < 0 ? 4 : 0)))); vl *= Math.exp(-h * (thr < 0 ? 3 : 1.6)); }      /* 稳定辅助（ESP）：车身不会左右摆，放开方向自己回正；拉手刹 / 漂移赛照样可以甩尾 */
     c.h += r * h;
   }
   c.yr = r; c.af = af; c.ar = ar; const spd = Math.abs(vf);
@@ -3341,7 +3607,7 @@ function playerCarStep(c, thr, steerIn, hand, dt) {
   railHit(c, nfx, nfz);
   let crash = 0; for (const s of [1, -1]) { const o = { x: c.x + nfx * s * c.off, z: c.z + nfz * s * c.off, nx: 0, nz: 0 }, ox = o.x, oz = o.z; if (pushOut(o, c.rad)) { c.x += o.x - ox; c.z += o.z - oz; crash = Math.max(crash, wallImpulse(c, o.x - o.nx * c.rad, o.z - o.nz * c.rad, o.nx, o.nz)); } }
   if (c.spin) { c.yr = clamp(c.yr + c.spin, -4, 4); c.spin = 0; }
-  if (crash > 7) { c.hp -= (crash - 5) * 0.3 * (c.armor ? 0.4 : 1) * (c.dmgK || 1); c.vx *= 0.7; c.vz *= 0.7; }
+  if (crash > 7) { c.hp -= (crash - 5) * 0.3 * (c.armor ? 0.4 : 1) * (c.dmgK || 1) * (c.T.tank ? 0.05 : 1); c.vx *= 0.7; c.vz *= 0.7; }
   const gy = groundY(c.x, c.z); c.y = lerp(c.y, gy, 1 - Math.exp(-dt * 14));
   const pT = clamp(-ax * 0.0042, -0.055, 0.07), rT = T.bike ? clamp(-vf * c.yr * 0.06, -0.75, 0.75) : clamp(-vf * c.yr * 0.0075, -0.1, 0.1);
   c.pv = (c.pv || 0) + ((pT - c.pitch) * 70 - (c.pv || 0) * 10) * dt; c.pitch += c.pv * dt; c.rv = (c.rv || 0) + ((rT - c.roll) * (T.bike ? 30 : 60) - (c.rv || 0) * 9) * dt; c.roll += c.rv * dt;
@@ -3380,6 +3646,7 @@ function driveStep(dt) {
 // 开车时镜头：看车子真正前进的方向（漂移时在车头和滑行方向之间），越快转得越跟手；倒车超过一秒才转到车前
 function carCam(c, r, dt) {
   const sp = Math.hypot(c.vx, c.vz); c.revT = r.vf < -2 ? (c.revT || 0) + dt : 0; let dir = c.h; if (sp > 3) dir = c.h + angDiff(Math.atan2(c.vx, c.vz), c.h) * 0.3 + clamp(c.yr || 0, -1, 1) * 0.1; if (c.revT > 1) dir += Math.PI;
+  if (c.T.tank) { if (Cam.userT > 0) Cam.userT -= dt; return; }      /* 坦克：镜头自由转，炮塔跟着镜头 */
   if (Cam.userT > 0) { Cam.userT -= dt; return; } if (sp > 1.5) { const want = angDiff(dir + Math.PI, Cam.yaw) * (2.6 + Math.min(sp, 30) * 0.05); Cam.yv = lerp(Cam.yv || 0, want, 1 - Math.exp(-dt * 9)); Cam.yaw += Cam.yv * dt; } else Cam.yv = 0;      /* 镜头转动有惯性，不会一顿一顿 */ Cam.pitch = lerp(Cam.pitch, 0.2, 1 - Math.exp(-dt * 1.5));
 }
 function driveDraw(dyn, cam) {
@@ -3506,10 +3773,13 @@ const say = (e, s) => { if (!e.said) { e.said = true; toast(s); toastT = 4; } };
 function evStart() { evStartK(['crash', 'snatch', 'lion', 'wedding', 'busker'][(R2() * 5) | 0]); }
 function evStartK(k) {
   const T = P.car || P, e = { k, peds: [], cars: [], t: 0, life: 110 };
-  if (k === 'crash') { let best = null; for (let i = 0; i <= GRID; i++) for (let j = 0; j <= GRID; j++) { const d = Math.hypot(XS[i] - T.x, ZS[j] - T.z); if (d > 80 && d < 170 && (segOpen(i, j, 1, 0) || segOpen(i, j, 0, 1)) && (!best || R2() < 0.3)) best = [XS[i], ZS[j]]; } if (!best) return;
-    const [x, z] = best, a = R2() * 6.283; for (const s of [-1, 1]) { const c = spawnCar([0, 3, 6, 7, 10][(R2() * 5) | 0], x + Math.cos(a) * s * 2.3, z + Math.sin(a) * s * 2.3, a + s * 1.2, { mode: 'parked' }); c.keep = true; c.hazard = true; c.hp = 38; c.dents = [[0.4 * s, c.T.len / 2 - 0.3, 0.3]]; c.dentA = new Float32Array(9); c.dentA.set(c.dents[0]); e.cars.push(c); }
-    for (const s of [-1, 1]) { const q = mkCiv(x + Math.cos(a + 1.57) * s * 1.4 + 3, z + Math.sin(a + 1.57) * s * 1.4 + 2, { wait: 1e4, keep: true, argue: true, phone: false }); e.peds.push(q); } e.peds[0].h = Math.atan2(e.peds[1].x - e.peds[0].x, e.peds[1].z - e.peds[0].z); e.peds[1].h = e.peds[0].h + Math.PI;
-    evCrowd(e, x + 3, z + 2, 4, 6); e.x = x; e.z = z; e.name = '交通意外'; e.line = '「你识唔识揸车㗎！」「系你突然切线咋！」—— 有人撞车，走过去帮手报警'; }
+  if (k === 'crash') { let best = null; for (let i = 0; i <= GRID; i++) for (let j = 0; j <= GRID; j++) for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (!segOpen(i, j, di, dj)) continue; const L = Math.abs(XS[i + di] - XS[i]) + Math.abs(ZS[j + dj] - ZS[j]); if (L < 60) continue; const d = Math.hypot(XS[i] - T.x, ZS[j] - T.z); if (d > 80 && d < 170 && (!best || R2() < 0.3)) best = [i, j, di, dj]; } if (!best) return;
+    const [bi, bj, di, dj] = best, hw = di ? HZ[bj] : HX[bi], nh = di ? HX[bi] : HZ[bj], lo = Math.max(1.6, hw - 2.4), sA = nh + 22, rx = -dj, rz = di, P_ = s_ => [XS[bi] + di * s_ - rx * lo, ZS[bj] + dj * s_ - rz * lo], h0 = Math.atan2(di, dj);      /* 停在靠路边那条线上，前车被后车追尾 */
+    const [x, z] = P_(sA); { const q = P_(sA - 12.5); e.copAt = [q[0], q[1], h0]; e.cop2 = [XS[bi] + di * (sA - 12.5) - rx * (hw + 1.8), ZS[bj] + dj * (sA - 12.5) - rz * (hw + 1.8)]; } for (let i = W.cars.length - 1; i >= 0; i--) { const q = W.cars[i]; if (q !== P.car && !q.keep && Math.hypot(q.x - x, q.z - z) < 14) W.cars.splice(i, 1); }
+    for (const [k2, ds, dh] of [[0, 0, 0.12], [1, -4.9, -0.22]]) { const [cx, cz] = P_(sA + ds), c = spawnCar([0, 3, 6, 7, 10][(R2() * 5) | 0], cx, cz, h0 + dh, { mode: 'parked' }); c.keep = true; c.hazard = true; c.hp = 38; c.dents = [[0, (k2 ? 1 : -1) * (c.T.len / 2 - 0.3), 0.32]]; c.dentA = new Float32Array(9); c.dentA.set(c.dents[0]); e.cars.push(c); }
+    const swx = XS[bi] + di * (sA - 2) - rx * (hw + 2.3), swz = ZS[bj] + dj * (sA - 2) - rz * (hw + 2.3);      /* 两个司机在旁边的行人路上吵架 */
+    for (const s of [-1, 1]) { const q = mkCiv(swx + di * s * 0.8, swz + dj * s * 0.8, { wait: 1e4, keep: true, argue: true, phone: false }); e.peds.push(q); } e.peds[0].h = Math.atan2(e.peds[1].x - e.peds[0].x, e.peds[1].z - e.peds[0].z); e.peds[1].h = e.peds[0].h + Math.PI;
+    evCrowd(e, swx - rx * 2, swz - rz * 2, 4, 3); e.x = x; e.z = z; e.name = '交通意外'; e.line = '「你识唔识揸车㗎！」「系你突然切线咋！」—— 有人撞车，走过去帮手报警'; }
   else { const s = evSpot(70, 160); if (!s) return; const [x, z] = s; e.x = x; e.z = z;
     if (k === 'snatch') { const v = mkCiv(x, z, { wait: 1e4, keep: true, skirt: true, longH: true, bag: 0, phone: false }), th = mkCiv(x + 1.2, z + 0.5, { crim: 'suspect', cs: 'run', keep: true, crook: true, hp: 55, gun: false, held: 0, bag: 3, bagC: [0.7, 0.2, 0.3], shirt: [0.15, 0.15, 0.17], hat: [0.1, 0.1, 0.12] }); v.panic = 0; e.peds.push(v, th); e.thief = th; e.vic = v; e.life = 70; e.name = '抢手袋'; e.line = '「捉贼呀！有人抢我手袋！」—— 追上去打倒他，或者拿枪指住他投降'; }
     else if (k === 'lion') { const a = R2() * 6.283, mk = (o, ex) => mkCiv(x + Math.cos(a) * o, z + Math.sin(a) * o, Object.assign({ wait: 1e4, keep: true, shirt: [0.95, 0.75, 0.1], pants: [0.85, 0.1, 0.08], phone: false, bag: 0 }, ex)); e.front = mk(0.6, {}); e.back = mk(-0.6, {}); e.drum = mk(3, { shirt: [0.85, 0.1, 0.08], pants: [0.1, 0.1, 0.12] }); e.peds.push(e.front, e.back, e.drum); e.dir = a; evCrowd(e, x, z, 6, 5); e.name = '舞狮'; e.line = '锣鼓响起，有舞狮！走过去按“使用”派利是（$100）'; e.boom = 1.5; }
@@ -3535,7 +3805,7 @@ function evStep(dt) {
   for (let i = EV.list.length - 1; i >= 0; i--) { const e = EV.list[i]; e.t += dt; if (e.lead && W.cars.includes(e.lead)) { e.x = e.lead.x; e.z = e.lead.z; } const d = Math.hypot(e.x - T.x, e.z - T.z);
     if (d < 75) say(e, e.name + '：' + e.line);
     if (e.k === 'crash') { for (const q of e.peds) if (q.argue && W.peds.includes(q) && !(q.dead > 0) && !(q.panic > 0)) { q.wait = 1e4; if (((W.t * 0.8 + q.x) | 0) !== (((W.t - dt) * 0.8 + q.x) | 0)) q.swing = 0.3; }
-      if (e.t > 30 && !e.cop) { e.cop = true; const c = spawnCar(4, e.x + 8, e.z + 8, R2() * 6, { mode: 'parked' }); c.keep = true; c.rb = true; e.cars.push(c); const q = toCop(mkCiv(e.x + 5, e.z + 5, { keep: true }), 0); q.wait = 1e4; e.peds.push(q); } }
+      if (e.t > 30 && !e.cop) { e.cop = true; const A = e.copAt || [e.x + 8, e.z + 8, 0]; for (let i = W.cars.length - 1; i >= 0; i--) { const q = W.cars[i]; if (q !== P.car && !q.keep && Math.hypot(q.x - A[0], q.z - A[1]) < 7) W.cars.splice(i, 1); } const c = spawnCar(4, A[0], A[1], A[2], { mode: 'parked' }); c.keep = true; c.rb = true; e.cars.push(c); const B = e.cop2 || [e.x + 5, e.z + 5], q = toCop(mkCiv(B[0], B[1], { keep: true }), 0);      /* 警车停在撞车后面同一条线上，开着警灯 */ q.wait = 1e4; e.peds.push(q); } }
     if (e.k === 'snatch') { const th = e.thief; if (e.vic && W.peds.includes(e.vic) && e.t < 8) { e.vic.wait = 1e4; e.vic.hands = 0; } if (!e.done && (!W.peds.includes(th) || th.dead > 0 || th.give > 0 || th.fall > 0)) { e.done = true; if (d < 80) { earn(300, '捉到抢手袋的贼'); CR.cop.pts++; toast('「多谢你帮我捉到个贼！」+$300 · 警队声望 +1'); Snd.coin(); } e.life = Math.min(e.life, e.t + 15); } }
     if (e.k === 'lion') { const a = e.dir + Math.sin(e.t * 0.25) * 0.4, sp = 0.6, fx = Math.sin(a), fz = Math.cos(a); for (const q of [e.front, e.back]) if (W.peds.includes(q)) { q.x += fx * sp * dt; q.z += fz * sp * dt; q.h = a; q.wait = 1e4; } e.x = e.front.x; e.z = e.front.z;
       if (d < 70 && !W.paused) { const b = (e.t * 3.2) | 0; if (b !== e.lb) { e.lb = b; Snd.burst(140, 0.12, 0.28 * (1 - d / 70)); if (b % 2) Snd.burst(5000, 0.1, 0.12 * (1 - d / 70), 0.5); } }
@@ -3570,8 +3840,8 @@ function boot() {
     const t = 14 + R2() * (len - 28), x = onX ? (sd === 0 ? B.sx0 - 1.15 : B.sx1 + 1.15) : B.x0 + t, z = onX ? B.z0 + t : (sd === 2 ? B.sz0 - 1.15 : B.sz1 + 1.15); if (W.cars.some(o => Math.hypot(o.x - x, o.z - z) < 8)) continue; const q = R2(); spawnCar(q < 0.15 ? 1 : q < 0.3 ? 3 : q < 0.42 ? 2 : q < 0.6 ? 6 : q < 0.75 ? 7 : 0, x, z, onX ? 0 : Math.PI / 2, { mode: 'parked' }); }
   spawnCar(1, P.x + 8, ZS[12] + HZ[12] - 1.25, Math.PI / 2, { mode: 'parked' }).col = [0.55, 0.04, 0.04]; newJobPick();
   // 输入
-  addEventListener('keydown', e => { if (BM.open) { if (e.code === 'Escape' || e.code === 'KeyN') mapOpen(false); return; } if (e.code === 'Escape' || e.code === 'KeyP') { setPaused(!W.paused); return; } if (W.paused) return; In.keys[e.code] = true; if (e.code === 'KeyF' || e.code === 'KeyE') In.use = true; if (e.code === 'KeyQ') cycleWep(); if (e.code === 'KeyM') togglePhone(); if (e.code === 'KeyN') { mapOpen(!BM.open); return; } if (e.code === 'KeyH') surrender(); if (e.code === 'KeyR') radioNext(); if (/^Digit[1-5]$/.test(e.code)) cycleWep(+e.code[5] - 1); if (e.code === 'KeyJ') In.fire = true; if (e.code === 'KeyC') { Cam.userT = 0; if (P.plane) planeView(); } if (e.code === 'KeyG') planeGear(); if (e.code === 'KeyV' && !P.plane) autoToggle(); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
-  addEventListener('keyup', e => { In.keys[e.code] = false; if (e.code === 'KeyJ') In.fire = false; }); addEventListener('blur', () => { In.keys = {}; });
+  addEventListener('keydown', e => { if (BM.open) { if (e.code === 'Escape' || e.code === 'KeyN') mapOpen(false); return; } if (e.code === 'Escape' || e.code === 'KeyP') { setPaused(!W.paused); return; } if (W.paused) return; In.keys[e.code] = true; if (e.code === 'KeyF' || e.code === 'KeyE') In.use = true; if ((e.code === 'KeyQ' || e.code === 'Tab') && !e.repeat && !P.car) { if (e.code === 'Tab') e.preventDefault(); WW.hold = 1; clearTimeout(WW.tm); WW.tm = setTimeout(() => { if (WW.hold) wwOpen(); }, 250); } if (e.code === 'KeyM') togglePhone(); if (e.code === 'KeyN') { mapOpen(!BM.open); return; } if (e.code === 'KeyH') surrender(); if (e.code === 'KeyR') radioNext(); if (/^Digit[1-7]$/.test(e.code)) cycleWep(+e.code[5] - 1); if (e.code === 'KeyJ') In.fire = true; if (e.code === 'KeyC') { Cam.userT = 0; if (P.plane) planeView(); } if (e.code === 'KeyG') planeGear(); if (e.code === 'KeyV' && !P.plane) autoToggle(); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
+  addEventListener('keyup', e => { In.keys[e.code] = false; if ((e.code === 'KeyQ' || e.code === 'Tab') && WW.hold) { WW.hold = 0; clearTimeout(WW.tm); if (WW.open) wwClose(true); else cycleWep(); } if (e.code === 'KeyJ') In.fire = false; }); addEventListener('blur', () => { In.keys = {}; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && !W.paused) setPaused(true); });
   const cv = $('cv'); document.addEventListener('mousemove', e => { if (document.pointerLockElement === cv) { In.mx -= e.movementX * 0.0028; In.my += e.movementY * 0.0022; } else if (In.drag) { In.mx -= e.movementX * 0.005; In.my += e.movementY * 0.004; } });
   cv.addEventListener('pointerdown', e => { if (W.paused) return; Snd.init(); if (e.pointerType === 'mouse') { if (document.pointerLockElement === cv && e.button === 0) In.fire = true; In.drag = true; try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => { }); } catch (x) { } return; } setTouch(true); if (In.look === null) { In.look = e.pointerId; In.lx = e.clientX; In.ly = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (x) { } } e.preventDefault(); });
@@ -3581,7 +3851,10 @@ function boot() {
   const st = $('stick'), knob = st.firstElementChild; let sid = null; const sset = e => { const r = st.getBoundingClientRect(); let dx = (e.clientX - r.left - r.width / 2) / 46, dy = (e.clientY - r.top - r.height / 2) / 46; const d = Math.hypot(dx, dy); if (d > 1) { dx /= d; dy /= d; } In.sx = Math.abs(dx) < 0.12 ? 0 : dx; In.sy = Math.abs(dy) < 0.12 ? 0 : dy; knob.style.transform = 'translate(' + dx * 40 + 'px,' + dy * 40 + 'px)'; };
   st.addEventListener('pointerdown', e => { sid = e.pointerId; try { st.setPointerCapture(sid); } catch (x) { } Snd.init(); sset(e); e.preventDefault(); }); st.addEventListener('pointermove', e => { if (e.pointerId === sid) sset(e); }); const send = e => { if (e.pointerId !== sid) return; sid = null; In.sx = In.sy = 0; knob.style.transform = ''; }; st.addEventListener('pointerup', send); st.addEventListener('pointercancel', send);
   const hold = (id, on, off) => { const b = $(id); b.addEventListener('pointerdown', e => { on(); e.preventDefault(); }); const u = () => off && off(); b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u); b.addEventListener('pointerleave', u); };
-  hold('bFire', () => { In.fire = true; }, () => { In.fire = false; }); hold('bWep', () => cycleWep()); $('shopX').onclick = closeShop; $('panX').onclick = closePanel; mapInit(); $('surBtn').onclick = () => { if (!W.paused) surrender(); }; $('radBtn').onclick = () => { if (!W.paused) radioNext(); }; $('phBtn').onclick = () => { if (!W.paused) togglePhone(); };
+  hold('bFire', () => { In.fire = true; }, () => { In.fire = false; }); { const b = $('bWep'); let tm = 0, moved = false, sx = 0, sy = 0; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (er) { } moved = false; sx = e.clientX; sy = e.clientY; clearTimeout(tm); tm = setTimeout(() => { tm = 0; wwOpen(); }, 300); });      /* 换枪键：单点 = 下一把；长按 = 武器轮盘 */
+    b.addEventListener('pointermove', e => { if (WW.open) { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 30) moved = true; wwAim(e.clientX, e.clientY); } });
+    b.addEventListener('pointerup', e => { if (tm) { clearTimeout(tm); tm = 0; cycleWep(); } else if (WW.open && moved) wwClose(true); });
+    b.addEventListener('pointercancel', () => { clearTimeout(tm); tm = 0; }); } $('shopX').onclick = closeShop; $('panX').onclick = closePanel; mapInit(); $('surBtn').onclick = () => { if (!W.paused) surrender(); }; $('radBtn').onclick = () => { if (!W.paused) radioNext(); }; $('phBtn').onclick = () => { if (!W.paused) togglePhone(); };
   { const b = City.bank; for (const t of b.tellers) mkCiv(t[0], t[1], { role: 'teller', fixed: true, fx: t[0], fz: t[1], h: -Math.PI / 2, shirt: [0.9, 0.9, 0.92], pants: [0.1, 0.1, 0.14], bag: 0, phone: false, hat: null, wait: 1, sp: 0, s: 1 }); Object.assign(toCop(mkCiv(b.guard[0], b.guard[1], { fixed: true, fx: b.guard[0], fz: b.guard[1], h: -Math.PI / 2 })), { role: 'guard', shirt: [0.3, 0.32, 0.36], hat: [0.12, 0.12, 0.14], sp: 0 }); }      // 银行的柜员和保安
   { const z = $('steer'), kn = z.querySelector('i'); let id = null, x0 = 0; const set = e => { const d = clamp((e.clientX - x0) / 105, -1, 1); In.st = Math.abs(d) < 0.04 ? 0 : d; kn.style.transform = 'translateX(' + d * 106 + 'px)'; };      // 方向盘：手指放下的位置是“正中”，左右拖多远就打多少方向，放手回正
     z.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; x0 = e.clientX; try { z.setPointerCapture(id); } catch (x) { } Snd.init(); set(e); e.preventDefault(); }); z.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
@@ -3598,6 +3871,7 @@ function boot() {
   const setTouch = v => { if (In.touch !== v) { In.touch = v; $('game').dataset.touch = v ? 1 : 0; } }; if (matchMedia('(pointer: coarse)').matches) setTouch(true); addEventListener('touchstart', () => setTouch(true), { passive: true });
   for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false });
   const seg = (id, key, f) => { for (const b of $(id).children) b.onclick = () => { for (const o of $(id).children) o.setAttribute('aria-pressed', o === b); f(+b.dataset[key]); }; };
+  seg('infSeg', 'i', v => infSet(v === 1)); try { if (localStorage.getItem('harborcity.inf') === '1') infSet(true, true); } catch (e) { }
   seg('aSeg', 'a', v => { DRV.assist = v; try { localStorage.setItem('harborcity.assist', v); } catch (e) { } toast(v > 6 ? '驾驶辅助：稳（最不容易失控）' : v > 0 ? '驾驶辅助：标准' : '驾驶辅助：关（车身会摆、会甩尾）'); });
   try { const av = localStorage.getItem('harborcity.assist'); if (av !== null) { DRV.assist = +av; for (const o of $('aSeg').children) o.setAttribute('aria-pressed', o.dataset.a === av); } } catch (e) { }
   seg('qSeg', 'q', v => { Rn.q = v; Rn.auto = 1; Rn.lite = false; }); if (BOOT) { for (const o of $('qSeg').children) o.setAttribute('aria-pressed', o.dataset.q === '0'); $('err').hidden = false; $('err').textContent = '上次没有载入成功（多数是内存不够），这次自动改用「流畅」画质、路人和车少一点。玩得顺的话，可以在上面改回「标准」。'; } seg('tSeg', 't', v => { W.time = v; }); for (const b of $('wSeg').children) b.onclick = () => { for (const o of $('wSeg').children) o.setAttribute('aria-pressed', o === b); WX.mode = b.dataset.w; if (WX.mode !== 'auto') wxSet(WX.mode, true); else WX.next = 1; };
@@ -3606,7 +3880,7 @@ function boot() {
   $('pauseBtn').onclick = () => setPaused(!W.paused);
   // 传送点：每个地标旁边的人行道上一个。b = 地标所在的街区 [列, 行]，s = 站在街区的哪一侧（0 西 1 东 2 北 3 南）
   W.tps = City.marks.map(t => { const o = { x: t.x, z: t.z }; pushOut(o, 0.5); return { name: t.name, x: o.x, z: o.z, cx: t.cx, cz: t.cz }; });
-  const tpGo = t => { if (P.car) { P.car.ai = { mode: 'parked' }; P.car.vx = P.car.vz = 0; P.car = null; Cam.dist = 7; } P.x = t.x; P.z = t.z; P.y = groundY(t.x, t.z); P.vy = 0; P.h = Math.atan2(t.cx - t.x, t.cz - t.z); const first = !W.started; $('go').click(); Cam.yaw = Math.atan2(t.x - t.cx, t.z - t.cz); Cam.pitch = 0.16; Cam.userT = 3; Cam.cur = 0; toast((first ? '欢迎来到香港尖沙咀 · ' : '') + t.name); crimeTp(); };
+  const tpGo = t => { if (P.car) { P.car.ai = { mode: 'parked' }; P.car.vx = P.car.vz = 0; P.car = null; Cam.dist = 7; } P.x = t.x; P.z = t.z; P.y = groundY(t.x, t.z); P.vy = 0; P.h = Math.atan2(t.cx - t.x, t.cz - t.z); const first = !W.started; $('go').click(); Cam.yaw = Math.atan2(t.x - t.cx, t.z - t.cz); Cam.pitch = 0.16; Cam.userT = 3; Cam.cur = 0; toast((first ? '欢迎来到香港尖沙咀 · ' : '') + t.name); crimeTp(); if (t.name === '海滨赛车场' && !E.sr && W.heat === 0) trackArrive(); };
   for (const t of W.tps) { const b = document.createElement('button'); b.textContent = t.name; b.onclick = () => tpGo(t); $('tpSeg').appendChild(b); }
   $('tpBtn').onclick = () => { setPaused(true); $('tpRow').scrollIntoView({ block: 'center' }); };
   addEventListener('resize', resize); requestAnimationFrame(frame);
