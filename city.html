@@ -93,6 +93,11 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
 #bmBar { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 8px; align-items: center; padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); background: linear-gradient(rgba(6,10,16,.85), rgba(6,10,16,0)); pointer-events: none; } #bmBar > * { pointer-events: auto; } #bmInfo { flex: 1; color: #e6edf5; font-size: 14px; }
 #surBtn { position: absolute; left: calc(max(16px, env(safe-area-inset-left, 0px)) + clamp(104px, 22vmin, 168px) + 268px); top: calc(12px + env(safe-area-inset-top, 0px)); background: #7a1712; border-color: #ff6a5a; }
 #bal { font-size: 13px; color: var(--dim); }
+#scope { position: absolute; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(circle at 50% 50%, transparent 0, transparent min(34vh, 34vw), rgba(0, 0, 0, .86) calc(min(34vh, 34vw) + 3px)); }
+#scope i { position: absolute; left: 50%; top: 50%; width: min(68vh, 68vw); height: min(68vh, 68vw); transform: translate(-50%, -50%); border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .8), inset 0 0 40px rgba(0, 0, 0, .45); background: linear-gradient(rgba(0, 0, 0, .8), rgba(0, 0, 0, .8)) center / 2px 100% no-repeat, linear-gradient(rgba(0, 0, 0, .8), rgba(0, 0, 0, .8)) center / 100% 2px no-repeat, radial-gradient(circle, transparent 5px, rgba(255, 60, 40, .9) 6px, rgba(255, 60, 40, .9) 7px, transparent 8px); }
+#scope b { position: absolute; left: 50%; top: calc(50% + min(22vh, 22vw)); transform: translateX(-50%); color: #ffe08a; font: 700 14px/1.2 ui-monospace, monospace; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+#adsL { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 2px solid #ffcc33; transform: rotate(45deg); pointer-events: none; z-index: 3; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); } #adsL.on { border-color: #ff4a3a; border-width: 3px; }
+#bAim { position: absolute; right: calc(100% + 12px); top: 0; width: 80px; } #game[data-drive="1"] #bAim { display: none; }
 #pads button.fire { background: rgba(255, 90, 77, .82); color: #fff; }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
 #sky { position: absolute; inset: 0; z-index: 30; touch-action: none; cursor: grab; }
@@ -113,7 +118,7 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
   <canvas id="mini" class="hud" width="336" height="336"></canvas>
   <button id="pauseBtn" aria-label="暂停">‖</button><button id="tpBtn" aria-label="传送">传送</button><button id="phBtn" aria-label="手机">手机</button><button id="mapBtn" aria-label="地图">地图</button><button id="surBtn" aria-label="投降" hidden>投降</button><button id="radBtn" aria-label="电台" hidden>电台</button>
   <div id="stat" class="hud"><div id="cash">$0</div><div id="bal"></div><div id="stars"></div><div id="clock">17:18</div><div id="street"></div><div id="tok"></div><div id="hp"><i id="hpb"></i><i id="arb"></i></div><div id="wep"></div></div>
-  <div id="cross" class="hud" hidden></div><div id="hurt"></div><div id="fade"></div>
+  <div id="cross" class="hud" hidden></div><div id="scope" hidden><i></i><b id="scopeR"></b></div><div id="adsL" hidden></div><div id="hurt"></div><div id="fade"></div>
   <div id="speed" class="hud" hidden>0<small>KM/H</small><small id="chpT">车况 100%</small><span id="chp"><i></i></span></div>
   <div id="job" class="hud" hidden></div>
   <div id="tip" class="hud" hidden></div>
@@ -123,7 +128,7 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
   <div id="fzone"><div class="fk"><i></i></div><span>按住拖：上 = 机头向上，下 = 机头向下，左右 = 转弯</span></div>
   <div id="fctl"><div id="fthr"><i></i><b>油门</b></div><div class="fb"><button id="bGear">起落架</button><button id="bFb">刹车</button><button id="bFv">视角</button></div></div>
   <div id="pedals"><button id="bRev">刹车<br><small>按住倒车</small></button><button id="bGas">油门</button></div>
-  <div id="pads"><button id="bWep">武器</button><button id="bFire" class="fire">打</button><button id="bUse">上车</button><button id="bCam">视角</button><button id="bAuto">自动<br>驾驶</button><button id="bBrake">刹车</button><button id="bJump" class="act">跳</button></div>
+  <div id="pads"><button id="bWep">武器</button><button id="bFire" class="fire">打</button><button id="bAim" hidden>瞄准</button><button id="bUse">上车</button><button id="bCam">视角</button><button id="bAuto">自动<br>驾驶</button><button id="bBrake">刹车</button><button id="bJump" class="act">跳</button></div>
   <div id="bigmap" hidden><canvas id="bmc"></canvas><div id="bmBar"><b style="color:#e6edf5">地图</b><span id="bmInfo"></span><button id="bmMe">回到我</button><button id="bmClr">清除导航</button><button id="bmX">关上</button></div></div>
   <div id="pan" hidden><h2 id="panT"></h2><div id="panTabs"></div><p id="panS"></p><div id="panList"></div><button id="panX">关上</button></div>
   <div id="shop" hidden><h2>枪店</h2><p id="shopCash"></p><div id="shopList"></div><button id="shopX">离开</button></div>
@@ -139,7 +144,7 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
       <dt>N</dt><dd>大地图（点一下设导航，拖动、缩放）</dd>
       <dt>R</dt><dd>开车时转收音机电台</dd>
       <dt>H</dt><dd>被通缉时向附近的警察投降（罚款少些，赃款没收）</dd>
-      <dt>Q · 1–7</dt><dd>换武器（6 火箭筒、7 手雷，在枪店买）· 坦克：手机 → 车库 → 免费叫车 → 坦克，鼠标左键 / “开炮”打炮，炮塔跟着镜头转</dd>
+      <dt>Q · 1–8</dt><dd>换武器（6 火箭筒、7 手雷、8 榴弹发射器，在枪店买）· 右键：瞄准· 坦克：手机 → 车库 → 免费叫车 → 坦克，鼠标左键 / “开炮”打炮，炮塔跟着镜头转</dd>
       <dt>空格</dt><dd>跳 / 手刹（开车时拉手刹甩尾，再给油反打方向可以一直漂）</dd>
       <dt>T · C · Esc</dt><dd>快进时间 · 镜头回正 · 暂停</dd>
       <dt>触屏</dt><dd>左下摇杆移动，右半屏滑动转视角，右下按钮：武器、打、上车、视角、跑、跳</dd>
@@ -158,7 +163,7 @@ button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; } bu
 'use strict';
 // 出错时在画面上直接显示原因（方便截图）；上次开到一半就没了（多数是内存不够被系统关掉），这次自动用省资源的设定
 addEventListener('error', e => { try { const d = document.getElementById('fatal') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'fatal' })); d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#300c;color:#fdd;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;pointer-events:none'; d.textContent += '出错：' + e.message + ' @' + (e.lineno || '') + '\n'; } catch (x) { } });
-const BOOT = (() => { let b = null; try { b = JSON.parse(localStorage.getItem('harborcity.boot') || 'null'); localStorage.setItem('harborcity.boot', JSON.stringify({ n: (b ? b.n : 0) + 1 })); } catch (e) { } return b; })();
+const BOOT = (() => { let b = null; try { b = JSON.parse(localStorage.getItem('harborcity.boot') || 'null'); if (!b && localStorage.getItem('harborcity.lost')) b = { n: 1, lost: 1 }; localStorage.removeItem('harborcity.lost'); localStorage.setItem('harborcity.boot', JSON.stringify({ n: (b ? b.n : 0) + 1 })); } catch (e) { } return b; })();
 const bootOk = () => { try { localStorage.removeItem('harborcity.boot'); } catch (e) { } };
 /* =====================================================================
  * Hong Kong 尖沙咀 —— 单文件 3D 开放世界。不依赖任何外部库，直接用 WebGL2。
@@ -635,6 +640,19 @@ const VS_DEPTH = `#version 300 es
 layout(location=0) in vec3 aPos; uniform mat4 uVP, uM; void main(){ gl_Position = uVP * uM * vec4(aPos, 1.); }`;
 const FS_DEPTH = `#version 300 es
 precision highp float; void main(){}`;
+const VS_PT = `#version 300 es
+layout(location=0) in vec2 aQ; layout(location=1) in vec4 aP; layout(location=2) in vec4 aC;
+uniform mat4 uVP; uniform vec3 uR, uU; out vec2 vQ; out vec3 vC; out vec3 vW; flat out float vK;
+void main(){ vQ = aQ; vC = aC.rgb; vK = aC.a; vec3 w = aP.xyz + (uR * aQ.x + uU * aQ.y) * aP.w; vW = w; gl_Position = uVP * vec4(w, 1.); }`;
+const FS_PT = GL_COMMON + `
+in vec2 vQ; in vec3 vC; in vec3 vW; flat in float vK; uniform vec3 uR, uU; out vec4 o;
+void main(){ float r2 = dot(vQ, vQ); if (r2 > 1. || (vK < .5 && r2 > .7 + .3 * hash(gl_FragCoord.xy))) discard;      /* 烟的边缘打散一点，不会像硬邦邦的球 */ float dist = length(vW - uCam), fog = 1. - exp(-dist * .0008 * (1. + uCloud * .6 + uWet * 1.8));
+  if (vK > .5) { float f = (1. - r2); f *= f; o = vec4(min(vC * 5. * f * (1. - fog), vec3(40.)), 1.); return; }      /* 发光：火球、火花，中心亮边缘淡 */
+  vec3 F = normalize(cross(uU, uR)), n = normalize(uR * vQ.x + uU * vQ.y - F * sqrt(1. - r2)); if (dot(n, uCam - vW) < 0.) n = normalize(uR * vQ.x + uU * vQ.y + F * sqrt(1. - r2));
+  float sunUp = smoothstep(-.04, .12, uSun.y), nl = max(dot(n, uSun), 0.); vec3 skyA = skyCol(vec3(0., 1., 0.)); skyA = mix(skyA, vec3(dot(skyA, vec3(.33))), .45) * 1.25;
+  vec3 amb = mix(uSunCol * vec3(.2, .18, .15) * (.4 + uDay), skyA, n.y * .5 + .5) + vec3(.012, .015, .026);
+  vec3 lit = vC * (uSunCol * nl * sunUp * 2. + amb), vd = normalize(vW - uCam), fc = skyCol(normalize(vec3(vd.x, max(vd.y, 0.) * .4 + .02, vd.z)));
+  o = vec4(min(max(mix(lit, fc, fog), vec3(0.)), vec3(48.)), 1.); }`;      /* 实心的（烟、碎屑、血）：像一颗小球那样受光 */
 const VS_SKY = `#version 300 es
 out vec2 vUv; void main(){ vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); vUv = p; gl_Position = vec4(p, .9999, 1.); }`;
 const FS_SKY = GL_COMMON + `
@@ -648,16 +666,17 @@ void main(){ vec3 d = normalize(uF + uR * vUv.x * uTan.x + uU * vUv.y * uTan.y);
   else c = mix(c, vec3(.03, .07, .1), .6);
   o = vec4(c, 1.); }`;
 const FS_BRIGHT = `#version 300 es
-precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex;
-void main(){ vec3 c = min(max(texture(uTex, vUv * .5 + .5).rgb, vec3(0.)), vec3(24.)); float l = max(c.r, max(c.g, c.b)); o = vec4(c * smoothstep(1.4, 2.8, l), 1.); }`;
+precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform vec2 uS;
+void main(){ vec3 c = min(max(texture(uTex, (vUv * .5 + .5) * uS).rgb, vec3(0.)), vec3(24.)); float l = max(c.r, max(c.g, c.b)); o = vec4(c * smoothstep(1.4, 2.8, l), 1.); }`;
 const FS_BLUR = `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform vec2 uDir;
 void main(){ vec2 uv = vUv * .5 + .5; vec3 c = texture(uTex, uv).rgb * .227; c += (texture(uTex, uv + uDir * 1.385).rgb + texture(uTex, uv - uDir * 1.385).rgb) * .316; c += (texture(uTex, uv + uDir * 3.231).rgb + texture(uTex, uv - uDir * 3.231).rgb) * .07; o = vec4(c, 1.); }`;
 const FS_POST = `#version 300 es
-precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex, uBloom; uniform highp sampler2D uDepth; uniform float uDay, uBloomK, uAO; uniform vec2 uNF, uTanA, uPx;
-float lin(vec2 uv){ float d = texture(uDepth, uv).r * 2. - 1.; return 2. * uNF.x * uNF.y / (uNF.y + uNF.x - d * (uNF.y - uNF.x)); }
+precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex, uBloom; uniform highp sampler2D uDepth; uniform float uDay, uBloomK, uAO; uniform vec2 uNF, uTanA, uPx, uS;
+vec2 sUV(vec2 uv){ return min(uv * uS, uS - .5 * uPx * uS); }      /* 降解析度时只画在画面左下角的一块，这里放大回全屏 */
+float lin(vec2 uv){ float d = texture(uDepth, sUV(uv)).r * 2. - 1.; return 2. * uNF.x * uNF.y / (uNF.y + uNF.x - d * (uNF.y - uNF.x)); }
 vec3 vpos(vec2 uv){ float z = lin(uv); return vec3((uv * 2. - 1.) * uTanA * z, -z); }
-void main(){ vec2 uv = vUv * .5 + .5; vec3 c = min(max(texture(uTex, uv).rgb, vec3(0.)), vec3(24.));
+void main(){ vec2 uv = vUv * .5 + .5; vec3 c = min(max(texture(uTex, sUV(uv)).rgb, vec3(0.)), vec3(24.));
   if (uAO > 0.) { vec3 P = vpos(uv); if (-P.z < 160.) { vec3 Px = vpos(uv + vec2(uPx.x, 0.)) - P, Px2 = P - vpos(uv - vec2(uPx.x, 0.)), Py = vpos(uv + vec2(0., uPx.y)) - P, Py2 = P - vpos(uv - vec2(0., uPx.y)); if (abs(Px2.z) < abs(Px.z)) Px = Px2; if (abs(Py2.z) < abs(Py.z)) Py = Py2;
       vec3 N = normalize(cross(Px, Py)); float rn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 6.2832, occ = 0.; vec2 rs = .9 / (-P.z) / (2. * uTanA);
       for (int i = 0; i < 8; i++) { float fi = float(i), a = rn + fi * 2.4, r = (fi + .5) / 8.; vec3 v = vpos(uv + vec2(cos(a), sin(a)) * r * rs) - P; float d2 = dot(v, v); occ += max(dot(N, v) * inversesqrt(d2 + 1e-4) - .12, 0.) / (1. + d2 * 1.4); }
@@ -689,7 +708,9 @@ function initGL() {
   const cv = $('cv'), gl = Rn.gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('这个浏览器不支持 WebGL2，画面出不来。换一个新一点的浏览器试试。');
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error('着色器编译失败：' + gl.getShaderInfoLog(o)); return o; };
   const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('着色器链接失败：' + gl.getProgramInfoLog(p)); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
-  Rn.main = prog(VS, FS); Rn.depth = prog(VS_DEPTH, FS_DEPTH); Rn.sky = prog(VS_SKY, FS_SKY); Rn.water = prog(VS_WATER, FS_WATER); Rn.bright = prog(VS_SKY, FS_BRIGHT); Rn.blur = prog(VS_SKY, FS_BLUR); Rn.post = prog(VS_SKY, FS_POST);
+  Rn.main = prog(VS, FS); Rn.depth = prog(VS_DEPTH, FS_DEPTH); Rn.sky = prog(VS_SKY, FS_SKY); Rn.water = prog(VS_WATER, FS_WATER); Rn.bright = prog(VS_SKY, FS_BRIGHT); Rn.blur = prog(VS_SKY, FS_BLUR); Rn.post = prog(VS_SKY, FS_POST); Rn.pt = prog(VS_PT, FS_PT);
+  { const P = Rn.ptB = { max: 512 }; P.data = new Float32Array(P.max * 8); P.vao = gl.createVertexArray(); gl.bindVertexArray(P.vao); const q = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    P.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, P.buf); gl.bufferData(gl.ARRAY_BUFFER, P.data.byteLength * 2, gl.DYNAMIC_DRAW); for (const i of [1, 2]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, (i - 1) * 16); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); }      /* 爆炸特效：所有火球、烟、碎屑一次过画（以前每粒各画一次） */
   Rn.hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));      // 能用高动态范围就用，灯光才有“亮得溢出来”的感觉
   const mesh = Rn.mesh = arr => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr instanceof Float32Array ? arr : new Float32Array(arr), gl.STATIC_DRAW); for (const [i, n, o] of [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 1, 36]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o); } gl.bindVertexArray(null); return { vao, n: arr.length / 10, buf: b }; };
   Rn.city = mesh(City.verts); City.verts = null; Rn.rails = mesh(City.railV || [0, 0, 0, 0, 1, 0, 0, 0, 0, 9, 0, 0, 0, 0, 1, 0, 0, 0, 0, 9, 0, 0, 0, 0, 1, 0, 0, 0, 0, 9]); City.railV = null;
@@ -709,7 +730,7 @@ function initGL() {
   Rn.shFB = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, Rn.shFB); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, Rn.shTex, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   { const o = [], D = [1, 1, 1], M = [1.6, 1.6, 1.7]; box(o, -0.025, 0.02, -0.04, 0.025, 0.075, 0.17, D, 0); box(o, -0.022, -0.1, -0.05, 0.022, 0.025, 0.02, D, 0); box(o, -0.008, -0.03, 0.02, 0.008, -0.02, 0.07, D, 0); box(o, -0.006, 0.075, 0.13, 0.006, 0.09, 0.15, M, 0); Rn.pistol = mesh(o); }      // 手枪：枪身、握把、扳机护圈、准星
   { const o = [], D = [1, 1, 1], W_ = [0.9, 0.75, 0.55]; box(o, -0.032, -0.02, -0.12, 0.032, 0.065, 0.3, D, 0); box(o, -0.013, 0.012, 0.3, 0.013, 0.038, 0.6, D, 0); box(o, -0.026, -0.06, -0.44, 0.026, 0.05, -0.12, W_, 0); box(o, -0.02, -0.17, 0.06, 0.02, -0.02, 0.14, D, 0); box(o, -0.02, -0.13, -0.06, 0.02, -0.02, -0.01, D, 0); box(o, -0.03, -0.035, 0.32, 0.03, 0.015, 0.46, W_, 0); box(o, -0.01, 0.065, 0.0, 0.01, 0.1, 0.06, D, 0); Rn.rifle = mesh(o); }      // 长枪：机匣、枪管、枪托、弹匣、握把、护木、瞄具
-  Rn.cars = CAR_TYPES.map(t => { const o = carMesh(t); carExtra(t, o); return mesh(o); }); Rn.carsB = CAR_TYPES.map(t => { const o = carMesh(t, 'body'); carExtra(t, o); return mesh(o); }); Rn.wheels = CAR_TYPES.map(t => [mesh(carMesh(t, 'wL')), mesh(carMesh(t, 'wR'))]); Rn.turret = mesh(turretMesh()); Rn.barrel = mesh(barrelMesh()); Rn.turretAA = mesh(turretAAMesh()); Rn.barrelAA = mesh(barrelAAMesh()); Rn.turretML = mesh(turretMLMesh()); Rn.barrelML = mesh(barrelMLMesh());
+  Rn.cars = CAR_TYPES.map(t => { const o = carMesh(t); carExtra(t, o); return mesh(o); }); Rn.carsB = CAR_TYPES.map(t => { const o = carMesh(t, 'body'); carExtra(t, o); return mesh(o); }); Rn.wheels = CAR_TYPES.map(t => [mesh(carMesh(t, 'wL')), mesh(carMesh(t, 'wR'))]); Rn.turret = mesh(turretMesh()); Rn.barrel = mesh(barrelMesh()); Rn.turretAA = mesh(turretAAMesh()); Rn.barrelAA = mesh(barrelAAMesh()); Rn.turretML = mesh(turretMLMesh()); Rn.barrelML = mesh(barrelMLMesh()); Rn.barrelHow = mesh(barrelHowMesh());
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
 }
 // 画面先画到一张离屏的高动态范围图上（带抗锯齿），再做泛光和调色
@@ -760,6 +781,7 @@ const CAR_TYPES = [
   { name: '坦克', len: 7.4, w: 3.5, body: 0.9, cab: [0, 0], rake: [0, 0], ch: 0, top: 72, acc: 5.2, grip: 10, tank: 1, paint: [0.33, 0.37, 0.22] },
   { name: '防空坦克', len: 7.0, w: 3.4, body: 0.9, cab: [0, 0], rake: [0, 0], ch: 0, top: 78, acc: 5.6, grip: 10, tank: 1, aa: 1, paint: [0.4, 0.42, 0.38] },
   { name: '火箭炮车', len: 7.6, w: 3.4, body: 0.9, cab: [0, 0], rake: [0, 0], ch: 0, top: 70, acc: 5, grip: 10, tank: 1, mlrs: 1, paint: [0.62, 0.55, 0.38] },
+  { name: '自走榴弹炮', len: 7.9, w: 3.5, body: 0.95, cab: [0, 0], rake: [0, 0], ch: 0, top: 62, acc: 4.6, grip: 10, tank: 1, how: 1, paint: [0.46, 0.45, 0.33] },
 ];
 // 路上车流的比例：[车型, 权重]
 const TRAFFIC = [[3, 18], [5, 9], [2, 9], [1, 4], [6, 12], [7, 11], [0, 16], [10, 8], [11, 6], [12, 5], [13, 2], [14, 7], [15, 4], [16, 2], [17, 2], [18, 6], [19, 5], [20, 3], [21, 1], [22, 2], [23, 1], [24, 1], [25, 2], [26, 2]];
@@ -994,6 +1016,7 @@ function drawMini() {
 
 /* ---------- 7 · 每一帧 ---------- */
 function update(dt) {
+  W.boomN = 0; if (W.boomQ && W.boomQ.length) { const q = W.boomQ.splice(0, 2); for (const a of q) explode(...a); if (W.boomQ.length > 30) W.boomQ.length = 30; }
   W.t += dt; if (!W.bootOk && W.t > 25) { W.bootOk = true; bootOk(); } W.time = (W.time + dt * 24 / 720 * (In.keys.KeyT ? 60 : 1)) % 24;
   const sinY = Math.sin(Cam.yaw), cosY = Math.cos(Cam.yaw); let mx = (In.keys.KeyD || In.keys.ArrowRight ? 1 : 0) - (In.keys.KeyA || In.keys.ArrowLeft ? 1 : 0) + In.sx, mz = (In.keys.KeyW || In.keys.ArrowUp ? 1 : 0) - (In.keys.KeyS || In.keys.ArrowDown ? 1 : 0) - In.sy; if (P.car) { mx += In.st || 0; mz += (In.gas ? 1 : 0) - (In.rev ? 1 : 0); } mx = clamp(mx, -1, 1); mz = clamp(mz, -1, 1);
   if (W.dying > 0) { W.dying -= dt; P.lie = Math.min(1, (P.lie || 0) + dt * 2); mx = mz = 0; In.use = In.fire = In.jump = false; $('fade').style.opacity = clamp(1.25 - W.dying / 1.6, 0, 1); if (W.dying <= 0) wasted(); } else { P.lie = 0; const fe = $('fade'); if (fe.style.opacity > 0) fe.style.opacity = Math.max(0, fe.style.opacity - dt * 1.5); }
@@ -1049,8 +1072,8 @@ function update(dt) {
   for (const t of W.tokens) if (!W.got[t.id] && Math.hypot(t.x - P.x, t.z - P.z) < (P.car ? 3 : 1.8)) { W.got[t.id] = 1; W.cash += 100; const n = Object.keys(W.got).length; toast(n === W.tokens.length ? '30 个信标全部找齐！+$5000' : '找到信标 ' + n + ' / ' + W.tokens.length + ' · +$100'); if (n === W.tokens.length) W.cash += 5000; Snd.coin(); save(); }
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
   // 镜头：绕着人或车转，被楼挡住就拉近
-  Cam.yaw += In.mx; Cam.pitch = clamp(Cam.pitch + In.my, P.car ? (P.car.T.tank ? (P.car.T.aa ? -0.95 : -0.45) : -0.1) : -0.55, 1.25);      /* 坦克可以抬头瞄（防空坦克可以望天） */ if (In.mx || In.my) Cam.userT = 2.5; In.mx = In.my = 0;
-  const ty = P.y + (P.car ? (P.car.T.tank ? 4.3 : 1.5) : 1.55);      /* 坦克：镜头对准炮塔上方，准星就在画面正中 */ const sh = !P.car && !WEPS[W.wep].melee ? 0.6 : 0; Cam.sh = lerp(Cam.sh || 0, sh, 1 - Math.exp(-dt * 8)); Cam.tx = P.x + Math.cos(Cam.yaw) * Cam.sh; Cam.ty = lerp(Cam.ty, ty + Cam.sh * 0.35, 1 - Math.exp(-dt * 10)); Cam.tz = P.z - Math.sin(Cam.yaw) * Cam.sh; const cp = Math.cos(Cam.pitch), dxn = Math.sin(Cam.yaw) * cp, dyn = Math.sin(Cam.pitch), dzn = Math.cos(Cam.yaw) * cp; let dist = Cam.dist + DRV.camX;
+  adsStep(dt); Cam.yaw += In.mx; Cam.pitch = clamp(Cam.pitch + In.my, P.car ? (P.car.T.tank ? (P.car.T.aa ? -0.95 : -0.45) : -0.1) : -0.55, 1.25);      /* 坦克可以抬头瞄（防空坦克可以望天） */ if (In.mx || In.my) Cam.userT = 2.5; In.mx = In.my = 0;
+  const ty = P.y + (P.car ? (P.car.T.tank ? 4.3 : 1.5) : 1.55);      /* 坦克：镜头对准炮塔上方，准星就在画面正中 */ const sh = !P.car && !WEPS[W.wep].melee ? 0.6 + 0.18 * ADS.k : 0; Cam.sh = lerp(Cam.sh || 0, sh, 1 - Math.exp(-dt * 8)); Cam.tx = P.x + Math.cos(Cam.yaw) * Cam.sh; Cam.ty = lerp(Cam.ty, ty + Cam.sh * 0.35, 1 - Math.exp(-dt * 10)); Cam.tz = P.z - Math.sin(Cam.yaw) * Cam.sh; const cp = Math.cos(Cam.pitch), dxn = Math.sin(Cam.yaw) * cp, dyn = Math.sin(Cam.pitch), dzn = Math.cos(Cam.yaw) * cp; let dist = Cam.dist + DRV.camX; if (ADS.k > 0) dist = lerp(dist, Math.min(dist, 2.3), ADS.k);      /* 瞄准：镜头拉到肩膀后面 */
   for (let s = 1; s <= 10; s++) { const d = Cam.dist * s / 10, x = Cam.tx + dxn * d, z = Cam.tz + dzn * d, y = Cam.ty + dyn * d, B = blockAt(x, z); if (B && B.boxes.some(b => !b.down && x > b.x0 - 0.5 && x < b.x1 + 0.5 && z > b.z0 - 0.5 && z < b.z1 + 0.5 && y < b.h + 0.5)) { dist = Math.max(1.2, d - Cam.dist / 10); break; } }
   Cam.cur = lerp(Cam.cur || dist, dist, 1 - Math.exp(-dt * (dist < (Cam.cur || 99) ? 30 : 4))); Cam.x = Cam.tx + dxn * Cam.cur; Cam.y = Math.max(Cam.ty + dyn * Cam.cur, groundY(Cam.x, Cam.z) + 0.4); Cam.z = Cam.tz + dzn * Cam.cur; inCam(dt); planeCam(dt); skyCam();
 }
@@ -1063,8 +1086,9 @@ const WEPS = [
   { id: 'smg', name: '冲锋枪', dmg: 20, rate: 0.09, range: 70, spread: 0.022 },
   { id: 'shot', name: '霰弹枪', dmg: 17, pellets: 7, rate: 0.85, range: 28, spread: 0.07 },
   { id: 'rpg', name: '火箭筒', proj: 1, rate: 1.4, range: 160 },
-  { id: 'nade', name: '手雷', proj: 1, rate: 0.9, range: 32 }];
-Object.assign(W, { hp: 100, armor: 0, wep: 0, has: { fist: 1, knife: 1, pistol: 1 }, ammo: { pistol: 36, smg: 0, shot: 0, rpg: 0, nade: 0 }, proj: [], atkT: 0, swing: 0, aimT: 0, hurtT: 0, safeT: 0, regenT: 0, loot: 0, rob: null, robCd: 0, alarm: 0, drops: [], sfx: [], seenT: 0, shopOpen: false });
+  { id: 'nade', name: '手雷', proj: 1, rate: 0.9, range: 32 },
+  { id: 'gl', name: '榴弹发射器', proj: 1, rate: 0.75, range: 150 }];
+Object.assign(W, { hp: 100, armor: 0, wep: 0, has: { fist: 1, knife: 1, pistol: 1 }, ammo: { pistol: 36, smg: 0, shot: 0, rpg: 0, nade: 0, gl: 0 }, proj: [], atkT: 0, swing: 0, aimT: 0, hurtT: 0, safeT: 0, regenT: 0, loot: 0, rob: null, robCd: 0, alarm: 0, drops: [], sfx: [], seenT: 0, shopOpen: false });
 const GUNC = [0.05, 0.05, 0.06], STEEL = [0.7, 0.72, 0.75];
 // 子弹和视线会不会被楼挡住（矮柜台不算）
 const wallAt = (x, z) => { for (const b of blockAt(x, z).boxes) if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && b.h > 1.6) return true; return false; };
@@ -1072,8 +1096,9 @@ function rayWall(x, z, dx, dz, range) { for (let t = 0.8; t < range; t += 1.1) i
 function los(ax, az, bx, bz) { const d = Math.hypot(bx - ax, bz - az); return d < 1.2 || rayWall(ax, az, (bx - ax) / d, (bz - az) / d, d) >= d; }
 // 特效：飞行中的曳光（一小段亮线从枪口飞到落点）、枪口火光、溅起的碎屑 / 火星 / 弹壳
 function fxTracer(a, b, col) { const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); W.sfx.push({ k: 0, a, b, l, age: 0, t: l / 280 + 0.03, col: col || [1, 0.9, 0.62] }); }
-function fxFlash(x, y, z, s, col) { W.sfx.push({ k: 1, a: [x, y, z], s, t: 0.05, r: R2() * 3, col: col || [1, 0.8, 0.4] }); }
-function fxPuff(x, y, z, n, col, sp, add, life, g) { for (let i = 0; i < n; i++) W.sfx.push({ k: 2, a: [x, y, z], v: [(R2() - 0.5) * sp, R2() * sp * 0.8, (R2() - 0.5) * sp], t: (life || 0.35) * (0.6 + R2() * 0.6), s: 0.035 + R2() * 0.05, col, add, g: g === undefined ? 7 : g }); }
+function fxFlash(x, y, z, s, col) { if (W.sfx.length < SFX_MAX + 20) W.sfx.push({ k: 1, a: [x, y, z], s, t: 0.05, r: R2() * 3, col: col || [1, 0.8, 0.4] }); }
+let SFX_MAX = BOOT ? 120 : 320;      /* 触屏设备（iPad / 手机）再少一点 */
+function fxPuff(x, y, z, n, col, sp, add, life, g) { n = Math.min(n, SFX_MAX - W.sfx.length); for (let i = 0; i < n; i++) W.sfx.push({ k: 2, a: [x, y, z], v: [(R2() - 0.5) * sp, R2() * sp * 0.8, (R2() - 0.5) * sp], t: (life || 0.35) * (0.6 + R2() * 0.6), s: 0.035 + R2() * 0.05, col, add, g: g === undefined ? 7 : g }); }
 function shotSound(x, z, big) { const v = clamp(1 - Math.hypot(x - P.x, z - P.z) / 150, 0, 1); if (v > 0) Snd.shot(v, big); }
 // 一条射线打到了什么：人（看高度，打到头伤害加倍）、车、楼、地面。栏杆这类矮东西不挡子弹
 function rayScene(O, D, tmin, tmax) {
@@ -1129,7 +1154,7 @@ function attack() {
   fxFlash(M[0] + hx * 0.2, M[1], M[2] + hz * 0.2, w.id === 'shot' ? 0.2 : 0.12); shotSound(P.x, P.z, w.id === 'shot'); W.kick = (W.kick || 0) + (w.id === 'shot' ? 0.03 : w.id === 'smg' ? 0.006 : 0.012); Cam.pitch -= w.id === 'shot' ? 0.03 : w.id === 'smg' ? 0.006 : 0.012;
   W.sfx.push({ k: 2, a: [M[0] - hx * 0.2, M[1], M[2] - hz * 0.2], v: [-hz * 2.2 + (R2() - 0.5), 2.4 + R2(), hx * 2.2 + (R2() - 0.5)], t: 0.7, s: 0.03, col: [0.75, 0.58, 0.2], add: false, g: 12 });      // 弹壳
   let hitAny = false;
-  for (let k = 0; k < (w.pellets || 1); k++) { const s1 = (R2() - 0.5) * 2 * w.spread, s2 = (R2() - 0.5) * 2 * w.spread * 0.6, d = [B[0] + -B[2] * s1, B[1] + s2, B[2] + B[0] * s1], l = Math.hypot(d[0], d[1], d[2]); d[0] /= l; d[1] /= l; d[2] /= l;
+  for (let k = 0; k < (w.pellets || 1); k++) { const spr = w.spread * (ADS.k > 0.5 ? (w.pellets ? 0.6 : 0.3) : 1), s1 = (R2() - 0.5) * 2 * spr, s2 = (R2() - 0.5) * 2 * spr * 0.6, d = [B[0] + -B[2] * s1, B[1] + s2, B[2] + B[0] * s1], l = Math.hypot(d[0], d[1], d[2]); d[0] /= l; d[1] /= l; d[2] /= l;
     const h = rayScene(M, d, 0.15, w.range), E = [M[0] + d[0] * h.t, M[1] + d[1] * h.t, M[2] + d[2] * h.t]; fxTracer(M, E);
     if (h.k === 3) { hitAny = true; hitPed(h.ped, w.dmg * (h.head ? 2.2 : 1), d[0], d[2]); fxPuff(E[0], E[1], E[2], 5, [0.35, 0.05, 0.05], 2.2, false, 0.3); }
     else if (h.k === 4) { hitCar(h.car, w.dmg, E[0], E[2]); fxPuff(E[0], E[1], E[2], 6, [1, 0.8, 0.4], 5, true, 0.22); }
@@ -1164,7 +1189,7 @@ function bankStep(dt) {
   if (W.loot > 0 && W.heat < 1 && !W.rob && !CR.reports.length && !CR.job && !CR.vault) { W.cash += W.loot; toast('成功脱身！$' + W.loot.toLocaleString('en-US') + ' 到手'); W.loot = 0; Snd.coin(); save(); }
 }
 // 枪店
-const SHOP = [['手枪子弹 ×24', 150, () => { W.ammo.pistol += 24; }, null, 'pistol'], ['冲锋枪（含 90 发）', 1800, () => { W.has.smg = 1; W.ammo.smg += 90; }, () => !W.has.smg, 'smg'], ['冲锋枪子弹 ×60', 400, () => { W.ammo.smg += 60; }, () => W.has.smg, 'smg'], ['霰弹枪（含 16 发）', 2500, () => { W.has.shot = 1; W.ammo.shot += 16; }, () => !W.has.shot, 'shot'], ['霰弹 ×12', 350, () => { W.ammo.shot += 12; }, () => W.has.shot, 'shot'], ['防弹衣', 600, () => { W.armor = 100; }], ['急救包（回满血）', 200, () => { W.hp = 100; }], ['火箭筒（含 4 发）', 6000, () => { W.has.rpg = 1; W.ammo.rpg += 4; }, () => !W.has.rpg, 'rpg'], ['火箭弹 ×4', 1200, () => { W.ammo.rpg += 4; }, () => W.has.rpg, 'rpg'], ['手雷 ×5', 800, () => { W.has.nade = 1; W.ammo.nade += 5; }, null, 'nade']];
+const SHOP = [['手枪子弹 ×24', 150, () => { W.ammo.pistol += 24; }, null, 'pistol'], ['冲锋枪（含 90 发）', 1800, () => { W.has.smg = 1; W.ammo.smg += 90; }, () => !W.has.smg, 'smg'], ['冲锋枪子弹 ×60', 400, () => { W.ammo.smg += 60; }, () => W.has.smg, 'smg'], ['霰弹枪（含 16 发）', 2500, () => { W.has.shot = 1; W.ammo.shot += 16; }, () => !W.has.shot, 'shot'], ['霰弹 ×12', 350, () => { W.ammo.shot += 12; }, () => W.has.shot, 'shot'], ['防弹衣', 600, () => { W.armor = 100; }], ['急救包（回满血）', 200, () => { W.hp = 100; }], ['火箭筒（含 4 发）', 6000, () => { W.has.rpg = 1; W.ammo.rpg += 4; }, () => !W.has.rpg, 'rpg'], ['火箭弹 ×4', 1200, () => { W.ammo.rpg += 4; }, () => W.has.rpg, 'rpg'], ['手雷 ×5', 800, () => { W.has.nade = 1; W.ammo.nade += 5; }, null, 'nade'], ['榴弹发射器（含 8 发）', 4500, () => { W.has.gl = 1; W.ammo.gl = (W.ammo.gl || 0) + 8; }, () => !W.has.gl, 'gl'], ['榴弹 ×8', 1000, () => { W.ammo.gl = (W.ammo.gl || 0) + 8; }, () => W.has.gl, 'gl']];
 function openShop() { W.shopOpen = true; In.fire = false; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } const L = $('shopList'); L.textContent = ''; for (const it of SHOP) { if (it[3] && !it[3]()) continue; const b = document.createElement('button'); b.innerHTML = (it[4] ? '<span class="si">' + wIcon(it[4], 40) + '</span>' : '') + '<span>' + it[0] + ' · $' + it[1].toLocaleString('en-US') + '</span>'; b.disabled = W.cash < it[1]; b.onclick = () => { if (W.cash < it[1]) return; W.cash -= it[1]; it[2](); Snd.coin(); save(); hud(); openShop(); }; L.appendChild(b); } $('shopCash').textContent = '现金 $' + W.cash.toLocaleString('en-US'); $('shop').hidden = false; }
 function closeShop() { W.shopOpen = false; $('shop').hidden = true; }
 function mug(p) { p.hands = 0; p.panic = 9; const n = 30 + ((R2() * 20) | 0) * 10; W.drops.push({ x: p.x + Math.sin(p.h) * 0.6, z: p.z + Math.cos(p.h) * 0.6, k: 'cash', n, t: 45 }); addHeat(0.5, '打劫'); toast('对方把钱包丢在地上跑了'); }
@@ -1189,14 +1214,14 @@ function render() {
   // 太阳：6 点升、18 点落
   const ang = (W.time - 6) / 12 * Math.PI, sy = Math.sin(ang), sun = [Math.cos(ang) * 0.82, sy, 0.42]; const sl = Math.hypot(sun[0], sun[1], sun[2]); sun[0] /= sl; sun[1] /= sl; sun[2] /= sl;
   const day = clamp(sun[1] * 4 + 0.35, 0, 1), dusk = clamp(1 - Math.abs(sun[1]) * 3.2, 0, 1) * clamp(sun[1] * 6 + 1, 0, 1), night = Math.max(clamp(0.25 - sun[1] * 4, 0, 1), WX.cloud * WX.rain * 0.5), sc = [1, lerp(0.5, 0.96, clamp(sun[1] * 3, 0, 1)), lerp(0.24, 0.9, clamp(sun[1] * 2.6, 0, 1))].map(v => v * (1 - 0.72 * WX.cloud) + WX.flash * 0.8);      // 阴天太阳弱；暴雨时路灯、招牌提早亮
-  const shk = W.shake || 0, cam = [Cam.x + Math.sin(W.t * 61) * shk * 0.5, Cam.y + Math.sin(W.t * 73) * shk * 0.4, Cam.z + Math.cos(W.t * 67) * shk * 0.5], tgt = [Cam.tx, Cam.ty + (Cam.lookOff || 0), Cam.tz], asp = Rn.w / Rn.h, fov = 1.05 + DRV.fov - (SKY.on ? SKY.zoom : 0), proj = M4.persp(fov, asp, 0.4, 3200), view = M4.look(cam, tgt, [0, 1, 0]), VP = M4.mul(proj, view);
+  const shk = W.shake || 0, cam = [Cam.x + Math.sin(W.t * 61) * shk * 0.5, Cam.y + Math.sin(W.t * 73) * shk * 0.4, Cam.z + Math.cos(W.t * 67) * shk * 0.5], tgt = [Cam.tx, Cam.ty + (Cam.lookOff || 0), Cam.tz], asp = Rn.w / Rn.h, fov = (1.05 + DRV.fov - (SKY.on ? SKY.zoom : 0)) * (Cam.fovK || 1), proj = M4.persp(fov, asp, 0.4, 3200), view = M4.look(cam, tgt, [0, 1, 0]), VP = M4.mul(proj, view);
   // 阴影：以镜头前方为中心的一块正交区域，对齐到像素格避免抖动
   const useSh = Rn.q > 0 && sun[1] > 0.06 && WX.cloud < 0.7, R = 130, fwd = [tgt[0] - cam[0], 0, tgt[2] - cam[2]], fl = Math.hypot(fwd[0], fwd[2]) || 1, cx = tgt[0] + fwd[0] / fl * 60, cz = tgt[2] + fwd[2] / fl * 60;
   let SVP = IDENT; if (useSh) { const lv = M4.look([cx + sun[0] * 500, sun[1] * 500, cz + sun[2] * 500], [cx, 0, cz], [0, 1, 0]), tex = R * 2 / Rn.SM; lv[12] = Math.round(lv[12] / tex) * tex; lv[13] = Math.round(lv[13] / tex) * tex; SVP = M4.mul(M4.ortho(-R, R, -R, R, 10, 1100), lv); }
   const dyn = [];   // [网格, 矩阵, 颜色, 光泽, 灯]
   for (const c of W.cars) { const cd = Math.hypot(c.x - cam[0], c.z - cam[2]); if (cd > 420) continue; const lightsOn = night > 0.3 && (!c.ai || c.ai.mode !== 'parked') ? 1 : 0.05, near = cd < 90, bk = c.T.bike, roll = bk ? (c.down ? 1.42 : c === P.car ? c.roll : clamp(-(c.steer || 0) * Math.min(1, Math.hypot(c.vx, c.vz) / 8) * 0.55, -0.6, 0.6) + (c.ai && c.ai.mode === 'parked' ? 0.12 : 0)) : c.roll, CM = c.wp ? M4.mul(M4.trs(c.x, c.wp.y + c.wp.hc * c.wp.sq - (c.wp.air ? 0 : (c.T.ws || wheelSpec(c.T)).r * 0.75 * (Math.abs(c.wp.r) > 2 ? -0.6 : 1)), c.z, c.h, c.wp.p, c.wp.r, 1.02, c.wp.sq, 0.97), M4.trs(0, -c.wp.hc, 0, 0, 0, 0, 1, 1, 1)) : M4.trs(c.x, c.y + 0.02 + (c.down ? 0.12 : 0) - (c.low || 0), c.z, c.h, c.pitch, roll, 1, 1, 1);
     if (bk && !c.down && (c === P.car || (c.ai && c.ai.mode === 'drive')) && cd < 120) { if (!c.rc) c.rc = [[0.2 + R2() * 0.6, 0.2 + R2() * 0.5, 0.2 + R2() * 0.6], [0.1, 0.1, 0.14]]; riderDraw(dyn, c, CM, c === P.car ? (CR.outfit ? CR.outfit[0] : [0.12, 0.13, 0.16]) : c.rc[0], c === P.car ? (CR.outfit ? CR.outfit[1] : [0.2, 0.26, 0.4]) : c.rc[1]); }
-    if (c.T.tank) { const TM = M4.mul(CM, M4.trs(0, 1.55, -0.3, (c.turY === undefined ? c.h : c.turY) - c.h, 0, 0, 1, 1, 1)); const tm_ = c.T.aa ? Rn.turretAA : c.T.mlrs ? Rn.turretML : Rn.turret, bm_ = c.T.aa ? Rn.barrelAA : c.T.mlrs ? Rn.barrelML : Rn.barrel, bo_ = c.T.aa ? [0, 0.75, 0.9] : c.T.mlrs ? [0, 0.5, 0] : [0, 0.45, 1.2]; dyn.push([tm_, TM, c.col, 1, [0, 0, 0], 0, c.y]); dyn.push([bm_, M4.mul(TM, M4.trs(bo_[0], bo_[1], bo_[2], 0, -(c.barP || 0), 0, 1, 1, 1)), c.col, 1, [0, 0, 0], 0, c.y]); }      /* 坦克炮塔和炮管 */
+    if (c.T.tank) { const TM = M4.mul(CM, M4.trs(0, 1.55, -0.3, (c.turY === undefined ? c.h : c.turY) - c.h, 0, 0, 1, 1, 1)); const tm_ = c.T.aa ? Rn.turretAA : c.T.mlrs ? Rn.turretML : Rn.turret, bm_ = c.T.aa ? Rn.barrelAA : c.T.mlrs ? Rn.barrelML : c.T.how ? Rn.barrelHow : Rn.barrel, bo_ = c.T.aa ? [0, 0.75, 0.9] : c.T.mlrs ? [0, 0.5, 0] : [0, 0.45, 1.2]; dyn.push([tm_, TM, c.col, 1, [0, 0, 0], 0, c.y]); dyn.push([bm_, M4.mul(TM, M4.trs(bo_[0], bo_[1], bo_[2], 0, -(c.barP || 0), 0, 1, 1, 1)), c.col, 1, [0, 0, 0], 0, c.y]); }      /* 坦克炮塔和炮管 */
     if (near && !c.T.tank && !c.wp) { const S = c.T.ws || (c.T.ws = wheelSpec(c.T)), st = clamp(c.steer || 0, -1, 1) * 0.5, WM = Rn.wheels[c.type]; for (const z of S.zs) for (const sx of S.single ? [1] : [-1, 1]) dyn.push([WM[sx > 0 ? 1 : 0], M4.mul(CM, M4.trs(sx * S.x, S.r, z, z > 0 ? st : 0, c.wa || 0, 0, 1, 1, 1)), c.col, 0.3, [0, 0, 0], 0, c.y]); }      // 近处的车：车身和四个轮子分开画，轮子会转
     { const A = W.ca && W.ca.c === c ? W.ca : null, op = A ? A.door : c.doorT > 0 ? c.doorT / 0.3 : 0; if (op > 0.01 && near) { const sd = A ? A.side : -1, dz = c.T.van ? c.T.len / 2 - 1.25 : 0.3; dyn.push([Rn.cube, M4.mul(CM, M4.mul(M4.trs(sd * (c.T.w / 2 - 0.03), 0.82, dz + 0.55, -sd * op * 1.1, 0, 0, 1, 1, 1), M4.trs(0, 0, -0.52, 0, 0, 0, 0.07, 0.7, 1.04))), c.col, 1, [0, 0, 0], 0, c.y]); } }
     dyn.push([near ? Rn.carsB[c.type] : Rn.cars[c.type], CM, c.col, 1, [lightsOn, c.T.cop && c.ai && (c.ai.mode === 'chase' || c.rb) ? (Math.sin(W.t * 14) > 0 ? 1.4 : 0.1) : c.hazard ? (Math.sin(W.t * 7) > 0 ? 1.2 : 0.05) : c.brake ? 1 : lightsOn * 0.4, 0].map(v => c.wreck ? 0 : v), 0, c.y, c.dentA]); modDraw(dyn, c, CM, near, night); }
@@ -1254,8 +1279,13 @@ function render() {
       let px = sx * 0.8, py = -1, pz = -0.2; const pd = px * ux + py * uy + pz * uz; px -= pd * ux; py -= pd * uy; pz -= pd * uz; const pl = Math.hypot(px, py, pz) || 1, E = [S0[0] + ux * a + px / pl * hh, S0[1] + uy * a + py / pl * hh, S0[2] + uz * a + pz / pl * hh], W2 = [S0[0] + ux * Lc, S0[1] + uy * Lc, S0[2] + uz * Lc];
       seg(S0, E, 0.105, 0.11, armU); seg(E, W2, 0.085, 0.09, armL); if (near) blob(W2[0], W2[1], W2[2], 0.085, 0.09, 0.1, skin); return [E, W2]; };
     const stick = (A, B, len, t, d, col) => { const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], l = Math.hypot(dx, dy, dz) || 1, ux = dx / l, uy = dy / l, uz = dz / l; put(Rn.cube, M4.trs(B[0] + ux * len / 2, B[1] + uy * len / 2, B[2] + uz * len / 2, 0, Math.atan2(uz, uy), Math.asin(clamp(-ux, -1, 1)), t, len, d), col); };
+    const rpgDraw = (rot, pt, aimed) => { const C = rot(0.2, 1.6, 0.12), F = rot(0.2, 1.6, 0.86), B = rot(0.2, 1.6, -0.56), OL = [0.3, 0.33, 0.22], DK = [0.12, 0.13, 0.1];
+      ik(1, rot(0.17, 1.4, 0.2)); ik(-1, aimed ? rot(0.15, 1.46, 0.5) : rot(0.16, 1.44, 0.42));      /* 右手握扳机把，左手在前面托住 */
+      put(Rn.cube, M4.trs(C[0], C[1], C[2], -0.02, pt, 0, 0.15, 0.15, 1.3), OL); put(Rn.ball, M4.trs(F[0], F[1], F[2], -0.02, pt, 0, 0.2, 0.2, 0.46), [0.36, 0.38, 0.26]); put(Rn.cube, M4.trs(B[0], B[1], B[2], -0.02, pt, 0, 0.19, 0.19, 0.12), DK);
+      const S = rot(0.09, 1.68, 0.3), H = rot(0.2, 1.5, 0.2); put(Rn.cube, M4.trs(S[0], S[1], S[2], -0.02, pt, 0, 0.05, 0.07, 0.16), DK); put(Rn.cube, M4.trs(H[0], H[1], H[2], -0.02, pt, 0, 0.05, 0.14, 0.06), DK); };
     const aimPose = () => { const e = clamp(p.aimE || 0, -0.5, 0.7), rot = (x, y, z) => { const yy = y - 1.4; return [x, 1.4 + yy * Math.cos(e) + z * Math.sin(e), z * Math.cos(e) - yy * Math.sin(e)]; };
-      if (p.aim > 1) { const G = rot(0.1, 1.3, 0.3), F = rot(0.03, 1.32, 0.62); ik(1, G); ik(-1, F); if (held === 5) { put(Rn.cube, M4.trs(G[0] + 0.02, G[1] + 0.12, G[2] - 0.15, -0.04, -e, 0, 0.15, 0.15, 1.25), [0.28, 0.32, 0.2]); put(Rn.cube, M4.trs(G[0] + 0.02, G[1] + 0.12, G[2] + 0.5, -0.04, -e, 0, 0.11, 0.11, 0.25), [0.18, 0.2, 0.12]); } else put(Rn.rifle, M4.trs(G[0], G[1], G[2], -0.04, -e, 0, 1, 1, held === 4 ? 1.15 : 1), GUNC); }
+      if (held === 5) rpgDraw(rot, -e, true); else if (held === 7) { const G = rot(0.1, 1.3, 0.3), F = rot(0.03, 1.32, 0.6), D = rot(0.1, 1.3, 0.52); ik(1, G); ik(-1, F); put(Rn.rifle, M4.trs(G[0], G[1], G[2], -0.04, -e, 0, 1.5, 1.5, 0.95), GUNC); put(Rn.ball, M4.trs(D[0], D[1] - 0.02, D[2], -0.04, -e, 0, 0.2, 0.2, 0.16), [0.2, 0.22, 0.16]); }      /* 榴弹发射器：粗枪管 + 转轮弹鼓 */      /* 火箭筒：扛在右肩上，眼睛对着瞄准镜 */
+      else if (p.aim > 1) { const G = rot(0.1, 1.3, 0.3), F = rot(0.03, 1.32, 0.62); ik(1, G); ik(-1, F); put(Rn.rifle, M4.trs(G[0], G[1], G[2], -0.04, -e, 0, 1, 1, held === 4 ? 1.15 : 1), GUNC); }
       else { const G = rot(0.03, 1.4, 0.52); ik(1, G); ik(-1, [G[0] - 0.03, G[1] - 0.03, G[2] - 0.02]); if (held === 6) put(Rn.ball, M4.trs(G[0], G[1] + 0.04, G[2], 0, 0, 0, 0.07, 0.085, 0.07), [0.2, 0.26, 0.13]); else put(Rn.pistol, M4.trs(G[0], G[1], G[2], 0, -e, 0, 1, 1, 1), GUNC); } };
     if (pn) { arm(-1, 2.75 + wv, 3.05 + wv); arm(1, 2.75 - wv, 3.05 - wv); }
     else if (aim) aimPose();      /* 举手、举枪、出拳 / 挥刀、普通摆臂：同一时间只画一种，所以每个人只有两只手 */
@@ -1263,9 +1293,10 @@ function render() {
         if (held === 1) { const dr = c % 2 ? -1 : 1, k = clamp(t * 1.3, 0, 1), J = ik(1, L3([dr * 0.4, 1.72, 0.2], [-dr * 0.18, 1.02, 0.52], k * k * (3 - 2 * k))); stick(J[0], J[1], 0.32, 0.02, 0.05, STEEL); ik(-1, G(-1)); }
         else { const sx = c === 0 ? -1 : 1; let H; if (c < 2) H = L3(G(sx), [sx * 0.03, 1.52, 0.68], ext); else { const k = clamp(t * 1.4, 0, 1); H = k < 0.5 ? L3([sx * 0.45, 1.42, 0.12], [0, 1.48, 0.52], k * 2) : L3([0, 1.48, 0.52], [-sx * 0.2, 1.44, 0.38], k * 2 - 1); } ik(sx, H); ik(-sx, G(-sx)); } }      /* 拳：左直拳、右直拳、右勾拳三连，另一只手护着脸；刀：一刀斜劈，下一刀反方向 */
     else if (p.sit) { const e = p.eat ? Math.pow(Math.max(0, Math.sin(W.t * 1.1 + p.phase * 3)), 3) : 0; arm(-1, 0.5, 1.45); arm(1, 0.5 + e * 0.25, 1.45 + e * 1.35, near && p.eat ? (w, a) => put(Rn.cube, M4.trs(w[0] - 0.02, w[1] + 0.02, w[2] + 0.1, 0, a - 0.6, 0, 0.012, 0.012, 0.24), [0.85, 0.75, 0.55]) : null); }      /* 坐着：手放在台上，有的在夹嘢食 */
-    else { swingArm(-1, 0); const umb = p.umb && WX.rain > 0.25 && !p.inr && !held;
+    else { if (held !== 5) swingArm(-1, 0); const umb = p.umb && WX.rain > 0.25 && !p.inr && !held;
       if (umb) arm(1, 0.35, 2.05, (w) => { put(Rn.cube, M4.trs(w[0], w[1] + 0.42, w[2] + 0.02, 0, 0, 0, 0.025, 0.9, 0.025), [0.15, 0.15, 0.16]); put(Rn.ball, M4.trs(w[0] - 0.08, w[1] + 0.86, w[2] - 0.02, 0, 0, 0, 1.05, 0.3, 1.05), p.umb); });      /* 落雨时打伞 */
       else if (phn) arm(1, 0.45, 2.5, near ? (w) => put(Rn.cube, M4.trs(w[0] - 0.03, w[1] + 0.03, w[2], 0, -0.5, 0, 0.075, 0.15, 0.015), [0.03, 0.03, 0.04]) : null);
+      else if (held === 5 && !p.sit) { const e = 0.32, rot = (x, y, z) => { const yy = y - 1.6; return [x, 1.6 + yy * Math.cos(e) + z * Math.sin(e), z * Math.cos(e) - yy * Math.sin(e)]; }; rpgDraw(rot, -e, false); }      /* 没瞄准：火箭筒扛在肩上，筒口斜向上 */
       else swingArm(1, Math.PI, carry); }
     if (!near) return;
     // 脸：眼睛、眉毛、鼻子、嘴、耳朵
@@ -1284,16 +1315,17 @@ function render() {
   const beam = (x, z, col, hgt, w) => { dyn.push([Rn.cube, M4.trs(x, hgt / 2, z, W.t, 0, 0, w || 1.4, hgt, w || 1.4), [col[0] * 0.5, col[1] * 0.5, col[2] * 0.5], 0, [1, 1, 0], 7, -100]); };
   if (W.job) beam(W.job.x, W.job.z, [1, 0.7, 0.2], 60); else if (W.jobPick) beam(W.jobPick.x, W.jobPick.z, [0.2, 0.6, 1], 40);
   for (const t of W.tokens) if (!W.got[t.id] && Math.hypot(t.x - cam[0], t.z - cam[2]) < 220) dyn.push([Rn.cube, M4.trs(t.x, t.y + 1.2 + Math.sin(W.t * 2 + t.id) * 0.15, t.z, W.t * 1.5, 0.6, 0.6, 0.5, 0.5, 0.5), [0.6, 0.45, 0.1], 0, [1, 1, 0], 7, -100]);
-  if (City.shop.door) beam(City.shop.door.x, City.shop.door.z, [1, 0.3, 0.2], 3); else beam(City.shop.x, City.shop.z, [1, 0.3, 0.2], 5);      /* 光柱放在枪店门口，不在店里面 */ econDraw(beam, cam); crimeDraw(dyn, beam, cam, night); inDraw(dyn, cam); srDraw(dyn, beam); wxDraw(dyn, cam, night); planeDraw(dyn, cam, night); driveDraw(dyn, cam); routeDraw(dyn); evDraw(dyn); projDraw(dyn); junkDraw(dyn, cam);
+  if (City.shop.door) beam(City.shop.door.x, City.shop.door.z, [1, 0.3, 0.2], 3); else beam(City.shop.x, City.shop.z, [1, 0.3, 0.2], 5);      /* 光柱放在枪店门口，不在店里面 */ econDraw(beam, cam); crimeDraw(dyn, beam, cam, night); inDraw(dyn, cam); srDraw(dyn, beam); wxDraw(dyn, cam, night); planeDraw(dyn, cam, night); driveDraw(dyn, cam); routeDraw(dyn); evDraw(dyn); projDraw(dyn); junkDraw(dyn, cam); adsDraw(dyn);
   for (const o of W.drops) dyn.push([Rn.cube, M4.trs(o.x, groundY(o.x, o.z) + 0.45 + Math.sin(W.t * 3 + o.x) * 0.08, o.z, W.t * 2, 0, 0, o.k === 'cash' ? 0.34 : 0.3, 0.2, 0.2), o.k === 'cash' ? [0.04, 0.2, 0.06] : [0.2, 0.16, 0.06], 0, [1, 1, 0], 7, -100]);      // 掉在地上的钱和弹药
+  PT.n0 = 0; PT.n1 = 0;
   for (const f of W.sfx) { if (f.k === 0) { const head = Math.min(f.l, f.age * 280), tail = Math.max(0, head - 5.5), len = head - tail; if (len < 0.05) continue; const ux = (f.b[0] - f.a[0]) / f.l, uy = (f.b[1] - f.a[1]) / f.l, uz = (f.b[2] - f.a[2]) / f.l, m = (head + tail) / 2, tx = f.a[0] + ux * m, ty = f.a[1] + uy * m, tz = f.a[2] + uz * m, tw = Math.max(0.012, Math.hypot(tx - Cam.x, ty - Cam.y, tz - Cam.z) * 0.0017); dyn.push([Rn.cube, M4.trs(tx, ty, tz, Math.atan2(ux, uz), -Math.asin(uy), 0, tw, tw, len), f.col, 0, [1, 1, 0], 7, -100]); }
-    else if (f.k === 1) { dyn.push([Rn.ball, M4.trs(f.a[0], f.a[1], f.a[2], 0, 0, 0, f.s, f.s, f.s), f.col, 0, [1, 1, 0], 7, -100]); for (let q = 0; q < 2; q++) dyn.push([Rn.cube, M4.trs(f.a[0], f.a[1], f.a[2], f.r + q * 1.57, f.r * 2 + q, 0, f.s * 0.2, f.s * 0.2, f.s * 2.6), f.col, 0, [1, 1, 0], 7, -100]); }
-    else if (f.k === 3) { const u = 1 - f.t / f.T, s_ = f.s0 * (0.6 + 1.6 * Math.sqrt(Math.max(0, u))), k_ = clamp(f.t / f.T * 2.2, 0, 1.4); dyn.push([Rn.ball, M4.trs(f.a[0], f.a[1], f.a[2], f.t * 3, 0, 0, s_, s_ * 0.9, s_), [f.col[0] * k_ * 1.6, f.col[1] * k_ * 1.4, f.col[2] * k_], 0, [1, 1, 0], 7, -100]); }      /* 火球：一下子胀大再变暗 */
-    else if (f.k === 4) { const u = 1 - f.t / f.T, s_ = lerp(f.s0, f.s1, Math.sqrt(clamp(u, 0, 1))); dyn.push([Rn.ball, M4.trs(f.a[0], f.a[1], f.a[2], f.t, 0, 0, s_, s_ * 0.85, s_), f.col, 0, [0, 0, 0], 0, -100]); }      /* 烟 */
-    else dyn.push([Rn.cube, M4.trs(f.a[0], f.a[1], f.a[2], f.t * 9, f.t * 7, 0, f.s, f.s, f.s), f.add ? [f.col[0] * Math.min(1, f.t * 6), f.col[1] * Math.min(1, f.t * 6), f.col[2] * Math.min(1, f.t * 6)] : f.col, 0, f.add ? [1, 1, 0] : [0, 0, 0], f.add ? 7 : 0, -100]); }      // 曳光、枪口火光、碎屑
+    else if (f.k === 1) ptAdd(f.a[0], f.a[1], f.a[2], f.s * 1.5, f.col[0] * 1.3, f.col[1] * 1.3, f.col[2] * 1.3, 1);
+    else if (f.k === 3) { const u = 1 - f.t / f.T, s_ = f.s0 * (0.6 + 1.6 * Math.sqrt(Math.max(0, u))), k_ = clamp(f.t / f.T * 2.2, 0, 1.4); ptAdd(f.a[0], f.a[1], f.a[2], s_ * 0.62, f.col[0] * k_ * 1.6, f.col[1] * k_ * 1.4, f.col[2] * k_, 1); }      /* 火球：一下子胀大再变暗 */
+    else if (f.k === 4) { const u = 1 - f.t / f.T, s_ = lerp(f.s0, f.s1, Math.sqrt(clamp(u, 0, 1))); if (Math.hypot(f.a[0] - cam[0], f.a[1] - cam[1], f.a[2] - cam[2]) < s_ + 1.5) continue; ptAdd(f.a[0], f.a[1], f.a[2], s_ * 0.5, f.col[0], f.col[1], f.col[2], 0); }      /* 烟 */
+    else { const s_ = f.s * 0.62; if (f.add) { const m = Math.min(1, f.t * 6); ptAdd(f.a[0], f.a[1], f.a[2], s_, f.col[0] * m, f.col[1] * m, f.col[2] * m, 1); } else ptAdd(f.a[0], f.a[1], f.a[2], s_, f.col[0], f.col[1], f.col[2], 0); } }      // 枪口火光、火花、碎屑、血
   // 1) 阴影贴图
   if (useSh) { gl.bindFramebuffer(gl.FRAMEBUFFER, Rn.shFB); gl.viewport(0, 0, Rn.SM, Rn.SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(Rn.depth.p); gl.uniformMatrix4fv(Rn.depth.u.uVP, false, SVP); gl.uniformMatrix4fv(Rn.depth.u.uM, false, IDENT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4); gl.bindVertexArray(Rn.city.vao); gl.drawArrays(gl.TRIANGLES, 0, Rn.city.n); gl.bindVertexArray(Rn.rails.vao); gl.drawArrays(gl.TRIANGLES, 0, Rn.rails.n); for (const d of dyn) { if (d[5]) continue; gl.uniformMatrix4fv(Rn.depth.u.uM, false, d[1]); gl.bindVertexArray(d[0].vao); gl.drawArrays(gl.TRIANGLES, 0, d[0].n); } gl.disable(gl.POLYGON_OFFSET_FILL); }
-  const T = Rn.T; gl.bindFramebuffer(gl.FRAMEBUFFER, T.msfb || T.fb); gl.viewport(0, 0, Rn.w, Rn.h); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+  const T = Rn.T, s_ = Rn.dyn || 1, RW = Math.max(160, Math.round(Rn.w * s_)), RH = Math.max(100, Math.round(Rn.h * s_)); gl.bindFramebuffer(gl.FRAMEBUFFER, T.msfb || T.fb); gl.viewport(0, 0, RW, RH);      /* 动态解析度：只改画多大一块，不重新开显存（以前每次改解析度都要重开，会卡一下） */ gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
   const common = u => { gl.uniform3fv(u.uSun, sun); gl.uniform3fv(u.uSunCol, sc); gl.uniform3fv(u.uCam, cam); gl.uniform1f(u.uDay, day); gl.uniform1f(u.uDusk, dusk); gl.uniform1f(u.uNight, night); gl.uniform1f(u.uTime, W.t); gl.uniform1f(u.uCloud, WX.cloud); gl.uniform1f(u.uWet, WX.wet); gl.uniform1f(u.uFlash, WX.flash); };
   // 2) 天空
   gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.useProgram(Rn.sky.p); common(Rn.sky.u); gl.uniform3f(Rn.sky.u.uR, view[0], view[4], view[8]); gl.uniform3f(Rn.sky.u.uU, view[1], view[5], view[9]); gl.uniform3f(Rn.sky.u.uF, -view[2], -view[6], -view[10]); gl.uniform2f(Rn.sky.u.uTan, Math.tan(fov / 2) * asp, Math.tan(fov / 2)); gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
@@ -1304,18 +1336,28 @@ function render() {
   { const H = hlList(cam, night); gl.uniform4fv(U['uHLs[0]'], H[0]); gl.uniform3fv(U['uHLds[0]'], H[1]); }
   gl.uniform3fv(U['uDent[0]'], NODENT); gl.uniformMatrix4fv(U.uM, false, IDENT); gl.uniform3f(U.uTint, 1, 1, 1); gl.uniform1f(U.uGloss, 0); gl.uniform3f(U.uLights, night > 0.25 ? 1 : 0, 0, 0); gl.bindVertexArray(Rn.city.vao); gl.drawArrays(gl.TRIANGLES, 0, Rn.city.n); gl.bindVertexArray(Rn.rails.vao); gl.drawArrays(gl.TRIANGLES, 0, Rn.rails.n);
   for (const d of dyn) { gl.uniform3fv(U['uDent[0]'], d[7] || NODENT); gl.uniformMatrix4fv(U.uM, false, d[1]); gl.uniform3fv(U.uTint, d[2]); gl.uniform1f(U.uGloss, d[3]); gl.uniform3fv(U.uLights, d[4]); gl.uniform1f(U.uCarY, d[6] === undefined ? -100 : d[6]); gl.bindVertexArray(d[0].vao); if (d[5]) { gl.disableVertexAttribArray(3); gl.vertexAttrib1f(3, 7); gl.disableVertexAttribArray(2); gl.vertexAttrib3fv(2, d[2]); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, d[0].n); gl.depthMask(true); gl.disable(gl.BLEND); gl.enableVertexAttribArray(3); gl.enableVertexAttribArray(2); } else gl.drawArrays(gl.TRIANGLES, 0, d[0].n); }
+  ptDraw(gl, VP, view, common);
   gl.bindVertexArray(null);
   // 5) 后期：亮的地方溢出一圈光（泛光），再统一调色
-  if (T.msfb) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.msfb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.fb); gl.blitFramebuffer(0, 0, Rn.w, Rn.h, 0, 0, Rn.w, Rn.h, T.ao && Rn.q > 0 && !Rn.noAO ? gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT : gl.COLOR_BUFFER_BIT, gl.NEAREST); if (!Rn.aoChk) { Rn.aoChk = 1; if (gl.getError()) Rn.noAO = 1; }; }
+  if (T.msfb) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.msfb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.fb); gl.blitFramebuffer(0, 0, RW, RH, 0, 0, RW, RH, T.ao && Rn.q > 0 && !Rn.noAO ? gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT : gl.COLOR_BUFFER_BIT, gl.NEAREST); if (!Rn.aoChk) { Rn.aoChk = 1; if (gl.getError()) Rn.noAO = 1; }; }
   gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, T.bw, T.bh); gl.activeTexture(gl.TEXTURE0);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, T.ba); gl.useProgram(Rn.bright.p); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.uniform1i(Rn.bright.u.uTex, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, T.ba); gl.useProgram(Rn.bright.p); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.uniform1i(Rn.bright.u.uTex, 0); gl.uniform2f(Rn.bright.u.uS, RW / Rn.w, RH / Rn.h); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.useProgram(Rn.blur.p); gl.uniform1i(Rn.blur.u.uTex, 0); for (let k = 0; k < 2; k++) { gl.bindFramebuffer(gl.FRAMEBUFFER, T.bb); gl.bindTexture(gl.TEXTURE_2D, T.ta); gl.uniform2f(Rn.blur.u.uDir, (1 + k) / T.bw, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, T.ba); gl.bindTexture(gl.TEXTURE_2D, T.tb); gl.uniform2f(Rn.blur.u.uDir, 0, (1 + k) / T.bh); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, Rn.w, Rn.h); gl.useProgram(Rn.post.p); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.uniform1i(Rn.post.u.uTex, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T.ta); gl.uniform1i(Rn.post.u.uBloom, 1); gl.uniform1f(Rn.post.u.uDay, day + clamp(sun[1] - 0.25, 0, 0.6) * 0.6); gl.uniform1f(Rn.post.u.uBloomK, Rn.hdr ? 0.75 : 0.35); { const u = Rn.post.u, on = T.ao && !Rn.noAO && (Rn.q > 0 || window.__ao); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, T.dtex); gl.uniform1i(u.uDepth, 2); gl.uniform1f(u.uAO, on ? 1 : 0); gl.uniform2f(u.uNF, 0.4, 3200); gl.uniform2f(u.uTanA, Math.tan(fov / 2) * asp, Math.tan(fov / 2)); gl.uniform2f(u.uPx, 1 / Rn.w, 1 / Rn.h); } gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0); gl.enable(gl.DEPTH_TEST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, Rn.w, Rn.h); gl.useProgram(Rn.post.p); gl.bindTexture(gl.TEXTURE_2D, T.tex); gl.uniform1i(Rn.post.u.uTex, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T.ta); gl.uniform1i(Rn.post.u.uBloom, 1); gl.uniform1f(Rn.post.u.uDay, day + clamp(sun[1] - 0.25, 0, 0.6) * 0.6); gl.uniform1f(Rn.post.u.uBloomK, Rn.hdr ? 0.75 : 0.35); { const u = Rn.post.u, on = T.ao && !Rn.noAO && (Rn.q > 0 || window.__ao); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, T.dtex); gl.uniform1i(u.uDepth, 2); gl.uniform1f(u.uAO, on ? 1 : 0); gl.uniform2f(u.uNF, 0.4, 3200); gl.uniform2f(u.uTanA, Math.tan(fov / 2) * asp, Math.tan(fov / 2)); gl.uniform2f(u.uPx, 1 / RW, 1 / RH); gl.uniform2f(u.uS, RW / Rn.w, RH / Rn.h); } gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0); gl.enable(gl.DEPTH_TEST);
 }
+const PT = { o: new Float32Array(512 * 8), a: new Float32Array(512 * 8), n0: 0, n1: 0 };      /* 0 = 实心，1 = 发光 */
+function ptAdd(x, y, z, s, r, g, b, add) { const A = add ? PT.a : PT.o, k = add ? PT.n1 : PT.n0; if (k >= 512) return; const i = k * 8; A[i] = x; A[i + 1] = y; A[i + 2] = z; A[i + 3] = s; A[i + 4] = r; A[i + 5] = g; A[i + 6] = b; A[i + 7] = add ? 1 : 0; if (add) PT.n1++; else PT.n0++; }
+function ptDraw(gl, VP, view, common) { if (!PT.n0 && !PT.n1) return; const P = Rn.ptB, u = Rn.pt.u; gl.useProgram(Rn.pt.p); common(u); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3f(u.uR, view[0], view[4], view[8]); gl.uniform3f(u.uU, view[1], view[5], view[9]); gl.bindVertexArray(P.vao); gl.bindBuffer(gl.ARRAY_BUFFER, P.buf);
+  const ptr = o => { for (const i of [1, 2]) gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, o + (i - 1) * 16); };
+  if (PT.n0) { gl.bufferSubData(gl.ARRAY_BUFFER, 0, PT.o, 0, PT.n0 * 8); ptr(0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, PT.n0); }
+  if (PT.n1) { gl.bufferSubData(gl.ARRAY_BUFFER, 512 * 32, PT.a, 0, PT.n1 * 8); ptr(512 * 32); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, PT.n1); gl.depthMask(true); gl.disable(gl.BLEND); }
+  gl.useProgram(Rn.main.p); }
+function dynRes(dt) { Rn.ft = (Rn.ft || 0.016) * 0.9 + Math.min(dt, 0.1) * 0.1; Rn.dynHold = Math.max(0, (Rn.dynHold || 0) - dt); Rn.dynCd = Math.max(0, (Rn.dynCd || 0) - dt); const d = Rn.dyn || 1;      /* 画面一卡就暂时降解析度，顺了再慢慢升回来 */
+  if (Rn.dynCd > 0) return; if (Rn.ft > 0.028 && d > 0.62 && (W.sfx.length > 40 || Rn.dynHold > 0)) { Rn.dyn = Math.max(0.6, d - 0.1); Rn.dynCd = 0.5; Rn.dynHold = Math.max(Rn.dynHold, 1.5); } else if (d < 1 && Rn.dynHold <= 0 && Rn.ft < 0.021 && W.sfx.length < 60) { Rn.dyn = Math.min(1, d + 0.1); Rn.dynCd = 0.6; } }
 let last = 0, acc = 0, hudN = 0, slow = 0;
 function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
-  if (BM.open) mapDraw(); if (W.started && !W.paused && !W.mapOpen && !W.casOpen) { update(WW.open ? dt * 0.15 : dt); if ((hudN++ & 3) === 0) { hud(); drawMini(); } if (dt > 0.03) { if (++slow > 90 && (Rn.auto || 1) > 0.55) { Rn.auto = (Rn.auto || 1) * 0.8; slow = 0; } } else slow = Math.max(0, slow - 2); }
+  if (BM.open) mapDraw(); if (W.started && !W.paused && !W.mapOpen && !W.casOpen) { update(WW.open ? dt * 0.15 : dt); if ((hudN++ & 3) === 0) { hud(); drawMini(); } dynRes(dt); adsUI(); if (dt > 0.03) { if (++slow > 90 && (Rn.auto || 1) > 0.55) { Rn.auto = (Rn.auto || 1) * 0.8; slow = 0; } } else slow = Math.max(0, slow - 2); }
   else { W.t += dt; Cam.yaw += dt * 0.05; const cp = Math.cos(0.32); Cam.tx = P.x; Cam.ty = 30; Cam.tz = P.z; if (!W.started) { Cam.tx = -120; Cam.tz = 260; Cam.x = Cam.tx + Math.sin(Cam.yaw) * cp * 330; Cam.y = 120; Cam.z = Cam.tz + Math.cos(Cam.yaw) * cp * 330; } }
   render();
 }
@@ -1870,8 +1912,8 @@ function explodeCar(c) {
   const H = (c.T.body || 0.6) + (c.T.ch || 0.5) + 0.45, big = c.T.bus || c.T.coach || c.T.truck || c.T.tank;
   c.wp = { y: c.y, vy: big ? 2 + bl * 3 : 3.5 + bl * 7.5, p: c.pitch || 0, r: c.roll || 0, vp: (R2() - 0.5) * (big ? 1 : 3.5) * bl, vr: (R2() - 0.5) * (big ? 1.2 : 6) * bl, hc: H / 2, air: true, sq: 0.78 + R2() * 0.08 };
   c.dentA = new Float32Array([c.T.len * 0.42, (R2() - 0.5) * 0.4, 0.62, -c.T.len * 0.4, (R2() - 0.5) * 0.4, 0.55, (R2() < 0.5 ? -1 : 1) * c.T.w * 0.48, (R2() - 0.5) * c.T.len * 0.4, 0.6]);
-  for (let i = 0; i < (big ? 9 : 6); i++) junkAdd(c, i);
-  for (let k = 0; k < 5; k++) fxFlash(c.x + R2() * 3 - 1.5, y + R2(), c.z + R2() * 3 - 1.5, 2.6, [1, 0.5, 0.15]); fxPuff(c.x, y, c.z, 26, [1, 0.6, 0.2], 9, true, 0.7); fxPuff(c.x, y, c.z, 18, [0.18, 0.17, 0.16], 4, false, 2.2, -2);
+  for (let i = 0; i < (big ? 6 : 4); i++) junkAdd(c, i);
+  for (let k = 0; k < 3; k++) fxFlash(c.x + R2() * 3 - 1.5, y + R2(), c.z + R2() * 3 - 1.5, 2.6, [1, 0.5, 0.15]); fxPuff(c.x, y, c.z, 10, [1, 0.6, 0.2], 9, true, 0.7); fxPuff(c.x, y, c.z, 6, [0.18, 0.17, 0.16], 4, false, 2.2, -2);
   if (pDist(c) < 120) Snd.crash(1);
   if (P.car === c) { P.car = null; const sx = Math.cos(c.h), sz = -Math.sin(c.h); P.x = c.x - sx * (c.T.w / 2 + 1.3); P.z = c.z - sz * (c.T.w / 2 + 1.3); pushOut(P, 0.4); P.y = groundY(P.x, P.z); Cam.dist = 7; W.safeT = 0; W.armor = 0; hurt(999); P.burnt = 1; toast('车在你身边爆炸，来不及下车……'); }      /* 人还在车里：活不了 */
   if (hadDriver) { const sx = Math.cos(c.h), sz = -Math.sin(c.h), q = mkCiv(c.x - sx * (c.T.w / 2 + 0.8), c.z - sz * (c.T.w / 2 + 0.8)); if (q) { npcHit(q, 999, { x: c.x, z: c.z }); q.dead = 60; q.burnt = 1; q.kv = [-sx * 3, -sz * 3]; } }      /* 车里的司机烧死了，被炸出车外 */
@@ -3168,7 +3210,13 @@ const PL = { list: [], ai: null, aiT: 25, view: 0, snd: null };
 function planeInit() {
   Rn.planes = LIVERY.map(L => Rn.mesh(planeMesh(L))); Rn.engine = Rn.mesh(engineMesh()); Rn.gear = Rn.mesh(gearMesh());
   AP.stands.forEach((x, i) => { if (i === 2) return; const p = newPlane(i % LIVERY.length, x, AP.az1 - 24, 0); p.box = addCol({ x0: x - 2.2, z0: p.z - 21, x1: x + 2.2, z1: p.z + 22, h: 6 }); PL.list.push(p); });
+  for (let i = 0; i < AP_RW.length; i++) planeRwSpawn(i);
 }
+const AP_RW = [[800, 130], [712, 130], [626, 130]];      /* 跑道起点排好队的客机：上机推油门就可以起飞 */
+function planeRwSpawn(i) { const [x, z] = AP_RW[i], p = newPlane((i + 1 + ((R2() * 3) | 0)) % LIVERY.length, x, z, Math.PI / 2); p.rw = i; PL.list.push(p); return p; }
+function planeRefill(dt) { PL.rfT = (PL.rfT || 0) - dt; if (PL.rfT > 0) return; PL.rfT = 4; if (PL.list.length > 14) return;
+  AP_RW.forEach(([x, z], i) => { const busy = PL.list.some(q => q.onG && Math.hypot(q.x - x, q.z - z) < 30) || (P.plane && Math.hypot(P.plane.x - x, P.plane.z - z) < 70) || Math.hypot(P.x - x, P.z - z) < 25; if (!busy) planeRwSpawn(i); }); }
+function airportArrive() { let p = PL.list.find(q => q.rw === 0 && q.onG && Math.hypot(q.x - AP_RW[0][0], q.z - AP_RW[0][1]) < 5) || planeRwSpawn(0); P.x = p.x; P.z = p.z - 12; P.y = groundY(P.x, P.z); planeBoard(); Cam.yaw = Math.PI / 2 + Math.PI; Cam.pitch = 0.12; Cam.userT = 2; toast('已经坐上跑道起点的客机：油门推满，速度过 140 节就拉起机头'); }
 function newPlane(liv, x, z, h) { return { liv, x, y: CURB + 0, z, h, p: 0, r: 0, v: 0, thr: 0, gear: 1, onG: true, crash: false, smoke: 0 }; }
 const GEAR_H = 0;      // 机身模型的 y=0 就是地面（轮子着地的位置）
 // 飞行：简化但讲道理的模型——推力、阻力、爬升时重力拉慢；够快才离地；太慢会失速下坠；转弯靠侧倾；着陆太猛、没放起落架、落海就坠毁
@@ -3182,7 +3230,10 @@ function planeStep(dt) {
     if (pitchIn > 0.2 && v > Vr - 6) p.p = Math.min(0.22, p.p + 0.12 * dt); else p.p = Math.max(0, p.p - 0.2 * dt);
     if (v > Vr && p.p > 0.07) { p.onG = false; toast('起飞！按 G 收起落架'); }
     const nx_ = p.x + fx * v * dt, nz_ = p.z + fz * v * dt, hx = nx_ + fx * 20, hz = nz_ + fz * 20, B = blockAt(hx, hz); let blk = false; if (B) for (const b of B.boxes) if (!b.down && b.h > 2 && b !== p.box && hx > b.x0 - 1 && hx < b.x1 + 1 && hz > b.z0 - 1 && hz < b.z1 + 1) blk = true;      /* 在地上：机头撞到楼 / 别的飞机就停住 */
-    if (blk) { if (v > 12) Snd.crash(0.4); p.v = 0; } else { p.x = nx_; p.z = nz_; } const gy = isLand(p.x, p.z) ? groundY(p.x, p.z) : -0.5; p.y = gy; if (!isLand(p.x, p.z)) return planeCrash('冲出跑道掉进海里！'); }
+    if (blk) { if (v > 12) Snd.crash(0.4); p.v = 0; } else { p.x = nx_; p.z = nz_; }
+    const wantBack = p.v < 0.5 && p.thr < 0.05 && (k.KeyS || (In.thrV || 0) < -0.3 || (brake && (p.bh = (p.bh || 0) + dt) > 0.5)); if (!brake) p.bh = 0;      /* 停定后按住刹车 / S：慢慢倒后（推出机位） */
+    p.bv = wantBack ? Math.min(4, (p.bv || 0) + 2 * dt) : Math.max(0, (p.bv || 0) - 4 * dt);
+    if (p.bv > 0) { p.h += rollIn * 0.35 * dt * p.bv / 4; const bx = p.x - fx * p.bv * dt, bz = p.z - fz * p.bv * dt, tx = bx - fx * 22, tz = bz - fz * 22, B2 = blockAt(tx, tz); let bb = false; if (B2) for (const b of B2.boxes) if (!b.down && b.h > 2 && b !== p.box && tx > b.x0 - 1 && tx < b.x1 + 1 && tz > b.z0 - 1 && tz < b.z1 + 1) bb = true; if (bb || !isLand(tx, tz)) p.bv = 0; else { p.x = bx; p.z = bz; } } const gy = isLand(p.x, p.z) ? groundY(p.x, p.z) : -0.5; p.y = gy; if (!isLand(p.x, p.z)) return planeCrash('冲出跑道掉进海里！'); }
   else { const lf = clamp((v - Vs) / 18, 0, 1);
     p.r += rollIn * 1.1 * dt; if (!rollIn) p.r *= Math.exp(-dt * 0.9); p.r = clamp(p.r, -1.0, 1.0);
     p.p += pitchIn * 0.5 * dt * clamp(v / 80, 0.3, 1) - (1 - lf) * 0.35 * dt; p.p = clamp(p.p, -0.7, 0.6);
@@ -3202,7 +3253,7 @@ function planeCrash(msg) { const p = P.plane; P.plane = null; PL.list = PL.list.
   for (let k = 0; k < 10; k++) fxFlash(p.x + (R2() - 0.5) * 20, y + R2() * 6, p.z + (R2() - 0.5) * 20, 6, [1, 0.5, 0.15]); fxPuff(p.x, y, p.z, 60, [1, 0.6, 0.2], 18, true, 1.2); fxPuff(p.x, y, p.z, 40, [0.18, 0.17, 0.16], 8, false, 3, -2);
   Snd.crash(1); W.shake = 1; toast(msg); P.x = p.x; P.z = p.z; if (!isLand(p.x, p.z)) { P.x = clamp(p.x, -HALF, HALF); P.z = clamp(p.z, -HALF, HALF); } P.y = groundY(P.x, P.z); pushOut(P, 0.4); planeHud(); planeSound(null); W.safeT = 0; hurt(200); }
 function planeBoard() { if (P.car || P.plane) return false; let best = null, bd = 16; for (const p of PL.list) { const d = Math.hypot(p.x - P.x, p.z - P.z); if (p.onG && d < bd) { bd = d; best = p; } } if (!best) return false;
-  P.plane = best; best.thr = 0; Cam.dist = 7; toast('上机了！W 加油门、↑↓ 拉起 / 压低机头、A D 转弯、G 起落架、F 下机（停定才可以）'); planeHud(); return true; }
+  P.plane = best; best.thr = 0; Cam.dist = 7; toast(In.touch ? '上机了！推油门起飞；停定时按住“刹车”可以倒后' : '上机了！W 加油门、↑↓ 拉起 / 压低机头、A D 转弯、G 起落架；停定时按住 S 或空格倒后；F 下机'); planeHud(); return true; }
 function planeExit() { const p = P.plane; if (!p) return false; if (!p.onG || p.v > 3) { toast('要停定在地上才可以下机'); return true; } P.plane = null; p.thr = 0; p.v = 0; P.x = p.x + Math.cos(p.h) * 4; P.z = p.z - Math.sin(p.h) * 4 + 0; P.y = groundY(P.x, P.z); pushOut(P, 0.4); planeHud(); planeSound(null); return true; }
 function planeGear() { const p = P.plane; if (!p) return; if (p.onG) return toast('在地上不可以收起落架'); p.gear = p.gear ? 0 : 1; toast(p.gear ? '放下起落架' : '收起起落架'); Snd.tone(220, 0.4, 0.15); }
 function planeView() { PL.view = (PL.view + 1) % 2; }
@@ -3222,8 +3273,9 @@ function planeDraw(dyn, cam, night) {
 }
 // 背景里的航班：隔一阵就有一架飞机降落或者起飞
 function planeAIStep(dt) {
+  planeRefill(dt);
   if (!PL.ai) { PL.aiT -= dt; if (PL.aiT > 0) return; PL.aiT = 45 + R2() * 40; const land = R2() < 0.5, A = AP;
-    PL.ai = land ? Object.assign(newPlane((R2() * 3) | 0, A.rx1 + 3200, 175, -Math.PI / 2), { mode: 'land', onG: false, v: 75, gear: 1, p: -0.05 }) : Object.assign(newPlane((R2() * 3) | 0, A.rx0 + 40, A.rwz, Math.PI / 2), { mode: 'takeoff', v: 0 }); PL.ai.z = A.rwz; return; }
+    PL.ai = land ? Object.assign(newPlane((R2() * 3) | 0, A.rx1 + 3200, 175, -Math.PI / 2), { mode: 'land', onG: false, v: 75, gear: 1, p: -0.05 }) : Object.assign(newPlane((R2() * 3) | 0, A.rx0 + 300, A.rwz, Math.PI / 2), { mode: 'takeoff', v: 0 }); PL.ai.z = A.rwz; return; }
   const a = PL.ai, A = AP;
   if (a.mode === 'takeoff') { a.v = Math.min(95, a.v + 2.6 * dt); if (a.v > 72) { a.p = Math.min(0.2, a.p + 0.08 * dt); a.y += a.v * Math.sin(a.p) * dt; if (a.y > 40) a.gear = 0; } a.x += a.v * Math.cos(a.p) * dt; if (a.x > A.rx1 + 5000 || a.y > 900) PL.ai = null; }
   else { const td = A.rx1 - 260; if (a.x > td) { a.y = Math.max(CURB, (a.x - td) * Math.tan(0.052)); a.p = a.y > CURB + 0.5 ? -0.03 : Math.max(-0.0, a.p); } else { a.y = CURB; a.p = 0; a.v = Math.max(12, a.v - 2.6 * dt); if (a.v <= 12.5) PL.ai = null; } a.x -= a.v * dt; }
@@ -3235,7 +3287,7 @@ function planeSound(p) { if (!Snd.ctx) return; const A = Snd.ctx; if (!PL.snd &&
 function planeHud() { let h = $('fhud'); const p = P.plane; if (!p) { if (h) h.hidden = true; $('game').dataset.fly = 0; return; } $('game').dataset.fly = 1;
   if (!h) { h = document.createElement('div'); h.id = 'fhud'; h.style.cssText = 'position:absolute;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;gap:14px;padding:8px 14px;border-radius:12px;background:rgba(0,0,0,.45);color:#e8f4ff;font:600 13px/1.25 ui-monospace,monospace;pointer-events:none;z-index:6;text-align:center'; $('game').appendChild(h); }
   h.hidden = false; const kn = Math.round(p.v * 1.944), alt = Math.max(0, Math.round(p.y - (isLand(p.x, p.z) ? CURB : 0))), vs = p.onG ? 0 : Math.round((p.vs || 0) * 196.85 / 100) * 100, hd = ((Math.round((p.h * 180 / Math.PI) % 360) + 360) % 360);
-  const warn = !p.onG && p.v < 64 ? '<span style="color:#ff5a4d">失速！加油门 / 压低机头</span>' : !p.onG && alt < 120 && !p.gear && p.vs < -1 ? '<span style="color:#ffb648">放下起落架（G）</span>' : p.onG && p.v < 72 && p.thr > 0.5 ? '速度够 140 节就拉起' : '';
+  const warn = !p.onG && p.v < 64 ? '<span style="color:#ff5a4d">失速！加油门 / 压低机头</span>' : !p.onG && alt < 120 && !p.gear && p.vs < -1 ? '<span style="color:#ffb648">放下起落架（G）</span>' : p.onG && p.v < 72 && p.thr > 0.5 ? '速度够 140 节就拉起' : p.onG && p.bv > 0 ? '倒后中…' : '';
   h.innerHTML = `<div>速度<br><b style="font-size:18px">${kn}</b> 节</div><div>高度<br><b style="font-size:18px">${alt}</b> 米</div><div>油门<br><b style="font-size:18px">${Math.round(p.thr * 100)}</b>%</div><div>爬升<br><b>${vs}</b> 尺/分</div><div>航向<br><b>${hd}°</b></div><div>起落架<br><b style="color:${p.gear ? '#5ee08a' : '#ffb648'}">${p.gear ? '放下' : '收起'}</b></div>${warn ? '<div style="align-self:center;max-width:180px">' + warn + '</div>' : ''}`; }
 
 function planeNear() { if (P.car || P.plane) return false; for (const p of PL.list) if (p.onG && Math.hypot(p.x - P.x, p.z - P.z) < 16) return true; return false; }
@@ -3371,12 +3423,15 @@ function bloodHit(p, k) { k = k || 1; const y = p.y + 1.15; for (let i = 0; i < 
 function bloodDeath(p, k) { bloodHit(p, 1.6 * (k || 1)); const s = p; setTimeout(() => { if (s && W.peds.includes(s)) { decal(s.x, s.z, 0.55 + R2() * 0.35, [0.28, 0.008, 0.008], 0.004); decal(s.x + (R2() - 0.5) * 0.6, s.z + (R2() - 0.5) * 0.6, 0.4, [0.22, 0.005, 0.005], 0.005); } }, 900); }
 // 爆炸
 function explode(x, y, z, R, dmg, byP, big, self) {
+  if ((W.boomN = (W.boomN || 0) + 1) > 3) { (W.boomQ = W.boomQ || []).push([x, y, z, R, dmg, byP, big, self]); return; }      /* 同一帧最多 3 个爆炸，其余排队下一帧再炸：连环爆炸不会一下子压垮浏览器 */
   const d0 = Math.hypot(x - Cam.x, y - Cam.y, z - Cam.z), gy = groundY(x, z); y = Math.max(y, gy + 0.3);
-  for (let i = 0; i < (big ? 7 : 5); i++) W.sfx.push({ k: 3, a: [x + (R2() - 0.5) * R * 0.35, y + R2() * R * 0.25, z + (R2() - 0.5) * R * 0.35], s0: R * (0.18 + R2() * 0.14), t: 0.45 + R2() * 0.35, T: 0.8, col: [1, 0.55 + R2() * 0.25, 0.15] });      /* 火球 */
-  fxFlash(x, y + 0.5, z, R * 0.8, [1, 0.75, 0.35]); fxPuff(x, y, z, big ? 40 : 28, [1, 0.6, 0.2], R * 2.4, true, 0.6, 9);      /* 火星 */
-  for (let i = 0; i < (big ? 22 : 14); i++) W.sfx.push({ k: 2, a: [x, y, z], v: [(R2() - 0.5) * R * 3, 3 + R2() * R * 2.2, (R2() - 0.5) * R * 3], t: 1.4 + R2(), s: 0.08 + R2() * 0.14, col: [0.1, 0.09, 0.08], add: false, g: 14 });      /* 碎片 */
-  for (let i = 0; i < (big ? 10 : 7); i++) W.sfx.push({ k: 4, a: [x + (R2() - 0.5) * R * 0.5, y + R2() * 1.5, z + (R2() - 0.5) * R * 0.5], v: [(R2() - 0.5) * 1.5, 1.6 + R2() * 2.2, (R2() - 0.5) * 1.5], s0: R * 0.2, s1: R * (0.55 + R2() * 0.35), t: 3 + R2() * 2.5, T: 5, col: [0.16 + R2() * 0.1, 0.15 + R2() * 0.09, 0.14 + R2() * 0.08] });      /* 浓烟往上冒 */
-  for (let i = 0; i < 26; i++) { const a = i / 26 * 6.2832; W.sfx.push({ k: 4, a: [x, gy + 0.4, z], v: [Math.cos(a) * R * 2.2, 0.3, Math.sin(a) * R * 2.2], s0: 0.3, s1: R * 0.28, t: 0.9 + R2() * 0.3, T: 1.2, col: [0.55, 0.52, 0.47], drag: 3 }); }      /* 冲击波扬起的尘土圈 */
+  if (In.touch && d0 < 160) { Rn.dyn = Math.min(Rn.dyn || 1, 0.8); Rn.dynHold = 2.5; }      /* 平板 / 手机：爆炸一开始就先把解析度降一点，过后再升回来 */
+  const lite = W.t - (W.boomT || -9) < 0.6 || W.sfx.length > 180 || d0 > 220; W.boomT = W.t; const room = () => W.sfx.length < SFX_MAX, SP = o => { if (room()) W.sfx.push(o); };      /* 连环爆炸 / 粒子太多 / 很远：特效精简，伤害照算 */
+  for (let i = 0; i < (lite ? 2 : big ? 4 : 3); i++) SP({ k: 3, a: [x + (R2() - 0.5) * R * 0.35, y + R2() * R * 0.25, z + (R2() - 0.5) * R * 0.35], s0: R * (0.18 + R2() * 0.14), t: 0.45 + R2() * 0.35, T: 0.8, col: [1, 0.55 + R2() * 0.25, 0.15] });      /* 火球 */
+  fxFlash(x, y + 0.5, z, R * 0.8, [1, 0.75, 0.35]); fxPuff(x, y, z, lite ? 6 : big ? 20 : 14, [1, 0.6, 0.2], R * 2.4, true, 0.6, 9);      /* 火星 */
+  for (let i = 0; i < (lite ? 3 : big ? 10 : 7); i++) SP({ k: 2, a: [x, y, z], v: [(R2() - 0.5) * R * 3, 3 + R2() * R * 2.2, (R2() - 0.5) * R * 3], t: 1.4 + R2(), s: 0.08 + R2() * 0.14, col: [0.1, 0.09, 0.08], add: false, g: 14 });      /* 碎片 */
+  for (let i = 0; i < (lite ? 2 : big ? 5 : 4); i++) SP({ k: 4, a: [x + (R2() - 0.5) * R * 0.5, y + R2() * 1.5, z + (R2() - 0.5) * R * 0.5], v: [(R2() - 0.5) * 1.5, 1.6 + R2() * 2.2, (R2() - 0.5) * 1.5], s0: R * 0.2, s1: R * (0.55 + R2() * 0.35), t: 3 + R2() * 2.5, T: 5, col: [0.16 + R2() * 0.1, 0.15 + R2() * 0.09, 0.14 + R2() * 0.08] });      /* 浓烟往上冒 */
+  for (let i = 0, nR = lite ? 0 : 12; i < nR; i++) { const a = i / nR * 6.2832; SP({ k: 4, a: [x, gy + 0.4, z], v: [Math.cos(a) * R * 2.2, 0.3, Math.sin(a) * R * 2.2], s0: 0.3, s1: R * 0.28, t: 0.9 + R2() * 0.3, T: 1.2, col: [0.55, 0.52, 0.47], drag: 3 }); }      /* 冲击波扬起的尘土圈 */
   if (y - gy < 2) { decal(x, z, R * 0.42, [0.04, 0.035, 0.03]); decal(x, z, R * 0.24, [0.015, 0.012, 0.01], 0.002); }      /* 焦痕 */
   WX.flash = Math.max(WX.flash || 0, clamp(1 - d0 / 120, 0, 0.7) * (big ? 1 : 0.75)); W.shake = Math.max(W.shake || 0, clamp(1.15 - d0 / 55, 0, 1) * (big ? 1 : 0.8)); boomSound(d0);
   // 伤害和冲击
@@ -3402,36 +3457,42 @@ function projStep(dt) {
     // 防空导弹：追着锁定的直升机 / 客机飞
     if (q.k === 'msl') { const t = q.tgt, live = t && (t.k === 'heli' ? CR.heli === t.o && !t.o.down : PL.ai === t.o); if (live) { t.x = t.o.x; t.y = t.o.y + (t.k === 'heli' ? 1.3 : 0); t.z = t.o.z; }
       const sp0 = Math.min(140, Math.hypot(q.v[0], q.v[1], q.v[2]) + 120 * dt); let D = live ? [t.x - q.x, t.y - q.y, t.z - q.z] : q.v.slice(); const L = Math.hypot(D[0], D[1], D[2]) || 1; D = D.map(v => v / L); const cv = q.v.map(v => v / (Math.hypot(q.v[0], q.v[1], q.v[2]) || 1)), k = Math.min(1, dt * 4); q.v = [0, 1, 2].map(i => (cv[i] + (D[i] - cv[i]) * k)); const nl = Math.hypot(q.v[0], q.v[1], q.v[2]) || 1; q.v = q.v.map(v => v / nl * sp0);
-      q.x += q.v[0] * dt; q.y += q.v[1] * dt; q.z += q.v[2] * dt; W.sfx.push({ k: 4, a: [q.x, q.y, q.z], v: [0, 0.2, 0], s0: 0.15, s1: 0.9, t: 1.4, T: 1.4, col: [0.85, 0.85, 0.84] }); fxFlash(q.x, q.y, q.z, 0.35, [1, 0.6, 0.2]);
+      q.x += q.v[0] * dt; q.y += q.v[1] * dt; q.z += q.v[2] * dt; if (W.sfx.length < SFX_MAX) W.sfx.push({ k: 4, a: [q.x, q.y, q.z], v: [0, 0.2, 0], s0: 0.15, s1: 0.9, t: 1.4, T: 1.4, col: [0.85, 0.85, 0.84] }); fxFlash(q.x, q.y, q.z, 0.35, [1, 0.6, 0.2]);
       if (live && L < 7) { airHit(t, 420); explode(q.x, q.y, q.z, 6, 80, true); W.proj.splice(i, 1); continue; } if (q.t > 9 || q.y < groundY(q.x, q.z)) { explode(q.x, Math.max(q.y, groundY(q.x, q.z)), q.z, 6, 120, true); W.proj.splice(i, 1); } continue; }
     // 防空炮弹：近炸引信，靠近空中目标就在空中爆
     if (q.k === 'flak') { let hitA = null; for (const t of airTargets()) if (Math.hypot(t.x - q.x, t.y - q.y, t.z - q.z) < 6) hitA = t; if (hitA) { airHit(hitA, 70); W.sfx.push({ k: 3, a: [q.x, q.y, q.z], s0: 1.4, t: 0.35, T: 0.4, col: [1, 0.6, 0.2] }); W.sfx.push({ k: 4, a: [q.x, q.y, q.z], v: [0, 0.3, 0], s0: 0.5, s1: 2.2, t: 2.2, T: 2.2, col: [0.18, 0.17, 0.16] }); Snd.burst(800, 0.3, 0.25); W.proj.splice(i, 1); continue; }
       if (q.t > 2.6) { W.sfx.push({ k: 4, a: [q.x, q.y, q.z], v: [0, 0.2, 0], s0: 0.4, s1: 2, t: 2.5, T: 2.5, col: [0.16, 0.15, 0.14] }); W.proj.splice(i, 1); continue; } }
+    if (q.k === 'rocket' && q.tgt) { if (!adsLive(q.tgt)) q.tgt = null; else { const T = adsTPos(q.tgt), sp0 = Math.hypot(q.v[0], q.v[1], q.v[2]) || 62; let D = [T[0] - q.x, T[1] - q.y, T[2] - q.z]; const L = Math.hypot(D[0], D[1], D[2]) || 1; D = D.map(v => v / L); const cv = q.v.map(v => v / sp0), k = Math.min(1, dt * 3.2); q.v = [0, 1, 2].map(j => cv[j] + (D[j] - cv[j]) * k); const nl = Math.hypot(q.v[0], q.v[1], q.v[2]) || 1; q.v = q.v.map(v => v / nl * sp0); q.v[1] += 1.2 * dt;      /* 锁定了：火箭追着目标转弯 */
+      if ((q.tgt.k === 'heli' || q.tgt.k === 'plane') && L < 6) { airHit({ k: q.tgt.k, o: q.tgt.o, x: T[0], y: T[1], z: T[2] }, 420); explode(q.x, q.y, q.z, 7.5, 120, true); W.proj.splice(i, 1); continue; } } }
     // 火箭 / 炮弹：沿直线飞，撞到人、车、楼、地面就爆
     const sp = Math.hypot(q.v[0], q.v[1], q.v[2]), D = [q.v[0] / sp, q.v[1] / sp, q.v[2] / sp], step = sp * dt; q.v[1] -= (q.g !== undefined ? q.g : q.k === 'shell' ? 2.5 : 1.2) * dt;
     const hR = rayScene([q.x, q.y, q.z], D, 0, step + 0.6); let hitT = hR.k ? hR.t : -1; for (const p of W.peds) { if (p.dead > 0) continue; const ex = p.x - q.x, ez = p.z - q.z, t = ex * D[0] + ez * D[2]; if (t < 0 || t > step + 0.6) continue; if (Math.hypot(ex - D[0] * t, ez - D[2] * t) < 0.7 && q.y + D[1] * t > p.y && q.y + D[1] * t < p.y + 2) { if (hitT < 0 || t < hitT) hitT = t; } }
     if (q.from) { const c = q.from; if (Math.hypot(q.x - c.x, q.z - c.z) < c.T.len * 0.6) hitT = -1; }      /* 刚出炮口，别炸到自己 */
-    if (hitT >= 0 || q.t > 5 || q.y < -1) { const t = Math.max(0, hitT); const ex = q.x + D[0] * t, ey = q.y + D[1] * t, ez = q.z + D[2] * t; explode(ex - D[0] * 0.4, ey, ez - D[2] * 0.4, q.R || (q.k === 'shell' ? 13 : 7.5), q.dmg || (q.k === 'shell' ? 330 : 190), q.byP, q.big || q.k === 'shell'); W.proj.splice(i, 1); continue; }
+    if (hitT >= 0 || q.t > (q.life || 5) || q.y < -1) { const t = Math.max(0, hitT); const ex = q.x + D[0] * t, ey = q.y + D[1] * t, ez = q.z + D[2] * t; explode(ex - D[0] * 0.4, ey, ez - D[2] * 0.4, q.R || (q.k === 'shell' ? 13 : 7.5), q.dmg || (q.k === 'shell' ? 330 : 190), q.byP, q.big || q.k === 'shell'); W.proj.splice(i, 1); continue; }
     q.x += q.v[0] * dt; q.y += q.v[1] * dt; q.z += q.v[2] * dt;
-    if (q.k === 'rocket') { if (R2() < 0.9) W.sfx.push({ k: 4, a: [q.x - D[0] * 0.6, q.y, q.z - D[2] * 0.6], v: [(R2() - 0.5) * 0.4, 0.3, (R2() - 0.5) * 0.4], s0: 0.12, s1: 0.7, t: 1.1, T: 1.1, col: [0.72, 0.72, 0.7] }); fxFlash(q.x - D[0] * 0.55, q.y, q.z - D[2] * 0.55, 0.28, [1, 0.6, 0.2]); }
+    if (q.k === 'rocket') { if (R2() < 0.6 && W.sfx.length < SFX_MAX) W.sfx.push({ k: 4, a: [q.x - D[0] * 0.6, q.y, q.z - D[2] * 0.6], v: [(R2() - 0.5) * 0.4, 0.3, (R2() - 0.5) * 0.4], s0: 0.12, s1: 0.7, t: 1.1, T: 1.1, col: [0.72, 0.72, 0.7] }); fxFlash(q.x - D[0] * 0.55, q.y, q.z - D[2] * 0.55, 0.28, [1, 0.6, 0.2]); }
     else if (q.k === 'flak') { if (R2() < 0.5) dyn_tr(q); } else if (R2() < 0.4) W.sfx.push({ k: 4, a: [q.x, q.y, q.z], v: [0, 0.2, 0], s0: 0.06, s1: 0.3, t: 0.4, T: 0.4, col: [0.8, 0.78, 0.75] }); }
 }
 function dyn_tr(q) { fxFlash(q.x, q.y, q.z, 0.18, [1, 0.8, 0.4]); }
-function projDraw(dyn) { for (const q of W.proj) { if (q.k === 'nade') { dyn.push([Rn.ball, M4.trs(q.x, q.y, q.z, q.spin || 0, q.spin || 0, 0, 0.075, 0.09, 0.075), [0.18, 0.24, 0.12], 0, [0, 0, 0], 0, -100]); if ((q.fuse - q.t) % 0.5 < 0.12 || q.fuse - q.t < 0.6) dyn.push([Rn.ball, M4.trs(q.x, q.y + 0.1, q.z, 0, 0, 0, 0.03, 0.03, 0.03), [1, 0.1, 0.05], 0, [1, 1, 0], 7, -100]); continue; }
+function projDraw(dyn) { for (const q of W.proj) { if (q.k === 'gl') { dyn.push([Rn.ball, M4.trs(q.x, q.y, q.z, 0, 0, 0, 0.09, 0.09, 0.13), [0.5, 0.45, 0.2], 0, [0, 0, 0], 0, -100]); continue; } if (q.k === 'nade') { dyn.push([Rn.ball, M4.trs(q.x, q.y, q.z, q.spin || 0, q.spin || 0, 0, 0.075, 0.09, 0.075), [0.18, 0.24, 0.12], 0, [0, 0, 0], 0, -100]); if ((q.fuse - q.t) % 0.5 < 0.12 || q.fuse - q.t < 0.6) dyn.push([Rn.ball, M4.trs(q.x, q.y + 0.1, q.z, 0, 0, 0, 0.03, 0.03, 0.03), [1, 0.1, 0.05], 0, [1, 1, 0], 7, -100]); continue; }
     const sp = Math.hypot(q.v[0], q.v[1], q.v[2]), yaw = Math.atan2(q.v[0], q.v[2]), pit = -Math.asin(q.v[1] / sp); dyn.push([Rn.cube, M4.trs(q.x, q.y, q.z, yaw, pit, 0, q.k === 'flak' ? 0.05 : q.k === 'shell' ? 0.1 : 0.09, q.k === 'flak' ? 0.05 : q.k === 'shell' ? 0.1 : 0.09, q.k === 'flak' ? 1.2 : q.k === 'shell' ? 0.45 : 0.6), q.k === 'flak' ? [1, 0.85, 0.4] : q.k === 'msl' ? [0.85, 0.85, 0.82] : q.k === 'shell' ? [0.75, 0.6, 0.25] : [0.28, 0.32, 0.2], 0, q.k === 'flak' ? [1, 1, 0] : [0, 0, 0], q.k === 'flak' ? 7 : 0, -100]); } }
 // 玩家发射：火箭筒 / 手雷
 function throwProj(w) {
-  if (W.ammo[w.id] <= 0) { Snd.tone(1400, 0.04, 0.15); toast(w.id === 'rpg' ? '没火箭弹了（枪店有得买）' : '没手雷了（枪店有得买）'); W.atkT = 0.5; return; }
+  if (W.ammo[w.id] <= 0) { Snd.tone(1400, 0.04, 0.15); toast(w.id === 'rpg' ? '没火箭弹了（枪店有得买）' : w.id === 'gl' ? '没榴弹了（枪店有得买）' : '没手雷了（枪店有得买）'); W.atkT = 0.5; return; }
   W.ammo[w.id]--; W.aimT = 1.4; W.atkT = w.rate; const C = [Cam.x, Cam.y, Cam.z]; let D = [Cam.tx - Cam.x, Cam.ty - Cam.y, Cam.tz - Cam.z]; const dl = Math.hypot(D[0], D[1], D[2]) || 1; D = [D[0] / dl, D[1] / dl, D[2] / dl];
   const h = rayScene(C, D, dl + 0.6, dl + 160), aim = [C[0] + D[0] * h.t, C[1] + D[1] * h.t, C[2] + D[2] * h.t]; let hx = aim[0] - P.x, hz = aim[2] - P.z; const hl = Math.hypot(hx, hz) || 1; hx /= hl; hz /= hl; P.h = Math.atan2(hx, hz);
-  if (w.id === 'rpg') { const M = [P.x + hx * 0.9 + hz * 0.05, P.y + 1.62, P.z + hz * 0.9 - hx * 0.05]; let B = [aim[0] - M[0], aim[1] - M[1], aim[2] - M[2]]; const bl = Math.hypot(B[0], B[1], B[2]) || 1; B = B.map(v => v / bl * 62);
-    W.proj.push({ k: 'rocket', x: M[0], y: M[1], z: M[2], v: B, t: 0, byP: true }); fxFlash(M[0], M[1], M[2], 0.6, [1, 0.7, 0.3]); fxPuff(P.x - hx * 1.0, P.y + 1.6, P.z - hz * 1.0, 16, [0.7, 0.7, 0.68], 3, false, 0.9, -1);      /* 后喷火 */
+  if (w.id === 'gl') { const M = [P.x + hx * 0.8 - hz * 0.24, P.y + 1.42, P.z + hz * 0.8 + hx * 0.24], v = 46, g = 9.8, ex = aim[0] - M[0], ez = aim[2] - M[2], d = Math.hypot(ex, ez) || 1, ey = aim[1] - M[1], disc = v ** 4 - g * (g * d * d + 2 * ey * v * v), th = disc > 0 ? Math.atan((v * v - Math.sqrt(disc)) / (g * d)) : 0.78;      /* 榴弹：抛物线，算好角度刚好落在准星指着的地方，碰到东西就爆 */
+    W.proj.push({ k: 'gl', x: M[0], y: M[1], z: M[2], v: [ex / d * v * Math.cos(th), v * Math.sin(th), ez / d * v * Math.cos(th)], g, t: 0, life: 7, byP: true, R: 6.5, dmg: 160 }); fxFlash(M[0] + hx * 0.3, M[1], M[2] + hz * 0.3, 0.35, [1, 0.75, 0.4]); fxPuff(M[0], M[1], M[2], 5, [0.7, 0.7, 0.68], 1.5, false, 0.6, -1);
+    Snd.burst(500, 0.12, 0.4); Snd.shot(0.5, false); W.kick = (W.kick || 0) + 0.03; Cam.pitch -= 0.025; alarmPeds(P.x, P.z, 40, true); return; }
+  if (w.id === 'rpg') { const M = [P.x + hx * 0.95 + hz * 0.2, P.y + 1.62, P.z + hz * 0.95 - hx * 0.2];      /* 从右肩上的筒口射出 */ fxFlash(P.x - hx * 0.75 + hz * 0.2, P.y + 1.6, P.z - hz * 0.75 - hx * 0.2, 0.5, [1, 0.6, 0.25]); let B = [aim[0] - M[0], aim[1] - M[1], aim[2] - M[2]]; const bl = Math.hypot(B[0], B[1], B[2]) || 1; B = B.map(v => v / bl * 62);
+    W.proj.push({ k: 'rocket', x: M[0], y: M[1], z: M[2], v: B, t: 0, byP: true, tgt: ADS.k > 0.5 && ADS.lock ? ADS.lock : null }); fxFlash(M[0], M[1], M[2], 0.6, [1, 0.7, 0.3]); fxPuff(P.x - hx * 1.0, P.y + 1.6, P.z - hz * 1.0, 16, [0.7, 0.7, 0.68], 3, false, 0.9, -1);      /* 后喷火 */
     Snd.burst(1800, 0.4, 0.5); Snd.shot(0.9, true); W.shake = Math.max(W.shake || 0, 0.25); Cam.pitch -= 0.04; alarmPeds(P.x, P.z, 50, true); }
   else { const fl = clamp(hl, 4, 30) * 0.82, up = 0.6, sp = Math.sqrt(fl * 15 / Math.sin(2 * up)); W.swing = 0.3;      /* 抛物线：大约落在准星指着的地方（滚一下） */
     W.proj.push({ k: 'nade', x: P.x + hx * 0.5, y: P.y + 1.7, z: P.z + hz * 0.5, v: [hx * sp * Math.cos(up), sp * Math.sin(up), hz * sp * Math.cos(up)], t: 0, fuse: 2.4, byP: true }); Snd.burst(700, 0.1, 0.2); }
 }
 // 坦克：炮塔跟镜头转，开炮
 function turretMesh() { const o = [], WH = [1, 1, 1], DK = [0.08, 0.09, 0.07]; box(o, -1.25, 0, -1.6, 1.25, 0.62, 1.2, WH, 0); box(o, -1.05, 0.62, -1.3, 1.05, 0.82, 0.85, WH, 0); box(o, -0.95, 0.05, 1.2, 0.95, 0.55, 1.55, WH, 0); tube(o, 0.55, 0.82, 1.05, -0.45, 0.32, 0.3, 10, WH, 0); box(o, 0.32, 1.05, -0.68, 0.78, 1.12, -0.22, DK, 9); tube(o, -0.7, 0.82, 2.9, -1.2, 0.025, 0.02, 4, DK, 9); box(o, -1.35, 0.15, -1.45, -1.25, 0.5, 0.9, DK, 9); box(o, 1.25, 0.15, -1.45, 1.35, 0.5, 0.9, DK, 9); box(o, -0.4, 0.62, -1.75, 0.4, 0.95, -1.6, DK, 9); return o; }
+function barrelHowMesh() { const o = [], WH = [1, 1, 1], DK = [0.08, 0.09, 0.07]; box(o, -0.26, -0.26, 0, 0.26, 0.26, 0.9, WH, 0); box(o, -0.15, -0.15, 0.9, 0.15, 0.15, 6.4, WH, 0); box(o, -0.2, -0.2, 2.6, 0.2, 0.2, 3.2, DK, 9); box(o, -0.27, -0.2, 6.4, 0.27, 0.2, 7.0, DK, 9); box(o, -0.06, -0.32, 0.2, 0.06, -0.26, 2.2, DK, 9); return o; }      /* 榴弹炮炮管：更长更粗，前面有炮口制退器 */
 function barrelMesh() { const o = [], WH = [1, 1, 1], DK = [0.08, 0.09, 0.07]; box(o, -0.2, -0.2, 0, 0.2, 0.2, 0.6, WH, 0); box(o, -0.11, -0.11, 0.6, 0.11, 0.11, 4.3, WH, 0); box(o, -0.15, -0.15, 2.2, 0.15, 0.15, 2.7, DK, 9); box(o, -0.17, -0.17, 4.3, 0.17, 0.17, 4.9, DK, 9); return o; }
 function tankMesh(T, mode) { const o = []; if (mode === 'wL' || mode === 'wR') return o; const WH = [1, 1, 1], DK = [0.06, 0.065, 0.06], TR = [0.1, 0.1, 0.09], hl = T.len / 2, hw = T.w / 2;
   box(o, -hw + 0.75, 0.5, -hl + 0.3, hw - 0.75, 1.55, hl - 0.6, WH, 0); box(o, -hw + 0.05, 1.05, -hl + 0.1, hw - 0.05, 1.5, hl - 0.15, WH, 0);      /* 车身 + 挡泥板 */
@@ -3446,7 +3507,7 @@ function tankMesh(T, mode) { const o = []; if (mode === 'wL' || mode === 'wR') r
 // 车炸开飞出来的碎件（车门、轮子、板）：飞、弹、停在地上；最多留 70 块
 function junkAdd(c, i) { if (!W.junk) W.junk = []; const a = R2() * 6.2832, sp = 4 + R2() * 7, wheel = i < 2 && !c.T.tank;
   W.junk.push({ x: c.x + Math.cos(a) * 0.8, y: c.y + 1, z: c.z + Math.sin(a) * 0.8, vx: Math.cos(a) * sp + c.vx * 0.4, vy: 4 + R2() * 7, vz: Math.sin(a) * sp + c.vz * 0.4, h: R2() * 6, p: R2() * 3, r: R2() * 3, wh: (R2() - 0.5) * 9, wp: (R2() - 0.5) * 9, wheel, type: c.type, sz: [0.5 + R2() * 0.9, 0.05, 0.4 + R2() * 0.7], col: R2() < 0.5 ? c.col.slice() : [0.05, 0.05, 0.05], rest: false });
-  if (W.junk.length > 70) W.junk.shift(); }
+  if (W.junk.length > 40) W.junk.shift(); }
 function wreckStep(dt) {
   for (const c of W.cars) { const w = c.wp; if (!w || !w.air) continue; w.vy -= 18 * dt; w.y += w.vy * dt; w.p += w.vp * dt; w.r += w.vr * dt; const g = groundY(c.x, c.z);
     if (w.y <= g && w.vy < 0) { if (w.vy < -6 && Math.abs(w.vy) > 4) { w.vy = -w.vy * 0.22; w.vp *= 0.4; w.vr *= 0.4; Snd.crash(0.5); fxPuff(c.x, g + 0.3, c.z, 10, [0.5, 0.48, 0.44], 4, false, 0.7); if (pDist(c) < 30) W.shake = Math.max(W.shake || 0, 0.2); } else { w.air = false; w.y = g; const rr = ((w.r % 6.2832) + 6.2832) % 6.2832; w.r = rr > 2.1 && rr < 4.2 ? Math.PI : (R2() - 0.5) * 0.25; w.p = clamp(((w.p + Math.PI) % 6.2832) - Math.PI, -0.15, 0.15); } } }
@@ -3501,6 +3562,7 @@ const WICON = {
   shot: '<path d="M2 23l14-4h8v-3h38v4H36v3h14v4H34l-4 2H22l-6 6H4l6-8H2z"/>',
   rpg: '<path d="M8 20h36v8H8z"/><path d="M44 17h8l10 7-10 7h-8z"/><rect x="2" y="19" width="6" height="10"/><path d="M20 28h5v9h-5zM30 28h4v6h-4z"/>',
   nade: '<ellipse cx="32" cy="29" rx="11" ry="13"/><rect x="27" y="11" width="10" height="7" rx="2"/><path d="M37 13c6 0 10 4 9 12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/>' };
+WICON.gl = '<path d="M6 20h30v-5h10v5h6v8h-6v4H36v-4H22l-3 9h-8l3-9H6z"/><circle cx="30" cy="31" r="7"/><rect x="50" y="19" width="10" height="10" rx="2"/>';
 const wIcon = (id, sz) => '<svg viewBox="0 0 64 48" width="' + (sz || 34) + '" height="' + Math.round((sz || 34) * 0.75) + '" fill="currentColor" aria-hidden="true">' + (WICON[id] || '') + '</svg>';
 // ---------- 武器轮盘：长按换枪键 / 按住 Q（或 Tab）弹出；单点就是下一把 ----------
 const WW = { open: false, hover: -1, hold: 0, t0: 0 };
@@ -3517,9 +3579,45 @@ function wwClose(pick) { if (!WW.open) return; WW.open = false; $('wwheel').hidd
 
 /* ---------- 坦克 2.0：瞄准系统（锁定、弹道、准星、装填圈）、防空坦克、火箭炮车 ---------- */
 const TK = { aim: null, lock: null, t: 0 };
-const TKW = { mbt: { name: '主炮', v: 140, g: 2.5, reload: 1.8, R: 13, dmg: 330 }, aa: { name: '双联速射炮', v: 260, g: 1.2, reload: 0.11, R: 3.4, dmg: 60 }, mlrs: { name: '火箭齐射', v: 80, g: 9.8, reload: 7, R: 8.5, dmg: 220 } };
-const tkKind = T => T.aa ? 'aa' : T.mlrs ? 'mlrs' : 'mbt';
-function w2s(x, y, z) { const asp = Rn.w / Rn.h, fov = 1.05 + DRV.fov, VP = M4.mul(M4.persp(fov, asp, 0.4, 3200), M4.look([Cam.x, Cam.y, Cam.z], [Cam.tx, Cam.ty, Cam.tz], [0, 1, 0])), c = [0, 1, 2, 3].map(i => VP[i] * x + VP[4 + i] * y + VP[8 + i] * z + VP[12 + i]); if (c[3] <= 0.5) return null; const r = $('game').getBoundingClientRect(); return [(c[0] / c[3] * 0.5 + 0.5) * r.width, (0.5 - c[1] / c[3] * 0.5) * r.height]; }
+const TKW = { mbt: { name: '主炮', v: 140, g: 2.5, reload: 1.8, R: 13, dmg: 330 }, aa: { name: '双联速射炮', v: 260, g: 1.2, reload: 0.11, R: 3.4, dmg: 60 }, mlrs: { name: '火箭齐射', v: 80, g: 9.8, reload: 7, R: 8.5, dmg: 220 }, how: { name: '155 毫米榴弹（高抛，越过楼顶）', v: 200, g: 80, reload: 3.5, R: 17, dmg: 400, high: 1 } };      /* 榴弹炮：炮弹抛得很高再落下，可以打楼后面的目标 */
+const tkKind = T => T.aa ? 'aa' : T.mlrs ? 'mlrs' : T.how ? 'how' : 'mbt';
+/* ---------- 瞄准模式（所有枪 + 火箭筒 + 手雷）：拉近镜头、过肩视角、准星收细、辅助瞄准；火箭筒有瞄准镜和锁定追踪 ---------- */
+const ADS = { k: 0, on: false, tgt: null, lockT: 0, lock: null, cand: null, snapT: 0, onT: false, hint: false };
+const ADS_ZOOM = { pistol: 0.72, smg: 0.78, shot: 0.86, rpg: 0.42, nade: 0.92, gl: 0.8 };
+function adsTPos(t) { const o = t.o; if (t.k === 'ped') return [o.x, o.y + 1.2 * (o.cower > 0 ? 0.6 : 1), o.z]; if (t.k === 'car') return [o.x, o.y + 0.8, o.z]; return t.k === 'heli' ? [o.x, o.y + 1.3, o.z] : [o.x, o.y, o.z]; }
+function adsLive(t) { if (!t) return false; const o = t.o; if (t.k === 'ped') return !(o.dead > 0) && (o.lie || 0) < 0.5 && W.peds.includes(o); if (t.k === 'car') return !o.wreck && !o.gone && W.cars.includes(o) && o !== P.car; if (t.k === 'heli') return CR.heli === o && !o.down; return PL.ai === o && !o.onG; }
+function adsWant() { const w = WEPS[W.wep]; return !!((In.ads || In.adsT) && !P.car && !P.plane && !SKY.on && !(SKY.ride > 0) && !w.melee && !(W.dying > 0) && W.hp > 0 && !W.paused && !BM.open); }
+function adsAng(T) { const fx = Cam.tx - Cam.x, fy = Cam.ty - Cam.y, fz = Cam.tz - Cam.z, fl = Math.hypot(fx, fy, fz) || 1, vx = T[0] - Cam.x, vy = T[1] - Cam.y, vz = T[2] - Cam.z, vl = Math.hypot(vx, vy, vz) || 1; return Math.acos(clamp((fx * vx + fy * vy + fz * vz) / fl / vl, -1, 1)); }
+function adsFind(cone) { const w = WEPS[W.wep]; if (w.id === 'nade') return null; let best = null, bs = cone; const rng = w.id === 'rpg' ? 220 : w.id === 'gl' ? 150 : w.range * 1.1, test = t => { const T = adsTPos(t), d = Math.hypot(T[0] - P.x, T[2] - P.z); if (d > rng || d < 1.2) return; const a = adsAng(T); if (a > cone) return; if (t.k !== 'heli' && t.k !== 'plane' && !los(P.x, P.z, T[0], T[2])) return; const o = t.o, sc = a + d * 0.0007 - (t.k === 'ped' && (o.role === 'cop' || o.hostile > 0 || o.mad > 0 || o.gun) ? 0.05 : 0) - (t.k !== 'ped' ? 0.03 : 0); if (sc < bs) { bs = sc; best = t; } };
+  for (const p of W.peds) if (!(p.dead > 0) && (p.lie || 0) < 0.5 && Math.abs(p.x - P.x) < rng && Math.abs(p.z - P.z) < rng) test({ k: 'ped', o: p });
+  if (w.id === 'rpg' || w.id === 'gl') { for (const c of W.cars) if (!c.wreck && !c.gone && c !== P.car && Math.abs(c.x - P.x) < rng && Math.abs(c.z - P.z) < rng) test({ k: 'car', o: c }); for (const a of airTargets()) test({ k: a.k, o: a.o }); }
+  return best; }
+function adsStep(dt) { const want = adsWant(), w = WEPS[W.wep], z = ADS_ZOOM[w.id] || 1; if (P.car || P.plane) In.adsT = false;
+  ADS.k += ((want ? 1 : 0) - ADS.k) * (1 - Math.exp(-dt * 12)); if (ADS.k < 0.002) ADS.k = 0; Cam.fovK = 1 + (z - 1) * ADS.k;
+  const sens = 1 + (z - 1) * ADS.k * 0.85; In.mx *= sens; In.my *= sens;      /* 镜头拉近时转动慢一点，比较好对准 */
+  if (want && !ADS.on) { ADS.tgt = adsFind(In.touch ? 0.34 : 0.22); ADS.snapT = ADS.tgt ? 0.3 : 0; ADS.lockT = 0; ADS.lock = null; if (!ADS.hint) { ADS.hint = true; toast(w.id === 'rpg' ? '瞄准镜：对准车辆或直升机停一下就会锁定，火箭会追过去' : w.id === 'gl' ? '榴弹发射器：地上的小红圈就是落点，碰到东西就爆' : w.id === 'nade' ? '瞄准：地上的红圈就是手雷大概落下的位置' : '瞄准：镜头拉近、准星收细、子弹更准；会自动对准附近的人'); } }
+  if (!want) { ADS.tgt = null; ADS.lock = null; ADS.lockT = 0; }
+  ADS.on = want; ADS.onT = false; if (!want) return; W.aimT = Math.max(W.aimT, 0.25); P.h = Math.atan2(-Math.sin(Cam.yaw), -Math.cos(Cam.yaw));
+  const moved = Math.abs(In.mx) + Math.abs(In.my); if (ADS.tgt && In.touch && moved > 0.03) { ADS.tgt = null; ADS.reT = 0.35; }      /* 手指拖动镜头：放开原来的目标，停手后再找最近的 */
+  if (!adsLive(ADS.tgt)) ADS.tgt = null; if (!ADS.tgt && In.touch && (ADS.reT = (ADS.reT || 0) - dt) <= 0 && moved < 0.004) ADS.tgt = adsFind(0.16);
+  ADS.snapT = Math.max(0, ADS.snapT - dt);
+  if (ADS.tgt) { const T = adsTPos(ADS.tgt), a = adsAng(T); if (a > 0.5) ADS.tgt = null; else if (ADS.snapT > 0 || In.touch) { const rate = ADS.snapT > 0 ? 22 : 7, k = 1 - Math.exp(-dt * rate), dx = Cam.tx - T[0], dy = Cam.ty - T[1], dz = Cam.tz - T[2], L = Math.hypot(dx, dy, dz) || 1; Cam.yaw += angDiff(Math.atan2(dx, dz), Cam.yaw) * k; Cam.pitch += (Math.asin(clamp(dy / L, -1, 1)) - Cam.pitch) * k; } }
+  // 准星正压着目标就变红；火箭筒压着车辆 / 直升机 0.7 秒就锁定
+  let on = null; const c0 = adsFind(w.id === 'rpg' ? 0.07 : 0.045); if (c0) on = c0; ADS.onT = !!on; ADS.cand = on;
+  if (w.id === 'rpg') { if (ADS.lock && !adsLive(ADS.lock)) ADS.lock = null; if (on && on.k !== 'ped') { if (ADS.lockC && ADS.lockC.o === on.o) ADS.lockT += dt; else { ADS.lockC = on; ADS.lockT = 0; } if (ADS.lockT > 0.7 && (!ADS.lock || ADS.lock.o !== on.o)) { ADS.lock = on; Snd.tone(1320, 0.12, 0.18); } } else { ADS.lockT = Math.max(0, ADS.lockT - dt * 2); if (ADS.lock && adsAng(adsTPos(ADS.lock)) > 0.25) ADS.lock = null; } }
+}
+function adsUI() { const w = WEPS[W.wep], on = ADS.k > 0.5, sc = on && w.id === 'rpg'; let sp = $('scope'), lk = $('adsL'), cr = $('cross'); if (!sp) return;
+  sp.hidden = !sc; if (cr) { const sz = !on ? 20 : w.id === 'shot' ? 34 : w.id === 'smg' ? 14 : w.id === 'nade' ? 16 : 9; if (cr.dataset.sz != sz) { cr.dataset.sz = sz; cr.style.width = cr.style.height = sz + 'px'; cr.style.margin = (-sz / 2) + 'px 0 0 ' + (-sz / 2) + 'px'; } if (sc) cr.style.visibility = 'hidden'; else cr.style.visibility = ''; if (on && ADS.onT && !(W.hitT > 0)) cr.style.borderColor = '#ff5a4d'; }
+  if (sc) { const T = ADS.lock ? adsTPos(ADS.lock) : ADS.cand ? adsTPos(ADS.cand) : null, d = T ? Math.round(Math.hypot(T[0] - P.x, T[1] - P.y, T[2] - P.z)) : null; $('scopeR').textContent = (ADS.lock ? '已锁定 · ' : ADS.lockT > 0.05 ? '锁定中… · ' : '') + (d !== null ? d + ' 米' : '对准车辆或直升机'); }
+  const L = sc ? (ADS.lock || (ADS.lockT > 0.05 ? ADS.lockC : null)) : null, S = L ? (() => { const T = adsTPos(L); return w2s(T[0], T[1], T[2]); })() : null; lk.hidden = !S; if (S) { lk.style.left = S[0] + 'px'; lk.style.top = S[1] + 'px'; lk.classList.toggle('on', !!ADS.lock); }
+  const b = $('bAim'); if (b) { const show = !P.car && !P.plane && !w.melee; if (b.hidden === show) b.hidden = !show; b.classList.toggle('act', !!In.adsT); } }
+/* 手雷：瞄准时地上画一个红圈，大概就是落点 */
+function adsRing(dyn, x, z) { const y = groundY(x, z) + 0.06; for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832; dyn.push([Rn.cube, M4.trs(x + Math.sin(a) * 0.55, y, z + Math.cos(a) * 0.55, a + 1.5708, 0, 0, 0.3, 0.03, 0.05), [0.8, 0.12, 0.08], 0, [1, 1, 0], 7, -100]); } }
+function glMark(dyn) { const C = [Cam.x, Cam.y, Cam.z]; let D = [Cam.tx - Cam.x, Cam.ty - Cam.y, Cam.tz - Cam.z]; const dl = Math.hypot(D[0], D[1], D[2]) || 1; D = D.map(v => v / dl); const h = rayScene(C, D, dl + 0.6, dl + 150), A = [C[0] + D[0] * h.t, C[1] + D[1] * h.t, C[2] + D[2] * h.t], hx0 = A[0] - P.x, hz0 = A[2] - P.z, hl = Math.hypot(hx0, hz0) || 1, hx = hx0 / hl, hz = hz0 / hl;
+  const M = [P.x + hx * 0.8 - hz * 0.24, P.y + 1.42, P.z + hz * 0.8 + hx * 0.24], v = 46, g = 9.8, ex = A[0] - M[0], ez = A[2] - M[2], d = Math.hypot(ex, ez) || 1, ey = A[1] - M[1], disc = v ** 4 - g * (g * d * d + 2 * ey * v * v); if (disc > 0) adsRing(dyn, A[0], A[2]); else { const th = 0.78, vh = v * Math.cos(th), R = vh * (v * Math.sin(th) + Math.sqrt((v * Math.sin(th)) ** 2 + 2 * g * Math.max(0, M[1] - groundY(M[0], M[2])))) / g; adsRing(dyn, M[0] + ex / d * R, M[2] + ez / d * R); } }      /* 榴弹发射器：瞄准时地上的小红圈 = 落点 */
+function adsDraw(dyn) { if (ADS.k < 0.5) return; if (WEPS[W.wep].id === 'gl') return glMark(dyn); if (WEPS[W.wep].id !== 'nade') return; const C = [Cam.x, Cam.y, Cam.z]; let D = [Cam.tx - Cam.x, Cam.ty - Cam.y, Cam.tz - Cam.z]; const dl = Math.hypot(D[0], D[1], D[2]) || 1; D = D.map(v => v / dl); const h = rayScene(C, D, dl + 0.6, dl + 32), ax = C[0] + D[0] * h.t - P.x, az = C[2] + D[2] * h.t - P.z, hl = Math.hypot(ax, az) || 1, fl = clamp(hl, 4, 30) * 0.82, x = P.x + ax / hl * fl, z = P.z + az / hl * fl, y = groundY(x, z) + 0.06;
+  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832; dyn.push([Rn.cube, M4.trs(x + Math.sin(a) * 0.55, y, z + Math.cos(a) * 0.55, a + 1.5708, 0, 0, 0.3, 0.03, 0.05), [0.8, 0.12, 0.08], 0, [1, 1, 0], 7, -100]); } dyn.push([Rn.cube, M4.trs(x, y, z, 0, 0, 0, 0.1, 0.03, 0.1), [0.8, 0.12, 0.08], 0, [1, 1, 0], 7, -100]); }      /* 小圈 + 中间一点 */
+function w2s(x, y, z) { const asp = Rn.w / Rn.h, fov = (1.05 + DRV.fov) * (Cam.fovK || 1), VP = M4.mul(M4.persp(fov, asp, 0.4, 3200), M4.look([Cam.x, Cam.y, Cam.z], [Cam.tx, Cam.ty, Cam.tz], [0, 1, 0])), c = [0, 1, 2, 3].map(i => VP[i] * x + VP[4 + i] * y + VP[8 + i] * z + VP[12 + i]); if (c[3] <= 0.5) return null; const r = $('game').getBoundingClientRect(); return [(c[0] / c[3] * 0.5 + 0.5) * r.width, (0.5 - c[1] / c[3] * 0.5) * r.height]; }
 // 空中目标：警察直升机、机场的客机
 function airTargets() { const L = []; const H = CR.heli; if (H && !H.down) L.push({ k: 'heli', o: H, x: H.x, y: H.y + 1.3, z: H.z, name: '警察直升机' }); const A = PL.ai; if (A && !A.onG && A.y > 15) L.push({ k: 'plane', o: A, x: A.x, y: A.y, z: A.z, name: '客机' }); return L; }
 function airHit(t, dmg) { if (t.k === 'heli') { const H = t.o; H.hp -= dmg; W.hitT = 0.14; if (H.hp <= 0 && !H.down) { H.down = true; H.vy = 2; toast('打下了警察直升机！'); } }
@@ -3529,16 +3627,16 @@ function tankAim(dt) { const c = P.car; if (!c || !c.T.tank) { TK.aim = TK.lock 
   const C = [Cam.x, Cam.y, Cam.z]; let D = [Cam.tx - Cam.x, Cam.ty - Cam.y, Cam.tz - Cam.z]; const dl = Math.hypot(D[0], D[1], D[2]) || 1; D = D.map(v => v / dl);
   const h = rayScene(C, D, dl + c.T.len * 0.6, 700); let A = [C[0] + D[0] * h.t, C[1] + D[1] * h.t, C[2] + D[2] * h.t]; let best = null, ba = c.T.aa ? 0.09 : 0.055;
   const cand = []; for (const o of W.cars) if (o !== c && !o.wreck) cand.push({ k: 'car', o, x: o.x, y: o.y + 1, z: o.z, name: o.T.name }); for (const p of W.peds) if (!(p.dead > 0) && Math.hypot(p.x - c.x, p.z - c.z) < 200) cand.push({ k: 'ped', o: p, x: p.x, y: p.y + 1, z: p.z, name: p.role === 'cop' ? '警察' : '行人' }); for (const t of airTargets()) cand.push(t);
-  for (const t of cand) { const vx = t.x - C[0], vy = t.y - C[1], vz = t.z - C[2], L = Math.hypot(vx, vy, vz); if (L < dl + 3 || L > (t.k === 'heli' || t.k === 'plane' ? 900 : 450)) continue; const cs = (vx * D[0] + vy * D[1] + vz * D[2]) / L, a = Math.acos(clamp(cs, -1, 1)), w = t.k === 'heli' || t.k === 'plane' ? ba * 2 : ba; if (a < w && (!best || a / w < best.s)) { const occ = rayScene(C, [vx / L, vy / L, vz / L], dl + 2, L - 2); if (occ.k && occ.t < L - 3) continue; best = Object.assign(t, { s: a / w }); } }
+  for (const t of cand) { const vx = t.x - C[0], vy = t.y - C[1], vz = t.z - C[2], L = Math.hypot(vx, vy, vz); if (L < dl + 3 || L > (t.k === 'heli' || t.k === 'plane' ? 900 : 450)) continue; const cs = (vx * D[0] + vy * D[1] + vz * D[2]) / L, a = Math.acos(clamp(cs, -1, 1)), w = t.k === 'heli' || t.k === 'plane' ? ba * 2 : ba; const sc = a / w + L * 0.003 + (t.k === 'ped' ? 0.6 : 0); if (a < w && (!best || sc < best.s)) { const occ = rayScene(C, [vx / L, vy / L, vz / L], dl + 2, L - 2); if (occ.k && occ.t < L - 3) continue; best = Object.assign(t, { s: sc }); } }      /* 近的、车辆优先；远处后面的路人不会抢走锁定 */
   TK.lock = best; if (best) A = [best.x, best.y, best.z]; TK.aim = A;
   const px = c.x - Math.sin(c.h) * 0.3, pz = c.z - Math.cos(c.h) * 0.3, py = c.y + 2.0, ex = A[0] - px, ey = A[1] - py, ez = A[2] - pz, d = Math.hypot(ex, ez), v = K.v, g = K.g, disc = v ** 4 - g * (g * d * d + 2 * ey * v * v);
-  const tgtY = Math.atan2(ex, ez), tgtP = disc > 0 ? Math.atan((v * v - Math.sqrt(disc)) / (g * Math.max(d, 1))) : 0.6;
-  if (c.turY === undefined) c.turY = c.h; if (!(c.barP > -9)) c.barP = 0; c.turY += clamp(angDiff(tgtY, c.turY), -2.4 * dt, 2.4 * dt); const pmax = c.T.aa ? 1.35 : c.T.mlrs ? 0.9 : 0.5; c.barP += clamp(clamp(tgtP, -0.12, pmax) - (c.barP || 0), -1.2 * dt, 1.2 * dt);
+  const tgtY = Math.atan2(ex, ez), tgtP = disc > 0 ? Math.atan((v * v + (K.high ? 1 : -1) * Math.sqrt(disc)) / (g * Math.max(d, 1))) : K.high ? 0.785 : 0.6;
+  if (c.turY === undefined) c.turY = c.h; if (!(c.barP > -9)) c.barP = 0; c.turY += clamp(angDiff(tgtY, c.turY), -2.4 * dt, 2.4 * dt); const pmax = c.T.aa ? 1.35 : c.T.mlrs ? 0.9 : c.T.how ? 1.5 : 0.5; c.barP += clamp(clamp(tgtP, -0.12, pmax) - (c.barP || 0), -1.2 * dt, 1.2 * dt);
   TK.ok = Math.abs(angDiff(tgtY, c.turY)) < 0.025 && Math.abs(clamp(tgtP, -0.12, pmax) - c.barP) < 0.03; }
 function tankUI() { let el = $('tret'); const c = P.car, on = !!(c && c.T.tank && !W.paused); if (!el) { el = document.createElement('div'); el.id = 'tret'; el.innerHTML = '<div id="trC"></div><div id="trG"></div><div id="trL"><i></i><b></b></div><div id="trI"></div>'; $('game').appendChild(el); } el.hidden = !on; if (!on) return;
   const K = TKW[tkKind(c.T)], r = $('game').getBoundingClientRect(), fr = c.reload > 0 ? 1 - c.reload / K.reload : 1, C = $('trC'); C.style.background = 'conic-gradient(' + (fr >= 1 ? '#4fd86a' : '#ffd34d') + ' ' + (fr * 360) + 'deg, rgba(255,255,255,.15) 0)';
   // 炮口实际指向哪里（小圆圈）：跟准星重合就是对准了
-  const L = TK.aim ? Math.hypot(TK.aim[0] - c.x, TK.aim[2] - c.z) : 80, cp = Math.cos(c.barP || 0), px = c.x - Math.sin(c.h) * 0.3 + Math.sin(c.turY) * cp * L, pz = c.z - Math.cos(c.h) * 0.3 + Math.cos(c.turY) * cp * L, K2 = TKW[tkKind(c.T)], tt = L / K2.v, py = c.y + 2 + Math.sin(c.barP || 0) * L - 0.5 * K2.g * tt * tt, s = w2s(px, py, pz), G = $('trG');
+  const L = TK.aim ? Math.hypot(TK.aim[0] - c.x, TK.aim[2] - c.z) : 80, cp = Math.cos(c.barP || 0), px = c.x - Math.sin(c.h) * 0.3 + Math.sin(c.turY) * cp * L, pz = c.z - Math.cos(c.h) * 0.3 + Math.cos(c.turY) * cp * L, K2 = TKW[tkKind(c.T)], tt = L / (K2.v * Math.max(0.05, cp)), py = c.y + 2 + Math.sin(c.barP || 0) * L - 0.5 * K2.g * tt * tt, s = w2s(px, py, pz), G = $('trG');
   if (s) { G.hidden = false; G.style.left = s[0] + 'px'; G.style.top = s[1] + 'px'; G.className = TK.ok ? 'ok' : ''; } else G.hidden = true;
   const Lk = $('trL'); if (TK.lock) { const q = w2s(TK.lock.x, TK.lock.y, TK.lock.z); if (q) { Lk.hidden = false; Lk.style.left = q[0] + 'px'; Lk.style.top = q[1] + 'px'; Lk.querySelector('b').textContent = '锁定 ' + TK.lock.name + ' · ' + Math.round(Math.hypot(TK.lock.x - c.x, TK.lock.z - c.z)) + ' 米'; } else Lk.hidden = true; } else Lk.hidden = true;
   $('trI').textContent = c.T.name + ' · ' + K.name + (c.T.aa ? (TK.lock && (TK.lock.k === 'heli' || TK.lock.k === 'plane') ? ' + 防空导弹（已锁定空中目标）' : '') : '') + (fr < 1 ? ' · 装填中' : ' · 可以开火'); }
@@ -3547,6 +3645,9 @@ function tankFire() { const c = P.car; if (c.reload > 0) return; const kind = tk
   if (kind === 'mbt') { const L = 4.9, M = [bx + fx * cp * L, y0 + sp * L, bz + fz * cp * L]; W.proj.push({ k: 'shell', x: M[0], y: M[1], z: M[2], v: [fx * cp * K.v, sp * K.v, fz * cp * K.v], g: K.g, t: 0, byP: true, from: c, R: K.R, dmg: K.dmg, big: true });
     for (let k = 0; k < 3; k++) fxFlash(M[0] + fx * k * 0.6, M[1], M[2] + fz * k * 0.6, 1.4 - k * 0.3, [1, 0.7, 0.3]); for (let i = 0; i < 5; i++) W.sfx.push({ k: 4, a: [M[0], M[1], M[2]], v: [fx * (2 + R2() * 4) + (R2() - 0.5) * 2, R2() * 1.2, fz * (2 + R2() * 4) + (R2() - 0.5) * 2], s0: 0.2, s1: 0.9, t: 0.9 + R2() * 0.6, T: 1.5, col: [0.75, 0.74, 0.72], drag: 2 });
     c.vx -= fx * 1.4; c.vz -= fz * 1.4; W.shake = Math.max(W.shake || 0, 0.55); boomSound(8); Snd.shot(1, true); }
+  else if (kind === 'how') { const L = 7, M = [bx + fx * cp * L, y0 + sp * L, bz + fz * cp * L]; W.proj.push({ k: 'shell', how: 1, x: M[0], y: M[1], z: M[2], v: [fx * cp * K.v, sp * K.v, fz * cp * K.v], g: K.g, t: 0, life: 14, byP: true, from: c, R: K.R, dmg: K.dmg, big: true });
+    for (let k = 0; k < 4; k++) fxFlash(M[0] + fx * cp * k * 0.8, M[1] + sp * k * 0.8, M[2] + fz * cp * k * 0.8, 1.8 - k * 0.3, [1, 0.7, 0.3]); for (let i = 0; i < 6; i++) W.sfx.push({ k: 4, a: [M[0], M[1], M[2]], v: [(R2() - 0.5) * 5, R2() * 2, (R2() - 0.5) * 5], s0: 0.4, s1: 1.6, t: 1.2 + R2() * 0.8, T: 2, col: [0.78, 0.77, 0.74], drag: 2 });
+    W.shake = Math.max(W.shake || 0, 0.7); boomSound(6); Snd.shot(1, true); toast('榴弹飞行中…'); }
   else if (kind === 'aa') { c.side = -(c.side || 1); const L = 3.2, ox = Math.cos(c.turY) * 0.35 * c.side, oz = -Math.sin(c.turY) * 0.35 * c.side, M = [bx + fx * cp * L + ox, y0 + 0.3 + sp * L, bz + fz * cp * L + oz], j = () => (R2() - 0.5) * 0.012;
     W.proj.push({ k: 'flak', x: M[0], y: M[1], z: M[2], v: [(fx * cp + j()) * K.v, (sp + j()) * K.v, (fz * cp + j()) * K.v], g: K.g, t: 0, byP: true, from: c, R: K.R, dmg: K.dmg }); fxFlash(M[0], M[1], M[2], 0.5, [1, 0.75, 0.35]); W.shake = Math.max(W.shake || 0, 0.08); Snd.shot(0.6, true);
     const L2 = TK.lock; if (L2 && (L2.k === 'heli' || L2.k === 'plane') && !(c.msl > 0)) { c.msl = 2.5; W.proj.push({ k: 'msl', x: c.x, y: c.y + 3, z: c.z, v: [0, 40, 0], t: 0, byP: true, from: c, tgt: L2 }); Snd.burst(1500, 0.5, 0.35); toast('防空导弹发射！'); } }
@@ -3831,7 +3932,7 @@ function evDraw(dyn) {
 function setPaused(p) { if (!W.started) return; W.paused = p; $('menu').hidden = !p; if (p) { $('go').textContent = '继续'; $('reset').hidden = false; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } Snd.engine(0, 0); Snd.skid(false); if (Snd.ctx) Snd.eg.gain.value = 0; save(); } }
 function boot() {
   Rn.mob = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;      // 平板、手机：显存比电脑紧，画面像素设上限
-  { const cv = $('cv'); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); try { if (W.started) save(); } catch (_) { } toast('画面出了问题，正在重新载入…（进度已保存）'); setTimeout(() => location.reload(), 1200); }); }      // 显卡资源被系统收回：先存档再自动重开，而不是卡死
+  { const cv = $('cv'); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); try { if (W.started) save(); } catch (_) { } try { localStorage.setItem('harborcity.lost', '1'); } catch (_) { } toast('画面出了问题，正在用省电画质重新载入…（进度已保存）'); setTimeout(() => location.reload(), 1200); }); }      // 显卡资源被系统收回：先存档再自动重开，而不是卡死
   addEventListener("visibilitychange", () => { if (document.hidden && (!W.started || W.bootOk)) bootOk(); if (document.hidden && W.started) try { save(); } catch (_) { } }); addEventListener("pagehide", () => { if (W.started) try { save(); } catch (_) { } });      // 切走、关掉之前先存档
   try { initGL(); } catch (e) { $('err').hidden = false; $('err').textContent = e.message; $('go').disabled = true; return; }
   econInit(); load(); const RT = rng(4242); for (let i = 0; i < 30; i++) { const s = City.spots[(RT() * City.spots.length) | 0]; W.tokens.push({ id: i, x: s[0] + RT() * 2 - 1, z: s[1] + RT() * 2 - 1, y: groundY(s[0], s[1]) }); }
@@ -3840,7 +3941,7 @@ function boot() {
     const t = 14 + R2() * (len - 28), x = onX ? (sd === 0 ? B.sx0 - 1.15 : B.sx1 + 1.15) : B.x0 + t, z = onX ? B.z0 + t : (sd === 2 ? B.sz0 - 1.15 : B.sz1 + 1.15); if (W.cars.some(o => Math.hypot(o.x - x, o.z - z) < 8)) continue; const q = R2(); spawnCar(q < 0.15 ? 1 : q < 0.3 ? 3 : q < 0.42 ? 2 : q < 0.6 ? 6 : q < 0.75 ? 7 : 0, x, z, onX ? 0 : Math.PI / 2, { mode: 'parked' }); }
   spawnCar(1, P.x + 8, ZS[12] + HZ[12] - 1.25, Math.PI / 2, { mode: 'parked' }).col = [0.55, 0.04, 0.04]; newJobPick();
   // 输入
-  addEventListener('keydown', e => { if (BM.open) { if (e.code === 'Escape' || e.code === 'KeyN') mapOpen(false); return; } if (e.code === 'Escape' || e.code === 'KeyP') { setPaused(!W.paused); return; } if (W.paused) return; In.keys[e.code] = true; if (e.code === 'KeyF' || e.code === 'KeyE') In.use = true; if ((e.code === 'KeyQ' || e.code === 'Tab') && !e.repeat && !P.car) { if (e.code === 'Tab') e.preventDefault(); WW.hold = 1; clearTimeout(WW.tm); WW.tm = setTimeout(() => { if (WW.hold) wwOpen(); }, 250); } if (e.code === 'KeyM') togglePhone(); if (e.code === 'KeyN') { mapOpen(!BM.open); return; } if (e.code === 'KeyH') surrender(); if (e.code === 'KeyR') radioNext(); if (/^Digit[1-7]$/.test(e.code)) cycleWep(+e.code[5] - 1); if (e.code === 'KeyJ') In.fire = true; if (e.code === 'KeyC') { Cam.userT = 0; if (P.plane) planeView(); } if (e.code === 'KeyG') planeGear(); if (e.code === 'KeyV' && !P.plane) autoToggle(); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
+  addEventListener('keydown', e => { if (BM.open) { if (e.code === 'Escape' || e.code === 'KeyN') mapOpen(false); return; } if (e.code === 'Escape' || e.code === 'KeyP') { setPaused(!W.paused); return; } if (W.paused) return; In.keys[e.code] = true; if (e.code === 'KeyF' || e.code === 'KeyE') In.use = true; if ((e.code === 'KeyQ' || e.code === 'Tab') && !e.repeat && !P.car) { if (e.code === 'Tab') e.preventDefault(); WW.hold = 1; clearTimeout(WW.tm); WW.tm = setTimeout(() => { if (WW.hold) wwOpen(); }, 250); } if (e.code === 'KeyM') togglePhone(); if (e.code === 'KeyN') { mapOpen(!BM.open); return; } if (e.code === 'KeyH') surrender(); if (e.code === 'KeyR') radioNext(); if (/^Digit[1-8]$/.test(e.code)) cycleWep(+e.code[5] - 1); if (e.code === 'KeyJ') In.fire = true; if (e.code === 'KeyC') { Cam.userT = 0; if (P.plane) planeView(); } if (e.code === 'KeyG') planeGear(); if (e.code === 'KeyV' && !P.plane) autoToggle(); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
   addEventListener('keyup', e => { In.keys[e.code] = false; if ((e.code === 'KeyQ' || e.code === 'Tab') && WW.hold) { WW.hold = 0; clearTimeout(WW.tm); if (WW.open) wwClose(true); else cycleWep(); } if (e.code === 'KeyJ') In.fire = false; }); addEventListener('blur', () => { In.keys = {}; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && !W.paused) setPaused(true); });
   const cv = $('cv'); document.addEventListener('mousemove', e => { if (document.pointerLockElement === cv) { In.mx -= e.movementX * 0.0028; In.my += e.movementY * 0.0022; } else if (In.drag) { In.mx -= e.movementX * 0.005; In.my += e.movementY * 0.004; } });
@@ -3851,7 +3952,8 @@ function boot() {
   const st = $('stick'), knob = st.firstElementChild; let sid = null; const sset = e => { const r = st.getBoundingClientRect(); let dx = (e.clientX - r.left - r.width / 2) / 46, dy = (e.clientY - r.top - r.height / 2) / 46; const d = Math.hypot(dx, dy); if (d > 1) { dx /= d; dy /= d; } In.sx = Math.abs(dx) < 0.12 ? 0 : dx; In.sy = Math.abs(dy) < 0.12 ? 0 : dy; knob.style.transform = 'translate(' + dx * 40 + 'px,' + dy * 40 + 'px)'; };
   st.addEventListener('pointerdown', e => { sid = e.pointerId; try { st.setPointerCapture(sid); } catch (x) { } Snd.init(); sset(e); e.preventDefault(); }); st.addEventListener('pointermove', e => { if (e.pointerId === sid) sset(e); }); const send = e => { if (e.pointerId !== sid) return; sid = null; In.sx = In.sy = 0; knob.style.transform = ''; }; st.addEventListener('pointerup', send); st.addEventListener('pointercancel', send);
   const hold = (id, on, off) => { const b = $(id); b.addEventListener('pointerdown', e => { on(); e.preventDefault(); }); const u = () => off && off(); b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u); b.addEventListener('pointerleave', u); };
-  hold('bFire', () => { In.fire = true; }, () => { In.fire = false; }); { const b = $('bWep'); let tm = 0, moved = false, sx = 0, sy = 0; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (er) { } moved = false; sx = e.clientX; sy = e.clientY; clearTimeout(tm); tm = setTimeout(() => { tm = 0; wwOpen(); }, 300); });      /* 换枪键：单点 = 下一把；长按 = 武器轮盘 */
+  hold('bFire', () => { In.fire = true; }, () => { In.fire = false; }); $('bAim').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); In.adsT = !In.adsT; });      /* 点一下进入瞄准，再点一下退出 */
+  addEventListener('mousedown', e => { if (e.button === 2 && !W.paused) { In.ads = true; e.preventDefault(); } }); addEventListener('mouseup', e => { if (e.button === 2) In.ads = false; }); addEventListener('blur', () => { In.ads = false; });      /* 电脑：按住鼠标右键瞄准 */ { const b = $('bWep'); let tm = 0, moved = false, sx = 0, sy = 0; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (er) { } moved = false; sx = e.clientX; sy = e.clientY; clearTimeout(tm); tm = setTimeout(() => { tm = 0; wwOpen(); }, 300); });      /* 换枪键：单点 = 下一把；长按 = 武器轮盘 */
     b.addEventListener('pointermove', e => { if (WW.open) { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 30) moved = true; wwAim(e.clientX, e.clientY); } });
     b.addEventListener('pointerup', e => { if (tm) { clearTimeout(tm); tm = 0; cycleWep(); } else if (WW.open && moved) wwClose(true); });
     b.addEventListener('pointercancel', () => { clearTimeout(tm); tm = 0; }); } $('shopX').onclick = closeShop; $('panX').onclick = closePanel; mapInit(); $('surBtn').onclick = () => { if (!W.paused) surrender(); }; $('radBtn').onclick = () => { if (!W.paused) radioNext(); }; $('phBtn').onclick = () => { if (!W.paused) togglePhone(); };
@@ -3868,7 +3970,7 @@ function boot() {
     th.addEventListener('pointerdown', e => { tid = e.pointerId; try { th.setPointerCapture(tid); } catch (x) { } tset(e); e.preventDefault(); }); th.addEventListener('pointermove', e => { if (e.pointerId === tid) tset(e); }); th.addEventListener('pointerup', () => { tid = null; });
     $('bGear').onclick = planeGear; $('bFv').onclick = planeView; const fb = $('bFb'); fb.addEventListener('pointerdown', e => { In.fBrake = true; e.preventDefault(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) fb.addEventListener(ev, () => { In.fBrake = false; }); }
   hold('bUse', () => { In.use = true; }); { const ba = $('bAuto'); if (ba) ba.addEventListener('pointerdown', e => { e.preventDefault(); autoToggle(); }); } hold('bJump', () => { In.jump = true; In.keys.Space = !!P.car; }, () => { In.keys.Space = false; In.jump = false; }); hold('bBrake', () => { In.brake = true; }, () => { In.brake = false; }); hold('bCam', () => { Cam.dist = Cam.dist > 12 ? 5 : Cam.dist + 4; Cam.userT = 0; });
-  const setTouch = v => { if (In.touch !== v) { In.touch = v; $('game').dataset.touch = v ? 1 : 0; } }; if (matchMedia('(pointer: coarse)').matches) setTouch(true); addEventListener('touchstart', () => setTouch(true), { passive: true });
+  const setTouch = v => { if (In.touch !== v) { In.touch = v; $('game').dataset.touch = v ? 1 : 0; SFX_MAX = BOOT ? 120 : v ? 220 : 320; } }; if (matchMedia('(pointer: coarse)').matches) setTouch(true); addEventListener('touchstart', () => setTouch(true), { passive: true });
   for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false });
   const seg = (id, key, f) => { for (const b of $(id).children) b.onclick = () => { for (const o of $(id).children) o.setAttribute('aria-pressed', o === b); f(+b.dataset[key]); }; };
   seg('infSeg', 'i', v => infSet(v === 1)); try { if (localStorage.getItem('harborcity.inf') === '1') infSet(true, true); } catch (e) { }
@@ -3880,7 +3982,7 @@ function boot() {
   $('pauseBtn').onclick = () => setPaused(!W.paused);
   // 传送点：每个地标旁边的人行道上一个。b = 地标所在的街区 [列, 行]，s = 站在街区的哪一侧（0 西 1 东 2 北 3 南）
   W.tps = City.marks.map(t => { const o = { x: t.x, z: t.z }; pushOut(o, 0.5); return { name: t.name, x: o.x, z: o.z, cx: t.cx, cz: t.cz }; });
-  const tpGo = t => { if (P.car) { P.car.ai = { mode: 'parked' }; P.car.vx = P.car.vz = 0; P.car = null; Cam.dist = 7; } P.x = t.x; P.z = t.z; P.y = groundY(t.x, t.z); P.vy = 0; P.h = Math.atan2(t.cx - t.x, t.cz - t.z); const first = !W.started; $('go').click(); Cam.yaw = Math.atan2(t.x - t.cx, t.z - t.cz); Cam.pitch = 0.16; Cam.userT = 3; Cam.cur = 0; toast((first ? '欢迎来到香港尖沙咀 · ' : '') + t.name); crimeTp(); if (t.name === '海滨赛车场' && !E.sr && W.heat === 0) trackArrive(); };
+  const tpGo = t => { if (P.car) { P.car.ai = { mode: 'parked' }; P.car.vx = P.car.vz = 0; P.car = null; Cam.dist = 7; } P.x = t.x; P.z = t.z; P.y = groundY(t.x, t.z); P.vy = 0; P.h = Math.atan2(t.cx - t.x, t.cz - t.z); const first = !W.started; $('go').click(); Cam.yaw = Math.atan2(t.x - t.cx, t.z - t.cz); Cam.pitch = 0.16; Cam.userT = 3; Cam.cur = 0; toast((first ? '欢迎来到香港尖沙咀 · ' : '') + t.name); crimeTp(); if (t.name === '海滨赛车场' && !E.sr && W.heat === 0) trackArrive(); if (t.name === '启德机场' && W.heat === 0) airportArrive(); };
   for (const t of W.tps) { const b = document.createElement('button'); b.textContent = t.name; b.onclick = () => tpGo(t); $('tpSeg').appendChild(b); }
   $('tpBtn').onclick = () => { setPaused(true); $('tpRow').scrollIntoView({ block: 'center' }); };
   addEventListener('resize', resize); requestAnimationFrame(frame);
